@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}<div class="card"><h1>{% trans "Espace vétérinaire" %}</h1>
+<p>{% trans "Bienvenue" %}, {{ user.get_full_name|default:user.username }}.</p>
+<p>(TODO: farmer list and vaccination entry go here.)</p></div>{% endblock %}

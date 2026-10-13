@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block content %}
+<div class="card">
+  <h1>{% trans "Connexion" %}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="primary" type="submit">{% trans "Se connecter" %}</button>
+  </form>
+</div>
+{% endblock %}
