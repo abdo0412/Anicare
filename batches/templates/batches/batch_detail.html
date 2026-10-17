@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ batch.vaccine }} - Anicar{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ batch.vaccine }} - {% trans "lot" %} {{ batch.batch_number }}</h1>
+
+  <ul>
+    <li>{% trans "Flacons reçus" %} : {{ batch.vials_received }} ({{ batch.doses_per_vial }} {% trans "doses chacun" %})</li>
+    <li>{% trans "Doses reçues" %} : {{ batch.doses_received }}</li>
+    <li>{% trans "Doses utilisées" %} : {{ batch.doses_used }}</li>
+    <li>{% trans "Doses restantes" %} : <strong>{{ batch.remaining_doses }}</strong></li>
+    <li>{% trans "Flacons vides rendus" %} : {{ batch.vials_empty_returned }}</li>
+    <li>{% trans "Flacons non utilisés rendus" %} : {{ batch.vials_unused_returned }}</li>
+    <li>{% trans "Flacons cassés ou perdus" %} : {{ batch.vials_broken_lost }}</li>
+  </ul>
+
+  {% if batch.discrepancy != 0 %}
+  <p style="background:#fff3cd;border:1px solid #ffe08a;border-radius:8px;padding:10px">
+    <strong>{% trans "Écart" %} :</strong>
+    {{ batch.discrepancy }} {% trans "flacon(s) vide(s) manquant(s)" %}
+  </p>
+  {% else %}
+  <p style="background:#e6f4ea;border:1px solid #b7dfc4;border-radius:8px;padding:10px">
+    {% trans "Aucun écart." %}
+  </p>
+  {% endif %}
+
+  <p><a href="{% url 'batches:return' batch.pk %}">{% trans "Enregistrer une restitution" %}</a></p>
+  <p><a href="{% url 'batches:list' %}">{% trans "Retour à la liste" %}</a></p>
+</div>
+{% endblock %}

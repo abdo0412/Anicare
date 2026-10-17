@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Nouveau lot" %} - Anicar{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% trans "Nouveau lot" %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="primary">{% trans "Enregistrer" %}</button>
+  </form>
+  <p><a href="{% url 'batches:list' %}">{% trans "Annuler" %}</a></p>
+</div>
+{% endblock %}

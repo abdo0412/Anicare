@@ -23,6 +23,8 @@
         <button name="language" value="fr">FR</button><button name="language" value="ar">AR</button>
       </form>
       {% if user.is_authenticated %}
+      {# ADDED: link to the batches screen, visible to vets only #}
+      {% if user.is_vet %}<a href="{% url 'batches:list' %}">{% trans "Mes lots" %}</a>{% endif %}
       <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button>{% trans "Déconnexion" %} ({{ user.username }})</button></form>
       {% endif %}
     </nav>

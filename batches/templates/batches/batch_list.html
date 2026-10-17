@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Mes lots" %} - Anicar{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% trans "Mes lots de vaccins" %}</h1>
+  <p><a href="{% url 'batches:create' %}">+ {% trans "Nouveau lot" %}</a></p>
+
+  {% if batches %}
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="text-align:start;border-bottom:1px solid #dfe4de">
+          <th style="padding:8px">{% trans "Vaccin" %}</th>
+          <th style="padding:8px">{% trans "Lot" %}</th>
+          <th style="padding:8px">{% trans "Doses restantes" %}</th>
+          <th style="padding:8px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+        <tr style="border-bottom:1px solid #eef1ed">
+          <td style="padding:8px">{{ b.vaccine }}</td>
+          <td style="padding:8px">{{ b.batch_number }}</td>
+          <td style="padding:8px">{{ b.remaining_doses }} / {{ b.doses_received }}</td>
+          <td style="padding:8px"><a href="{% url 'batches:detail' b.pk %}">{% trans "Voir" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>{% trans "Aucun lot pour le moment." %}</p>
+  {% endif %}
+</div>
+{% endblock %}
