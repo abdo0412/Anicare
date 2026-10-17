@@ -2,6 +2,7 @@ from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from .models import VaccineBatch, VialReturn
 
@@ -54,3 +55,43 @@ class BalanceTests(TestCase):
         self.assertTrue(self.batch.can_vaccinate(500))
         self.assertFalse(self.batch.can_vaccinate(501))
         self.assertFalse(self.batch.can_vaccinate(0))
+
+
+class AccessTests(TestCase):
+    def setUp(self):
+        self.vet1 = User.objects.create_user(
+            "vet1", password="pass12345", role=User.Role.VET
+        )
+        self.vet2 = User.objects.create_user(
+            "vet2", password="pass12345", role=User.Role.VET
+        )
+        self.farmer = User.objects.create_user(
+            "farm1", password="pass12345", role=User.Role.FARMER
+        )
+        self.batch = VaccineBatch.objects.create(
+            veterinarian=self.vet1,
+            vaccine="PPR",
+            batch_number="L1",
+            vials_received=10,
+            doses_per_vial=50,
+            received_date=date.today(),
+        )
+
+    def test_anonymous_is_redirected_to_login(self):
+        resp = self.client.get(reverse("batches:list"))
+        self.assertEqual(resp.status_code, 302)
+
+    def test_farmer_cannot_access_batches(self):
+        self.client.login(username="farm1", password="pass12345")
+        resp = self.client.get(reverse("batches:list"))
+        self.assertEqual(resp.status_code, 403)
+
+    def test_vet_cannot_see_another_vets_batch(self):
+        self.client.login(username="vet2", password="pass12345")
+        resp = self.client.get(reverse("batches:detail", args=[self.batch.pk]))
+        self.assertEqual(resp.status_code, 404)
+
+    def test_vet_sees_own_batch(self):
+        self.client.login(username="vet1", password="pass12345")
+        resp = self.client.get(reverse("batches:detail", args=[self.batch.pk]))
+        self.assertEqual(resp.status_code, 200)
