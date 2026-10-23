@@ -1,0 +1,45 @@
+# Week 1 walking skeleton: Consul + Traefik gateway + two tiny Django services.
+# Start everything with:  docker compose up --build
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -dev -client=0.0.0.0 -ui
+    ports:
+      - "8500:8500"   # Consul web interface
+
+  gateway:
+    image: traefik:v3.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedbydefault=false
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "8000:80"     # the one public entry point: http://localhost:8000
+      - "8081:8080"   # Traefik dashboard
+    depends_on:
+      - consul
+
+  accounts:
+    build: ./services/accounts
+    environment:
+      SERVICE_NAME: accounts
+      SERVICE_ADDRESS: accounts
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+    depends_on:
+      - consul
+    restart: on-failure
+
+  vet:
+    build: ./services/vet
+    environment:
+      SERVICE_NAME: vet
+      SERVICE_ADDRESS: vet
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+    depends_on:
+      - consul
+    restart: on-failure
