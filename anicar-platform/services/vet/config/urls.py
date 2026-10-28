@@ -4,7 +4,7 @@ import urllib.request
 
 from django.conf import settings
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 
 import consul_client
 
@@ -32,4 +32,5 @@ urlpatterns = [
     path("health", health),
     path("whoami", whoami),
     path("call-accounts", call_accounts),
+    path("", include("vaccination.urls")),
 ]
