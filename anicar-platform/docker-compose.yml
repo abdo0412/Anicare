@@ -1,6 +1,20 @@
 # Week 1 walking skeleton: Consul + Traefik gateway + two tiny Django services.
 # Start everything with:  docker compose up --build
 services:
+  vet-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${VET_DATABASE_NAME:-anicar_vet}
+      POSTGRES_USER: ${VET_DATABASE_USER:-anicar_vet}
+      POSTGRES_PASSWORD: ${VET_DATABASE_PASSWORD:-vet-dev-password}
+    volumes:
+      - vet-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   consul:
     image: hashicorp/consul:1.19
     command: agent -dev -client=0.0.0.0 -ui
@@ -40,6 +54,18 @@ services:
       SERVICE_ADDRESS: vet
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: ${VET_DATABASE_NAME:-anicar_vet}
+      DATABASE_USER: ${VET_DATABASE_USER:-anicar_vet}
+      DATABASE_PASSWORD: ${VET_DATABASE_PASSWORD:-vet-dev-password}
+      DATABASE_HOST: vet-db
+      DATABASE_PORT: "5432"
     depends_on:
-      - consul
+      consul:
+        condition: service_started
+      vet-db:
+        condition: service_healthy
     restart: on-failure
+
+volumes:
+  vet-postgres-data:
