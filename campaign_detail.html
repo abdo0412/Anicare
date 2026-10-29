@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{{ campaign.name }}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card"><h2>{% trans "Détails" %}</h2>
+    <p><span class="tag {{ campaign.status }}">{{ campaign.get_status_display }}</span></p>
+    <p>{{ campaign.start_date|date:"d/m/Y" }} → {{ campaign.end_date|date:"d/m/Y" }}<br>{{ campaign.location|default:"—" }}<br>{% trans "Espèce ciblée" %} : {{ campaign.target_species|default:"—" }}</p>
+    <p class="help">ID {{ campaign.pk }}</p>
+    <div class="row">{% if can_edit %}<a class="btn2" href="{% url 'campaign_edit' campaign.pk %}">{% trans "Modifier" %}</a>{% endif %}
+      {% if campaign.status == "active" %}<a class="btn" href="{% url 'vaccination_create' %}">{% trans "Enregistrer une vaccination" %}</a>{% endif %}
+      <a class="btn2" href="{% url 'report_index' %}?campaign={{ campaign.pk }}">{% trans "Rapport" %}</a></div></div>
+  <div class="card"><h2>{% trans "Progression" %}</h2>
+    {% if unavailable %}<div class="msg warning">{% trans "Le service de vaccination est indisponible : statistiques non affichées." %}</div>
+    {% else %}<div class="stats"><div class="stat"><b>{{ stats.count }}</b>{% trans "Vaccinations" %}</div><div class="stat"><b>{{ stats.doses }}</b>{% trans "Doses administrées" %}</div></div>
+    {% if not stats.count %}<p class="empty">{% trans "Aucune vaccination enregistrée pour cette campagne." %}</p>{% endif %}{% endif %}</div>
+</div>
+{% endblock %}

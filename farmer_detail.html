@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{{ farmer.full_name }}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card"><h2>{% trans "Coordonnées" %}</h2>
+    <p>{{ farmer.phone }}<br>{{ farmer.email|default:"—" }}<br>{{ farmer.wilaya }}{% if farmer.address %} · {{ farmer.address }}{% endif %}</p>
+    <p class="help">{% trans "Clinique" %} : {{ farmer.clinic }} · ID {{ farmer.pk }}</p>
+    <div class="row"><a class="btn2" href="{% url 'farmer_edit' farmer.pk %}">{% trans "Modifier" %}</a>
+      <a class="btn" href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}">{% trans "Enregistrer une vaccination" %}</a></div></div>
+  <div class="card scroll"><div class="top" style="margin:0 0 8px"><h2 style="margin:0">{% trans "Animaux" %}</h2><a class="btn2" href="{% url 'animal_create' farmer.pk %}">+ {% trans "Nouvel animal" %}</a></div>
+    {% if animals %}<table><thead><tr><th>{% trans "N° d'identification" %}</th><th>{% trans "Espèce" %}</th><th>{% trans "Race" %}</th><th></th></tr></thead><tbody>
+    {% for a in animals %}<tr><td>{{ a.tag_number }}</td><td>{{ a.species }}</td><td>{{ a.breed|default:"—" }}</td><td><a href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}&animal={{ a.pk }}">{% trans "Vacciner" %}</a></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">{% trans "Aucun animal enregistré." %}</p>{% endif %}</div>
+</div>
+{% endblock %}
