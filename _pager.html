@@ -1,0 +1,6 @@
+{% load i18n %}{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% if page.has_previous %}<a class="btn2" href="?{{ qstring }}{% if qstring %}&{% endif %}page={{ page.previous_page_number }}">‹</a>{% endif %}
+  <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn2" href="?{{ qstring }}{% if qstring %}&{% endif %}page={{ page.next_page_number }}">›</a>{% endif %}
+</nav>{% endif %}

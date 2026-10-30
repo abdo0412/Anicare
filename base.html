@@ -1,0 +1,33 @@
+{% load i18n static %}{% get_current_language as LANG %}{% get_current_language_bidi as BIDI %}<!doctype html>
+<html lang="{{ LANG }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AniCare{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/vetpages.css' %}">
+<script src="https://unpkg.com/htmx.org@1.9.12"></script></head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% block body %}
+{% with n=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="side"><div class="logo">AniCare</div>
+    <nav class="nav" aria-label="{% trans 'Navigation' %}">
+      <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">{% trans "Agriculteurs" %}</a>
+      <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">{% trans "Campagnes" %}</a>
+      <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">{% trans "Vaccination" %}</a>
+      <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">{% trans "Lots de vaccins" %}</a>
+      <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">{% trans "Rapports" %}</a>
+      <form action="{% url 'logout' %}" method="post" style="margin-top:12px">{% csrf_token %}<button>{% trans "Déconnexion" %}</button></form>
+    </nav></aside>
+  <main class="main">
+    <div class="top"><h1>{% block heading %}{% endblock %}</h1>
+      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button name="language" value="fr" class="{% if LANG == 'fr' %}cur{% endif %}">FR</button>
+        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button></form></div>
+    {% for m in messages %}<div class="msg {{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+{% endblock %}
+</body></html>
