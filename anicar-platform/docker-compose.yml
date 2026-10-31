@@ -64,7 +64,12 @@ services:
       SERVICE_ADDRESS: vet
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
-      DATABASE_URL: postgres://anicar:anicar_dev@db_vet:5432/vet
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: vet
+      DATABASE_USER: anicar
+      DATABASE_PASSWORD: anicar_dev
+      DATABASE_HOST: db_vet
+      DATABASE_PORT: "5432"
     depends_on:
       - consul
       - db_vet
