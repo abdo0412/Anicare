@@ -1,4 +1,4 @@
-from django.db import IntegrityError, transaction
+﻿from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.utils import timezone
 

@@ -3,6 +3,7 @@ import json
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .models import CampaignStock, Vaccination, VaccineBatch, VialReturn
@@ -113,6 +114,7 @@ def campaign_detail(request, campaign_id):
     return JsonResponse(_campaign_json(campaign))
 
 
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def batches(request):
     if request.method == "GET":
@@ -162,6 +164,7 @@ def batch_detail(request, batch_id):
     return JsonResponse(_batch_json(batch))
 
 
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def vaccinations(request):
     if request.method == "GET":
@@ -229,6 +232,7 @@ def vaccinations(request):
         return _error(str(exc))
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def vaccination_corrections(request, vaccination_id):
     try:
@@ -258,6 +262,7 @@ def vaccination_corrections(request, vaccination_id):
         return _error(str(exc))
 
 
+@csrf_exempt
 @require_http_methods(["POST"])
 def close_campaign_view(request, campaign_id):
     try:

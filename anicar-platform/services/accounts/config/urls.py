@@ -1,4 +1,4 @@
-import socket
+﻿import socket
 
 from django.conf import settings
 from django.http import JsonResponse

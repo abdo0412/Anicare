@@ -1,4 +1,4 @@
-"""Tiny Consul helper: register this service and find other services.
+﻿"""Tiny Consul helper: register this service and find other services.
 
 Uses only the standard library so the container stays small.
 """

@@ -3,7 +3,10 @@ import socket
 import urllib.request
 
 from django.conf import settings
+from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
+from django.shortcuts import redirect
 from django.urls import include, path
 
 import consul_client
@@ -32,5 +35,13 @@ urlpatterns = [
     path("health", health),
     path("whoami", whoami),
     path("call-accounts", call_accounts),
+    path("admin/", admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),
+    path("login/", auth_views.LoginView.as_view(), name="login"),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("api/registry/", include("registry.urls")),
+    path("api/vet/", include("mock_vet_api.urls")),
+    path("vet/", include("vetpages.urls")),
     path("", include("vaccination.urls")),
+    path("", lambda request: redirect("farmer_list")),
 ]

@@ -1,4 +1,4 @@
-from django.db import migrations, models
+﻿from django.db import migrations, models
 
 
 def copy_existing_campaign_ids(apps, schema_editor):

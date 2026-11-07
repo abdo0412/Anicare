@@ -1,104 +1,65 @@
-# Vet vaccination API
+# AniCare — Registry service + veterinarian-side pages (Momen)
 
-The Vet service provides an append-only vaccination ledger for registry campaigns, vaccine batches and vial returns. Requests are JSON. Through the Traefik gateway, use the `/vet` prefix; paths below are relative to the Vet service (for example, `POST http://localhost:8000/vet/batches`).
+Django 5 + Django REST Framework, plain Django templates + HTMX + CSS, French/Arabic (RTL).
+**Important:** this was built without access to the team's existing AniCare repository. It is a self-contained
+project with the same responsibilities; see "Merging into the team repo" at the bottom.
 
-Campaigns and farmers are owned by the Vet registry API, not by this vaccination module. The vaccination module stores their numeric IDs as external references; it does not create, edit, or query registry records or read another service's database. Create a registry campaign and farmer first, then pass their IDs to the vaccination endpoints. Until the registry API is integrated, batch creation accepts a campaign ID as an external reference and cannot verify that it exists.
-
-## Dose accounting
-
-A batch has a vial count and a fixed number of doses per vial:
-
-```text
-doses presented = vial count * doses per vial
-doses administered = vaccination records + all correction dose deltas
-doses remaining = doses presented - doses administered
+## Run it
+```bash
+python -m venv .venv && .venv\Scripts\activate        # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo          # demo clinic, vet, farmers, campaigns + stand-in ledger batches
+python manage.py runserver
+python manage.py test               # 44 tests
+python scripts/compile_messages.py  # only if you edit locale/ar/LC_MESSAGES/django.po (no gettext needed)
 ```
+Log in at http://127.0.0.1:8000/login/ — vet: `vet1 / vet12345`, admin: `admin / admin12345` (demo data only).
 
-Each vaccination record represents one dose for one animal. A campaign cannot record a second vaccination for the same animal, even if its first record was corrected. Corrections are new signed entries against the original vaccination: `dose_delta: -1` reverses its dose and `dose_delta: 1` reinstates a reversed dose. The effective dose count for one animal must remain either zero or one. Corrections require a reason and are accepted only while the campaign is open. Vaccination and correction records cannot be deleted by the API.
+## What is implemented
+| Responsibility | Where |
+|---|---|
+| Registry API (farmers, animals, campaigns, clinics + service lookups) | `registry/` → `/api/registry/` |
+| Farmers pages (list/search/filter/sort/paginate, detail, create/edit, add animal) | `/vet/farmers/` |
+| Campaigns pages (list/filter, detail + progress, create/edit) | `/vet/campaigns/` |
+| Vaccination form (farmer → animals via HTMX, campaign, batch, dates, doses; idempotent) | `/vet/vaccinations/new/` |
+| Vaccine batches (balances read from the ledger API, alerts, vial returns, corrections) | `/vet/batches/` |
+| Report download (filters, preview, CSV) | `/vet/reports/` |
+| Vet API client (timeouts, GET retry once, POST never retried, idempotency keys) | `vetpages/vetapi.py` |
+| Stand-in ledger for local dev/tests ONLY | `mock_vet_api/` (delete in production) |
 
-Example: a batch of 10 vials with 5 doses each presents 50 doses. After 12 vaccinations, its balance is `50 - 12 = 38`. Reversing one mistaken record appends a `-1` correction, so the computed balance becomes `50 - (12 - 1) = 39`. No balance value is stored; it is recalculated from the batch, vaccination records, and corrections when requested.
+## Registry API (session login; vets see only their clinic's farmers; admins see all)
+`GET/POST /api/registry/farmers/` · `GET/PUT/PATCH /api/registry/farmers/{id}/` (`?q=&wilaya=&active=&ordering=`)
+`GET/POST /api/registry/animals/` · `.../animals/{id}/` (`?farmer=&species=&q=`)
+`GET/POST /api/registry/campaigns/` · `.../campaigns/{id}/` (`?status=&date_from=&date_to=&q=`)
+`GET /api/registry/clinics/` (create/update: admin only)
+`GET /api/registry/lookup/{farmers|animals|campaigns}/{id}/` — service token, minimal fields, no private data.
+Lists are paginated (`count/next/previous/results`, 20 per page). There is no DELETE: farmers are deactivated, campaigns cancelled.
+Errors: 400 validation · 403 not a vet/admin or CSRF · 404 unknown **or out-of-scope** id (does not reveal other clinics' records).
 
-## Campaign and batch endpoints
+## Vet API / ledger integration
+Contract + open questions for the teammate: `docs/VET_API_CONTRACT.md` (**proposed, not yet approved**).
+The registry never stores or computes stock. `OperationLog` only records who sent which operation and how it ended
+(audit + duplicate-submission guard). On timeout the form keeps the same idempotency key, so a manual re-send is safe
+only if the real API honours `Idempotency-Key`.
 
-Campaigns are created by the registry owner. `GET /campaigns` lists campaign IDs with local vaccination-stock status, batches, balances, and return summaries. `GET /campaigns/123` returns one campaign's local stock data. A `404` means no stock record exists yet for that campaign ID.
+## Configuration (environment variables)
+`VET_API_MODE` (`mock` default | `http`), `VET_API_BASE_URL`, `VET_API_TOKEN`, `VET_API_TIMEOUT` (seconds, default 5),
+`REGISTRY_SERVICE_TOKEN` (empty = lookups disabled), `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`.
 
-### Create a batch
+## Rules I applied (please confirm with the team)
+* A vet = user with a `VetProfile` (clinic). A vet sees farmers/animals of **their clinic**; admins (staff/superuser) see all.
+* Campaigns are readable by all vets; editable by the owning clinic's vets or admins.
+* Vaccination validation uses only project data: animal belongs to farmer, date not in the future, next date after the
+  vaccination date, campaign active on that date, campaign target species matches the animal. No clinical/dose rules invented.
+* `veterinarian_id` is taken from the session, never from the form.
 
-`POST /batches`
+## Not done / depends on others
+* Real Vet API endpoints, field names and auth (contract above must be approved; then set `VET_API_MODE=http`).
+* Mapping to the team's real models (this project defines its own Farmer/Animal/Campaign/Clinic tables).
+* PDF reports (CSV only — the spec did not define a format). No file attachments on vaccinations.
 
-```json
-{
-  "campaign_id": 1,
-  "batch_number": "LOT-001",
-  "vial_count": 10,
-  "doses_per_vial": 5
-}
-```
-
-Both counts must be positive integers. Batch numbers are unique. A batch can only be added to an open campaign. The response includes the presented, administered, and computed remaining doses.
-
-`campaign_id` must be an ID issued by the registry. The first batch creates a local stock record for that external ID. `GET /batches` lists batches; optionally filter with `?campaign_id=1`. `GET /batches/1` returns one batch and its current dose balance.
-
-### Record one vaccination
-
-`POST /vaccinations`
-
-```json
-{"batch_id": 1, "farmer_id": 42, "animal_id": "animal-123"}
-```
-
-`farmer_id` is the registry's farmer ID; `animal_id` identifies the animal (or registry census-line ID) and is unique within a campaign. Returns `201` on success. It returns `400` if the batch has no doses left, the campaign is closed, or that animal already has a vaccination in the campaign. `GET /vaccinations` lists records; filter with `?batch_id=1` or `?campaign_id=1`.
-
-### Append a correction
-
-`POST /vaccinations/1/corrections`
-
-```json
-{"dose_delta": -1, "reason": "Entry was recorded for the wrong animal"}
-```
-
-Use `-1` to reverse the original dose or `1` to reinstate a reversed dose. Other values, a second reversal of an already reversed vaccination, or an increase beyond one effective dose are rejected with `400`. The response reports the recalculated batch balance.
-
-## Close a campaign and return vials
-
-`POST /campaigns/123/close`
-
-Supply exactly one return summary per batch. The four categories must account for every vial in that batch:
-
-```json
-{
-  "returns": [
-    {
-      "batch_id": 1,
-      "empty_vials": 2,
-      "unused_vials": 5,
-      "broken_vials": 1,
-      "lost_vials": 2
-    }
-  ]
-}
-```
-
-The example accounts for all 10 vials. Empty, unused, broken, and lost counts are recorded as an immutable batch return summary. A campaign can only be closed once; a closed campaign rejects new batches, vaccinations, and corrections.
-
-Vial disposition and dose usage are deliberately distinct ledgers: returning an unused, broken, or lost vial does not pretend that its doses were administered. Therefore the batch balance remains the computed `doses presented - net doses administered`; the return summary records where the physical vials ended up. This keeps the balance derivable only from the batch and vaccination/correction entries.
-
-Validation errors return `400` as `{"error":"..."}`; missing campaign, batch, or vaccination IDs return `404`.
-
-## Persistence and tests
-
-Each service owns its data store: the Vet service uses a dedicated PostgreSQL database and Docker Compose persists it in the `vet-postgres-data` volume. The Vet service never reads the Accounts database or the Registry-owned campaign and farmer tables. It stores only external campaign/farmer IDs needed to associate its vaccination records. Database settings are provided through environment variables. Set `VET_DATABASE_NAME`, `VET_DATABASE_USER`, and `VET_DATABASE_PASSWORD` in the environment to override the local-development defaults used by Compose.
-
-At process startup, Vet waits for its own PostgreSQL database to become healthy and applies its migrations before registering with Consul. For local tests without Docker, Django settings default to SQLite; run the automated API and accounting tests from this directory with:
-
-```powershell
-python manage.py test
-```
-
-With Docker running, build and start the complete platform from the repository root:
-
-```powershell
-docker compose up --build
-```
-
-The Compose PostgreSQL container is a database server for this development stack; Vet uses its own `anicar_vet` database and `anicar_vet` user. Other services must be given their own database and user rather than accessing Vet's schema.
+## Merging into the team repo
+Copy `registry/` and `vetpages/` (+ `templates/vetpages`, `static/css/vetpages.css`, locale strings), add them to
+`INSTALLED_APPS`, include the two URLconfs, and replace the model definitions with the team's existing models
+(only `registry/models.py`, `registry/scope.py` and the forms depend on them). Do not copy `mock_vet_api/`.

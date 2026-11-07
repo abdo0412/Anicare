@@ -1,4 +1,4 @@
-from django.test import TestCase
+﻿from django.test import TestCase
 
 from .models import CampaignStock, Vaccination, VaccinationCorrection, VaccineBatch, VialReturn
 
