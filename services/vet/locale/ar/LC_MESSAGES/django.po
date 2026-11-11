@@ -54,6 +54,9 @@ msgstr "إضافة حيوان إلى مستثمرتي"
 msgid "Ajustement (doses, + ou −)"
 msgstr "تعديل (جرعات، + أو −)"
 
+msgid "Alertes de stock"
+msgstr "تنبيهات المخزون"
+
 msgid "Aller à mon espace"
 msgstr "الذهاب إلى فضائي"
 
@@ -90,8 +93,14 @@ msgstr "ملغاة"
 msgid "Approuver"
 msgstr "موافقة"
 
+msgid "Arabe & Anglais"
+msgstr "العربية والإنجليزية"
+
 msgid "Au"
 msgstr "إلى"
+
+msgid "Au cœur d'AniCare"
+msgstr "في قلب أنيكار"
 
 msgid "Aucun agriculteur trouvé."
 msgstr "لا يوجد فلاحون."
@@ -132,6 +141,9 @@ msgstr "لا توجد تلقيحات مسجلة لهذه المستثمرة بع
 msgid "Base de données isolée du service"
 msgstr "قاعدة بيانات الخدمة المعزولة"
 
+msgid "Bilingue arabe / anglais"
+msgstr "ثنائي اللغة عربي / إنجليزي"
+
 msgid "Campagne"
 msgstr "الحملة"
 
@@ -152,6 +164,15 @@ msgstr "حملات التلقيح الجارية"
 
 msgid "Carnet de vaccination numérique"
 msgstr "دفتر التلقيح الرقمي"
+
+msgid "Carnet mis à jour automatiquement"
+msgstr "تم تحديث الدفتر تلقائيًا"
+
+msgid "Carnet numérique imprimable"
+msgstr "دفتر رقمي قابل للطباعة"
+
+msgid "Carnet sanitaire numérique"
+msgstr "الدفتر الصحي الرقمي"
 
 msgid "Ce champ est obligatoire."
 msgstr "هذا الحقل مطلوب."
@@ -179,6 +200,9 @@ msgstr "هذا التلقيح مسجّل مسبقًا."
 
 msgid "Changer de compte"
 msgstr "تغيير الحساب"
+
+msgid "Chaque acteur dispose d'un espace adapté à son rôle."
+msgstr "لكل فاعل فضاء مخصص لدوره."
 
 msgid "Chaque dose administrée met automatiquement à jour votre carnet officiel avec le numéro de lot, la date de rappel et le téléchargement PDF."
 msgstr "كل جرعة مقدمة تحدّث تلقائيًا دفترك الرسمي برقم الدفعة وتاريخ التذكير وتنزيل PDF."
@@ -213,11 +237,17 @@ msgstr "العيادات البيطرية المعتمدة"
 msgid "Comment fonctionne AniCare pour l'éleveur ?"
 msgstr "كيف تعمل منصة أنيكار لفائدة المربي؟"
 
+msgid "Comment ça marche"
+msgstr "كيف يعمل"
+
 msgid "Compte réactivé."
 msgstr "تمت إعادة تفعيل الحساب."
 
 msgid "Compte suspendu."
 msgstr "تم تعليق الحساب."
+
+msgid "Comptes validés par l'administration"
+msgstr "حسابات موثقة من طرف الإدارة"
 
 msgid "Confirmer RDV"
 msgstr "تأكيد الموعد"
@@ -240,8 +270,14 @@ msgstr "بيانات الاتصال"
 msgid "Correction de stock"
 msgstr "تصحيح المخزون"
 
+msgid "Couverture par espèce et rapprochement des flacons, prêt à imprimer en A4."
+msgstr "التغطية حسب النوع ومطابقة القارورات، جاهز للطباعة بحجم A4."
+
 msgid "Créer un compte"
 msgstr "إنشاء حساب"
+
+msgid "Créez votre compte gratuitement et rejoignez la clinique de votre wilaya."
+msgstr "أنشئ حسابك مجانًا وانضم إلى عيادة ولايتك."
 
 msgid "Créez votre compte éleveur, rattachez votre exploitation à la clinique de votre wilaya et ajoutez vos bovins, ovins, caprins ou camelins."
 msgstr "أنشئ حساب المربي الخاص بك، اربط مستثمرتك بعيادة ولايتك وأضف أبقارك أو أغنامك أو ماعزك أو إبلك."
@@ -263,6 +299,9 @@ msgstr "التاريخ المرغوب"
 
 msgid "Dates"
 msgstr "التواريخ"
+
+msgid "Demain à 09:30"
+msgstr "غدًا على الساعة 09:30"
 
 msgid "Demande"
 msgstr "الطلب"
@@ -287,6 +326,9 @@ msgstr "تقديم طلب تسجيل (طبيب بيطري / فلاح)"
 
 msgid "Demandez une visite vétérinaire"
 msgstr "اطلب زيارة بيطرية"
+
+msgid "Dose enregistrée"
+msgstr "تم تسجيل الجرعة"
 
 msgid "Doses"
 msgstr "الجرعات"
@@ -317,6 +359,9 @@ msgstr "البريد الإلكتروني"
 
 msgid "Effectif recensé"
 msgstr "العدد المسجل"
+
+msgid "En 3 étapes"
+msgstr "في 3 خطوات"
 
 msgid "En attente"
 msgstr "قيد الانتظار"
@@ -381,6 +426,9 @@ msgstr "منتهي الصلاحية"
 msgid "Exploitations inscrites"
 msgstr "المستثمرات المسجلة"
 
+msgid "File de rendez-vous des éleveurs"
+msgstr "قائمة مواعيد المربين"
+
 msgid "Filtrer"
 msgstr "تصفية"
 
@@ -393,11 +441,26 @@ msgstr "القارورات المتبقية (تقديريًا)"
 msgid "Flacons retournés"
 msgstr "القارورات المُرجعة"
 
+msgid "Fonctionnalités"
+msgstr "الميزات"
+
+msgid "Fonctionne hors ligne sur le terrain"
+msgstr "يعمل دون اتصال في الميدان"
+
 msgid "Générer"
 msgstr "إنشاء"
 
 msgid "Gérer mon cheptel"
 msgstr "إدارة قطيعي"
+
+msgid "Gérer son cheptel"
+msgstr "إدارة القطيع"
+
+msgid "Gérez votre cheptel, demandez un vétérinaire et suivez la santé de chaque animal depuis votre téléphone."
+msgstr "أدر قطيعك واطلب طبيبًا بيطريًا وتابع صحة كل حيوان من هاتفك."
+
+msgid "Historique complet des doses, numéros de lot et rappels, exportable en PDF."
+msgstr "سجل كامل للجرعات وأرقام الدفعات والتذكيرات، قابل للتصدير بصيغة PDF."
 
 msgid "Historique des ajustements"
 msgstr "سجل تعديلات المخزون"
@@ -446,6 +509,12 @@ msgstr "طلبات التسجيل المعلقة"
 
 msgid "Inscrit le"
 msgstr "تاريخ التسجيل"
+
+msgid "Interface complète en arabe (RTL) et en anglais, en un seul clic."
+msgstr "واجهة كاملة بالعربية والإنجليزية بنقرة واحدة."
+
+msgid "Je suis Vétérinaire"
+msgstr "أنا طبيب بيطري"
 
 msgid "Je suis Éleveur — S'inscrire"
 msgstr "أنا مربي — التسجيل"
@@ -507,6 +576,9 @@ msgstr "تبقى الحسابات الجديدة قيد الانتظار حتى 
 msgid "Les soldes et les ajustements sont gérés uniquement par le registre de stock."
 msgstr "الأرصدة والتعديلات تُدار فقط بواسطة سجل المخزون."
 
+msgid "Les vaccinations saisies sans réseau sont synchronisées dès le retour de la connexion."
+msgstr "تتم مزامنة التلقيحات المسجلة دون شبكة فور عودة الاتصال."
+
 msgid "Lieu"
 msgstr "المكان"
 
@@ -522,6 +594,9 @@ msgstr "دفعة اللقاحات"
 msgid "Lots de vaccins"
 msgstr "دفعات اللقاحات"
 
+msgid "Lots en stock faible, proches de l'expiration ou expirés signalés automatiquement."
+msgstr "يتم التنبيه تلقائيًا إلى الدفعات منخفضة المخزون أو القريبة من انتهاء الصلاحية أو المنتهية."
+
 msgid "Marquer comme lu"
 msgstr "تحديد كمقروء"
 
@@ -533,6 +608,9 @@ msgstr "الخدمات المصغرة والبنية التحتية"
 
 msgid "Mode autonome"
 msgstr "الوضع المستقل"
+
+msgid "Mode hors ligne"
+msgstr "وضع عدم الاتصال"
 
 msgid "Modifier"
 msgstr "تعديل"
@@ -645,6 +723,9 @@ msgstr "الصفحة الرئيسية"
 msgid "Plateforme Nationale de Santé Animale & Vaccination"
 msgstr "المنصة الوطنية للصحة الحيوانية والتلقيح"
 
+msgid "Plateforme de santé animale et de vaccination pour l'Algérie."
+msgstr "منصة الصحة الحيوانية والتلقيح في الجزائر."
+
 msgid "Plus d'animaux"
 msgstr "الأكثر حيوانات"
 
@@ -653,6 +734,9 @@ msgstr "الأحدث"
 
 msgid "Point d'accès"
 msgstr "نقطة الاتصال"
+
+msgid "Pour qui ?"
+msgstr "لمن؟"
 
 msgid "Prochain rappel"
 msgstr "موعد التذكير القادم"
@@ -669,14 +753,26 @@ msgstr "تم تحديث ملف المستثمرة الفلاحية."
 msgid "Progression"
 msgstr "التقدم"
 
+msgid "Projet universitaire encadré par Dr. YAHIATENE"
+msgstr "مشروع جامعي بإشراف د. يحياتن"
+
 msgid "Protégez votre cheptel et réservez votre vétérinaire en quelques clics"
 msgstr "احمِ قطيعك واحجز طبيبك البيطري في بضع نقرات"
+
+msgid "Protégez votre cheptel,"
+msgstr "احمِ قطيعك،"
+
+msgid "Prêt à protéger votre cheptel ?"
+msgstr "هل أنت مستعد لحماية قطيعك؟"
 
 msgid "Race"
 msgstr "السلالة"
 
 msgid "Rapport"
 msgstr "تقرير"
+
+msgid "Rapport officiel FP6"
+msgstr "تقرير FP6 الرسمي"
 
 msgid "Rapports"
 msgstr "التقارير"
@@ -686,6 +782,9 @@ msgstr "تقارير التلقيح"
 
 msgid "Recensement du cheptel par espèce"
 msgstr "إحصاء القطيع حسب النوع"
+
+msgid "Recevez les demandes des éleveurs, planifiez les visites et enregistrez chaque dose administrée."
+msgstr "استقبل طلبات المربين وخطط للزيارات وسجّل كل جرعة."
 
 msgid "Rechercher"
 msgstr "بحث"
@@ -714,6 +813,9 @@ msgstr "المواعيد النشطة"
 msgid "Rendez-vous annulé."
 msgstr "تم إلغاء الموعد."
 
+msgid "Rendez-vous confirmé"
+msgstr "تم تأكيد الموعد"
+
 msgid "Rendez-vous confirmé et notification envoyée à l'agriculteur."
 msgstr "تم تأكيد الموعد وإرسال إشعار إلى الفلاح."
 
@@ -740,6 +842,12 @@ msgstr "دليل العيادات"
 
 msgid "Réponse du vétérinaire"
 msgstr "رد الطبيب البيطري"
+
+msgid "Réservation en ligne"
+msgstr "الحجز عبر الإنترنت"
+
+msgid "Réserver une visite vétérinaire"
+msgstr "حجز زيارة بيطرية"
 
 msgid "Réservez un rendez-vous pour une campagne de vaccination, un contrôle sanitaire ou une urgence animale, et recevez la confirmation du vétérinaire."
 msgstr "احجز موعدًا لحملة تلقيح أو فحص صحي أو حالة طارئة، وتلقَّ تأكيد الطبيب البيطري."
@@ -789,11 +897,23 @@ msgstr "الحالة والرد"
 msgid "Statut de vaccination"
 msgstr "حالة التلقيح"
 
+msgid "Stock et rapport FP6"
+msgstr "المخزون وتقرير FP6"
+
 msgid "Stock faible"
 msgstr "مخزون منخفض"
 
 msgid "Stock insuffisant dans ce lot (solde actuel : %(n)s doses)."
 msgstr "مخزون غير كافٍ في هذه الدفعة (الرصيد الحالي: %(n)s جرعة)."
+
+msgid "Suivi par wilaya"
+msgstr "المتابعة حسب الولاية"
+
+msgid "Supervisez les inscriptions, les cliniques et l'état de la plateforme dans toutes les wilayas."
+msgstr "أشرف على التسجيلات والعيادات وحالة المنصة في كل الولايات."
+
+msgid "Sur le terrain"
+msgstr "في الميدان"
 
 msgid "Suspendre"
 msgstr "تعليق"
@@ -815,6 +935,12 @@ msgstr "منتهية"
 
 msgid "Tous"
 msgstr "الكل"
+
+msgid "Tous droits réservés"
+msgstr "جميع الحقوق محفوظة"
+
+msgid "Tout ce qu'il faut pour un cheptel en bonne santé"
+msgstr "كل ما تحتاجه لقطيع سليم"
 
 msgid "Tout le cheptel"
 msgstr "كل القطيع"
@@ -840,6 +966,9 @@ msgstr "تنزيل (PDF)"
 msgid "Téléphone"
 msgstr "الهاتف"
 
+msgid "Une plateforme, trois espaces"
+msgstr "منصة واحدة، ثلاثة فضاءات"
+
 msgid "Urgence / Animal malade"
 msgstr "حالة طارئة / حيوان مريض"
 
@@ -864,8 +993,14 @@ msgstr "التلقيح"
 msgid "Vaccination effectuée et carnet mis à jour."
 msgstr "تم إجراء التلقيح وتحديث الدفتر الصحي."
 
+msgid "Vaccination en un clic"
+msgstr "تلقيح بنقرة واحدة"
+
 msgid "Vaccination enregistrée."
 msgstr "تم تسجيل التلقيح."
+
+msgid "Vaccination, contrôle ou urgence : le vétérinaire confirme la date et vous êtes notifié."
+msgstr "تلقيح أو فحص أو حالة طارئة: يؤكد الطبيب البيطري التاريخ ويصلك إشعار."
 
 msgid "Vaccinations"
 msgstr "التلقيحات"
@@ -903,6 +1038,9 @@ msgstr "لقد تلقيت ردًا من عيادتك البيطرية:"
 msgid "Vétérinaire"
 msgstr "طبيب بيطري"
 
+msgid "Vétérinaire et éleveur avec leur cheptel"
+msgstr "طبيب بيطري ومربٍّ مع قطيعهما"
+
 msgid "Vétérinaires"
 msgstr "الأطباء البيطريون"
 
@@ -912,14 +1050,23 @@ msgstr "الأطباء البيطريون النشطون"
 msgid "Wilaya"
 msgstr "الولاية"
 
+msgid "réservez votre vétérinaire en un clic."
+msgstr "واحجز طبيبك البيطري بنقرة واحدة."
+
 msgid "vaccination(s) en attente de synchronisation."
 msgstr "عملية (عمليات) تلقيح في انتظار المزامنة."
 
 msgid "À venir"
 msgstr "قادمة"
 
+msgid "Éleveur"
+msgstr "المربي"
+
 msgid "État de la plateforme"
 msgstr "حالة المنصة"
+
+msgid "État des microservices"
+msgstr "حالة الخدمات المصغرة"
 
 msgid "État du lot"
 msgstr "حالة الدفعة"
