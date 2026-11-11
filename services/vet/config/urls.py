@@ -7,10 +7,10 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
 from django.shortcuts import redirect
-from django.urls import include, path
+from django.urls import include, path, reverse
 
 import consul_client
-from registry.permissions import is_admin, is_farmer
+from registry.permissions import is_admin, is_farmer, is_vet_or_admin
 from vetpages import admin_views
 
 
@@ -33,12 +33,28 @@ def call_accounts(request):
     return JsonResponse({"asked": "accounts", "found_at": "{}:{}".format(address, port), "accounts_says": answer})
 
 
+class RoleAwareLoginView(auth_views.LoginView):
+    """Ensure ?next= from a different role's URL never traps a newly logged-in user on a 403 page."""
+
+    def get_success_url(self):
+        next_url = self.get_redirect_url()
+        user = self.request.user
+        if is_farmer(user) and not is_vet_or_admin(user):
+            if not next_url or next_url.startswith("/vet/") or next_url.startswith("/admin-portal/"):
+                return reverse("farmer_booklet")
+        if is_admin(user):
+            if not next_url or next_url == "/vet/farmers/" or next_url.startswith("/farmer/"):
+                return reverse("admin_dashboard")
+        if is_vet_or_admin(user) and not is_admin(user):
+            if not next_url or next_url.startswith("/admin-portal/") or next_url.startswith("/farmer/"):
+                return reverse("farmer_list")
+        return next_url or reverse("post_login")
+
+
 def home_redirect(request):
-    if request.user.is_authenticated and is_admin(request.user):
-        return redirect("admin_dashboard")
-    if request.user.is_authenticated and is_farmer(request.user):
-        return redirect("farmer_booklet")
-    return redirect("farmer_list")
+    if not request.user.is_authenticated:
+        return redirect("login")
+    return redirect("post_login")
 
 
 urlpatterns = [
@@ -47,7 +63,7 @@ urlpatterns = [
     path("call-accounts", call_accounts),
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
-    path("login/", auth_views.LoginView.as_view(), name="login"),
+    path("login/", RoleAwareLoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("register/", admin_views.register_request_view, name="register"),
     path("post-login/", admin_views.post_login, name="post_login"),

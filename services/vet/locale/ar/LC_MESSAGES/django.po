@@ -12,6 +12,9 @@ msgstr "%(n)s دفعة (دفعات) تنتهي صلاحيتها خلال أقل 
 msgid "%(n)s lot(s) expiré(s)."
 msgstr "%(n)s دفعة (دفعات) منتهية الصلاحية."
 
+msgid "Accès restreint"
+msgstr "وصول مقيّد"
+
 msgid "Actif"
 msgstr "نشط"
 
@@ -38,6 +41,9 @@ msgstr "الفلاحون"
 
 msgid "Ajustement (doses, + ou −)"
 msgstr "تعديل (جرعات، + أو −)"
+
+msgid "Aller à mon espace"
+msgstr "الذهاب إلى فضائي"
 
 msgid "Animal"
 msgstr "الحيوان"
@@ -129,8 +135,14 @@ msgstr "هذه الحملة تستهدف نوعًا آخر."
 msgid "Cette demande est déjà en cours de traitement."
 msgstr "هذا الطلب قيد المعالجة بالفعل."
 
+msgid "Cette page appartient à un autre espace de travail."
+msgstr "هذه الصفحة تنتمي إلى فضاء عمل آخر."
+
 msgid "Cette vaccination était déjà enregistrée."
 msgstr "هذا التلقيح مسجّل مسبقًا."
+
+msgid "Changer de compte"
+msgstr "تغيير الحساب"
 
 msgid "Choisir la langue"
 msgstr "اختيار اللغة"
@@ -650,6 +662,9 @@ msgstr "المصادقة على التسجيلات"
 
 msgid "Voir tout"
 msgstr "عرض الكل"
+
+msgid "Votre compte actuel n'a pas les droits requis pour accéder à cette section."
+msgstr "حسابك الحالي لا يملك الصلاحيات اللازمة للوصول إلى هذا القسم."
 
 msgid "Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur."
 msgstr "تم إرسال طلب التسجيل الخاص بك. سيبقى حسابك قيد الانتظار حتى تتم المصادقة عليه من طرف المدير."

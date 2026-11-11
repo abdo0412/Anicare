@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}403 — AniCare{% endblock %}
+{% block heading %}{% trans "Accès restreint" %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h2>{% trans "Cette page appartient à un autre espace de travail." %}</h2>
+  <p class="muted">{% trans "Votre compte actuel n'a pas les droits requis pour accéder à cette section." %}</p>
+  <div class="row" style="gap:10px;margin-top:14px">
+    <a class="btn pri" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %}</a>
+    <form action="{% url 'logout' %}" method="post" style="display:inline">{% csrf_token %}
+      <button class="btn2">{% trans "Changer de compte" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

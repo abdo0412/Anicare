@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 
 from mock_vet_api.models import MockStockOp, MockVaccination
 from registry.models import Campaign
-from registry.permissions import is_admin, is_vet_or_admin, vet_clinic
+from registry.permissions import is_admin, is_farmer, is_vet_or_admin, vet_clinic
 from registry.scope import animals_for, campaigns_for, can_edit_campaign, farmers_for
 
 from . import forms, ops, reports
@@ -24,6 +24,8 @@ def vet_required(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not is_vet_or_admin(request.user):
+            if is_farmer(request.user):
+                return redirect("farmer_booklet")
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return login_required(wrapper)

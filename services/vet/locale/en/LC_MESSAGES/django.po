@@ -12,6 +12,9 @@ msgstr "%(n)s batch(es) expiring within 30 days."
 msgid "%(n)s lot(s) expiré(s)."
 msgstr "%(n)s expired batch(es)."
 
+msgid "Accès restreint"
+msgstr "Restricted Access"
+
 msgid "Actif"
 msgstr "Active"
 
@@ -38,6 +41,9 @@ msgstr "Farmers"
 
 msgid "Ajustement (doses, + ou −)"
 msgstr "Adjustment (doses, + or −)"
+
+msgid "Aller à mon espace"
+msgstr "Go to My Workspace"
 
 msgid "Animal"
 msgstr "Animal"
@@ -129,8 +135,14 @@ msgstr "This campaign targets a different species."
 msgid "Cette demande est déjà en cours de traitement."
 msgstr "This request is already being processed."
 
+msgid "Cette page appartient à un autre espace de travail."
+msgstr "This page belongs to a different workspace."
+
 msgid "Cette vaccination était déjà enregistrée."
 msgstr "This vaccination was already recorded."
+
+msgid "Changer de compte"
+msgstr "Switch Account"
 
 msgid "Choisir la langue"
 msgstr "Choose language"
@@ -650,6 +662,9 @@ msgstr "Validate registrations"
 
 msgid "Voir tout"
 msgstr "View all"
+
+msgid "Votre compte actuel n'a pas les droits requis pour accéder à cette section."
+msgstr "Your current account does not have permission to access this section."
 
 msgid "Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur."
 msgstr "Your registration request has been submitted. Your account remains pending until approved by the administrator."

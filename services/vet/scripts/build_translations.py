@@ -357,6 +357,17 @@ TRANSLATIONS = {
     ),
     "Synchroniser maintenant": ("Sync Now", "مزامنة الآن"),
     "Répartition par Wilaya": ("Breakdown by Wilaya", "التوزيع حسب الولاية"),
+    "Accès restreint": ("Restricted Access", "وصول مقيّد"),
+    "Cette page appartient à un autre espace de travail.": (
+        "This page belongs to a different workspace.",
+        "هذه الصفحة تنتمي إلى فضاء عمل آخر.",
+    ),
+    "Votre compte actuel n'a pas les droits requis pour accéder à cette section.": (
+        "Your current account does not have permission to access this section.",
+        "حسابك الحالي لا يملك الصلاحيات اللازمة للوصول إلى هذا القسم.",
+    ),
+    "Aller à mon espace": ("Go to My Workspace", "الذهاب إلى فضائي"),
+    "Changer de compte": ("Switch Account", "تغيير الحساب"),
 }
 
 
