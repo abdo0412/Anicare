@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+from mock_vet_api.models import MockStockOp, MockVaccination
 from registry.models import Campaign
 from registry.permissions import is_admin, is_vet_or_admin, vet_clinic
 from registry.scope import animals_for, campaigns_for, can_edit_campaign, farmers_for
@@ -234,7 +235,11 @@ def batch_list(request):
     names = Campaign.objects.in_bulk({b["campaign_id"] for b in batches if b.get("campaign_id")})
     for b in batches:
         b["campaign_name"] = names[b["campaign_id"]].name if b.get("campaign_id") in names else ""
-    alerts = {"low": sum(b["status"] == "low" for b in batches), "expired": sum(b["status"] == "expired" for b in batches)}
+    alerts = {
+        "low": sum(b["status"] == "low" for b in batches),
+        "expired": sum(b["status"] == "expired" for b in batches),
+        "expiring_soon": sum(bool(b.get("expiring_soon")) for b in batches),
+    }
     return render(request, "vetpages/batch_list.html", {
         "batches": batches, "unavailable": unavailable, "alerts": alerts, "campaigns": campaigns_for(request.user)})
 
@@ -278,7 +283,32 @@ def batch_detail(request, batch_id):
                 _push_field_errors(form, result, mapping)
             else:
                 messages.error(request, _("Le service de stock ne répond pas : l'opération est peut-être enregistrée. Vérifiez avant de renvoyer."))
-    return render(request, "vetpages/batch_detail.html", {"batch": batch, "return_form": return_form, "correction_form": correction_form})
+    doses_used = sum(
+        v.doses_administered
+        for v in MockVaccination.objects.filter(batch_id=batch_id, status="completed")
+    )
+    stock_ops = list(MockStockOp.objects.filter(batch_id=batch_id).order_by("-created_at")[:10])
+    returned_doses = sum(op.delta_doses for op in stock_ops if op.kind == "return")
+    correction_doses = sum(op.delta_doses for op in stock_ops if op.kind == "correction")
+    dpv = max(1, batch.get("doses_per_vial", 10))
+    reconciliation = {
+        "doses_used": doses_used,
+        "returned_vials": returned_doses // dpv,
+        "returned_doses": returned_doses,
+        "correction_doses": correction_doses,
+        "estimated_vials_remaining": (batch.get("balance_doses", 0) + dpv - 1) // dpv,
+    }
+    return render(
+        request,
+        "vetpages/batch_detail.html",
+        {
+            "batch": batch,
+            "return_form": return_form,
+            "correction_form": correction_form,
+            "reconciliation": reconciliation,
+            "stock_ops": stock_ops,
+        },
+    )
 
 
 # =============================== reports ===============================

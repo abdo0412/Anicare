@@ -117,6 +117,21 @@ def admin_dashboard(request):
     }
     recent_ops = OperationLog.objects.select_related("user")[:8]
     recent_reviews = RegistrationRequest.objects.exclude(status=RegistrationRequest.Status.PENDING).select_related("reviewed_by")[:6]
+
+    wilaya_map = {}
+    for c in Clinic.objects.annotate(vet_count=Count("vets", distinct=True), camp_count=Count("campaigns", distinct=True)):
+        w = c.wilaya or "—"
+        entry = wilaya_map.setdefault(w, {"wilaya": w, "clinics": 0, "vets": 0, "farmers": 0, "animals": 0, "campaigns": 0})
+        entry["clinics"] += 1
+        entry["vets"] += c.vet_count
+        entry["campaigns"] += c.camp_count
+    for f in Farmer.objects.annotate(animal_count=Count("animals", distinct=True)):
+        w = f.wilaya or "—"
+        entry = wilaya_map.setdefault(w, {"wilaya": w, "clinics": 0, "vets": 0, "farmers": 0, "animals": 0, "campaigns": 0})
+        entry["farmers"] += 1
+        entry["animals"] += f.animal_count
+    wilaya_breakdown = sorted(wilaya_map.values(), key=lambda x: x["wilaya"])
+
     return render(
         request,
         "admin_portal/dashboard.html",
@@ -125,6 +140,7 @@ def admin_dashboard(request):
             "pending_list": pending_qs[:5],
             "recent_ops": recent_ops,
             "recent_reviews": recent_reviews,
+            "wilaya_breakdown": wilaya_breakdown,
         },
     )
 

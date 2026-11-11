@@ -2,9 +2,11 @@
 <html lang="{{ LANG }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}AniCare{% endblock %}</title>
+<link rel="manifest" href="{% static 'manifest.json' %}">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/vetpages.css' %}">
-<script src="https://unpkg.com/htmx.org@1.9.12"></script></head>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<script src="{% static 'js/offline-queue.js' %}" defer></script></head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}
 {% with n=request.resolver_match.url_name %}
@@ -45,6 +47,7 @@
       <h1>{% block heading %}{% endblock %}</h1>
       <div class="row" style="align-items:center;gap:10px">
         {% if request.user.is_authenticated %}
+          <span id="net-status-badge" class="tag ok" data-online-label="{% trans 'En ligne' %}" data-offline-label="{% trans 'Hors ligne (file locale)' %}">{% trans "En ligne" %}</span>
           {% if request.user.is_staff or request.user.is_superuser %}
             <span class="tag ok">{% trans "Administrateur" %} · {{ request.user.username }}</span>
           {% elif request.user.farmer_profile %}
@@ -59,6 +62,10 @@
           <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
         </form>
       </div>
+    </div>
+    <div id="offline-queue-banner" class="msg warning" style="display:none;justify-content:space-between;align-items:center">
+      <span><strong id="offline-queue-count">0</strong> {% trans "vaccination(s) en attente de synchronisation." %}</span>
+      <button type="button" id="offline-sync-btn" class="btn2">{% trans "Synchroniser maintenant" %}</button>
     </div>
     {% for m in messages %}<div class="msg {{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}

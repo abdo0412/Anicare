@@ -1,0 +1,9 @@
+{
+  "name": "Anicar — Livestock Health & Vaccination Platform",
+  "short_name": "Anicar",
+  "description": "Veterinary vaccination tracking, stock ledger, and digital farmer booklet.",
+  "start_url": "/login/",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#1b6b4a"
+}

@@ -4,10 +4,33 @@
 {% if unavailable %}<div class="msg error" role="alert">{% trans "Le service de stock est indisponible." %}</div>{% else %}
 <div class="grid2">
   <div class="card"><h2>{% trans "État du lot" %}</h2>
-    <div class="stats"><div class="stat"><b>{{ batch.balance_doses }}</b>{% trans "Solde (doses)" %}</div><div class="stat"><b>{{ batch.doses_per_vial }}</b>{% trans "Doses par flacon" %}</div></div>
+    <div class="stats">
+      <div class="stat"><b>{{ batch.balance_doses }}</b>{% trans "Solde (doses)" %}</div>
+      <div class="stat"><b>{{ batch.doses_per_vial }}</b>{% trans "Doses par flacon" %}</div>
+      {% if reconciliation %}
+      <div class="stat"><b>{{ reconciliation.doses_used }}</b>{% trans "Doses administrées" %}</div>
+      <div class="stat"><b>{{ reconciliation.estimated_vials_remaining }}</b>{% trans "Flacons restants (est.)" %}</div>
+      {% endif %}
+    </div>
     <p>{% trans "Expiration" %} : {{ batch.expiration_date }} · <span class="tag {{ batch.status }}">{% if batch.status == "ok" %}{% trans "Normal" %}{% elif batch.status == "low" %}{% trans "Stock faible" %}{% else %}{% trans "Expiré" %}{% endif %}</span></p>
     <p class="help">{% trans "Les soldes et les ajustements sont gérés uniquement par le registre de stock." %}</p>
-    <a class="btn2" href="{% url 'report_index' %}">{% trans "Rapports" %}</a></div>
+    <a class="btn2" href="{% url 'report_index' %}">{% trans "Rapports" %}</a>
+    {% if stock_ops %}
+    <h3 style="margin-top:16px;font-size:.95rem">{% trans "Historique des ajustements" %}</h3>
+    <table>
+      <thead><tr><th>{% trans "Opération" %}</th><th>{% trans "Doses" %}</th><th>{% trans "Motif" %}</th></tr></thead>
+      <tbody>
+        {% for op in stock_ops %}
+        <tr>
+          <td><span class="tag {% if op.delta_doses > 0 %}ok{% else %}low{% endif %}">{{ op.kind }}</span></td>
+          <td>{% if op.delta_doses > 0 %}+{{ op.delta_doses }}{% else %}{{ op.delta_doses }}{% endif %}</td>
+          <td>{{ op.reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
   <div>
     <div class="card"><h2>{% trans "Retour de flacons" %}</h2><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="return">
       {{ return_form.non_field_errors }}{{ return_form.submission_id }}

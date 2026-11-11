@@ -6,6 +6,9 @@ msgstr ""
 msgid "%(n)s lot(s) en stock faible."
 msgstr "%(n)s batch(es) low in stock."
 
+msgid "%(n)s lot(s) expire(nt) dans moins de 30 jours."
+msgstr "%(n)s batch(es) expiring within 30 days."
+
 msgid "%(n)s lot(s) expiré(s)."
 msgstr "%(n)s expired batch(es)."
 
@@ -258,14 +261,23 @@ msgstr "Filter"
 msgid "Fin"
 msgstr "End date"
 
+msgid "Flacons restants (est.)"
+msgstr "Estimated vials remaining"
+
 msgid "Flacons retournés"
 msgstr "Returned vials"
 
 msgid "Générer"
 msgstr "Generate"
 
+msgid "Historique des ajustements"
+msgstr "Stock Adjustments Log"
+
 msgid "Historique des vaccinations"
 msgstr "Vaccination History"
+
+msgid "Hors ligne (file locale)"
+msgstr "Offline (Local Queue)"
 
 msgid "ID agriculteur"
 msgstr "Farmer ID"
@@ -525,6 +537,9 @@ msgstr "Reactivate"
 msgid "Réf."
 msgstr "Ref."
 
+msgid "Répartition par Wilaya"
+msgstr "Breakdown by Wilaya"
+
 msgid "Répertoire des cliniques"
 msgstr "Clinics directory"
 
@@ -572,6 +587,9 @@ msgstr "Suspend"
 
 msgid "Suspendu"
 msgstr "Suspended"
+
+msgid "Synchroniser maintenant"
+msgstr "Sync Now"
 
 msgid "Tableau de bord"
 msgstr "Dashboard"
@@ -647,6 +665,9 @@ msgstr "Active veterinarians"
 
 msgid "Wilaya"
 msgstr "Wilaya"
+
+msgid "vaccination(s) en attente de synchronisation."
+msgstr "vaccination(s) queued for synchronization."
 
 msgid "À venir"
 msgstr "Planned"

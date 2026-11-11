@@ -73,6 +73,7 @@ class Command(BaseCommand):
             ("LOT-A1", "FMD", 200, 400, active.pk),
             ("LOT-B2", "Brucellose", 90, 30, None),
             ("LOT-C3", "PPR", -5, 100, None),
+            ("LOT-D4", "Clavelée ovine", 18, 120, active.pk),
         ]:
             MockBatch.objects.get_or_create(
                 lot_number=lot,

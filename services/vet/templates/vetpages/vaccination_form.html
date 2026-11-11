@@ -21,5 +21,4 @@
   <p class="help">{% trans "Le solde du lot est géré uniquement par le registre de stock ; il est mis à jour par le service de vaccination." %}</p>
   <button class="btn" id="submit-btn" {% if unavailable %}disabled{% endif %}>{% trans "Enregistrer la vaccination" %}</button>
 </form></div>
-<script>document.getElementById("vf").addEventListener("submit",function(e){var b=document.getElementById("submit-btn");if(b.dataset.sent){e.preventDefault();return}b.dataset.sent="1";setTimeout(function(){b.disabled=true},0)});</script>
 {% endblock %}

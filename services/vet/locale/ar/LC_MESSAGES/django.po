@@ -6,6 +6,9 @@ msgstr ""
 msgid "%(n)s lot(s) en stock faible."
 msgstr "%(n)s دفعة (دفعات) بمخزون منخفض."
 
+msgid "%(n)s lot(s) expire(nt) dans moins de 30 jours."
+msgstr "%(n)s دفعة (دفعات) تنتهي صلاحيتها خلال أقل من 30 يومًا."
+
 msgid "%(n)s lot(s) expiré(s)."
 msgstr "%(n)s دفعة (دفعات) منتهية الصلاحية."
 
@@ -258,14 +261,23 @@ msgstr "تصفية"
 msgid "Fin"
 msgstr "النهاية"
 
+msgid "Flacons restants (est.)"
+msgstr "القارورات المتبقية (تقديريًا)"
+
 msgid "Flacons retournés"
 msgstr "القارورات المُرجعة"
 
 msgid "Générer"
 msgstr "إنشاء"
 
+msgid "Historique des ajustements"
+msgstr "سجل تعديلات المخزون"
+
 msgid "Historique des vaccinations"
 msgstr "سجل التلقيحات"
+
+msgid "Hors ligne (file locale)"
+msgstr "غير متصل (طابور محلي)"
 
 msgid "ID agriculteur"
 msgstr "معرّف الفلاح"
@@ -525,6 +537,9 @@ msgstr "إعادة التفعيل"
 msgid "Réf."
 msgstr "المرجع"
 
+msgid "Répartition par Wilaya"
+msgstr "التوزيع حسب الولاية"
+
 msgid "Répertoire des cliniques"
 msgstr "دليل العيادات"
 
@@ -572,6 +587,9 @@ msgstr "تعليق"
 
 msgid "Suspendu"
 msgstr "معلّق"
+
+msgid "Synchroniser maintenant"
+msgstr "مزامنة الآن"
 
 msgid "Tableau de bord"
 msgstr "لوحة التحكم"
@@ -647,6 +665,9 @@ msgstr "الأطباء البيطريون النشطون"
 
 msgid "Wilaya"
 msgstr "الولاية"
+
+msgid "vaccination(s) en attente de synchronisation."
+msgstr "عملية (عمليات) تلقيح في انتظار المزامنة."
 
 msgid "À venir"
 msgstr "قادمة"

@@ -343,6 +343,20 @@ TRANSLATIONS = {
     "Informations de l'exploitation": ("Holding Information", "معلومات المستثمرة الفلاحية"),
     "Clinique vétérinaire de rattachement": ("Assigned Veterinary Clinic", "العيادة البيطرية المعتمدة"),
     "Télécharger (PDF)": ("Download (PDF)", "تنزيل (PDF)"),
+    "%(n)s lot(s) expire(nt) dans moins de 30 jours.": (
+        "%(n)s batch(es) expiring within 30 days.",
+        "%(n)s دفعة (دفعات) تنتهي صلاحيتها خلال أقل من 30 يومًا.",
+    ),
+    "Flacons restants (est.)": ("Estimated vials remaining", "القارورات المتبقية (تقديريًا)"),
+    "Historique des ajustements": ("Stock Adjustments Log", "سجل تعديلات المخزون"),
+    "En ligne": ("Online", "متصل"),
+    "Hors ligne (file locale)": ("Offline (Local Queue)", "غير متصل (طابور محلي)"),
+    "vaccination(s) en attente de synchronisation.": (
+        "vaccination(s) queued for synchronization.",
+        "عملية (عمليات) تلقيح في انتظار المزامنة.",
+    ),
+    "Synchroniser maintenant": ("Sync Now", "مزامنة الآن"),
+    "Répartition par Wilaya": ("Breakdown by Wilaya", "التوزيع حسب الولاية"),
 }
 
 

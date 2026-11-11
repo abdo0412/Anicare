@@ -81,4 +81,34 @@
     {% endif %}
   </div>
 </div>
+
+{% if wilaya_breakdown %}
+<div class="card scroll" style="margin-top:16px">
+  <h2 style="margin:0 0 10px">{% trans "Répartition par Wilaya" %}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{% trans "Wilaya" %}</th>
+        <th>{% trans "Cliniques" %}</th>
+        <th>{% trans "Vétérinaires" %}</th>
+        <th>{% trans "Agriculteurs" %}</th>
+        <th>{% trans "Animaux" %}</th>
+        <th>{% trans "Campagnes" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in wilaya_breakdown %}
+      <tr>
+        <td><strong>{{ row.wilaya }}</strong></td>
+        <td>{{ row.clinics }}</td>
+        <td>{{ row.vets }}</td>
+        <td>{{ row.farmers }}</td>
+        <td>{{ row.animals }}</td>
+        <td>{{ row.campaigns }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
 {% endblock %}

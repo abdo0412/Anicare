@@ -32,11 +32,14 @@ def _status(b):
 
 
 def _batch(b):
+    days_left = (b.expiration_date - date.today()).days
     return {
         "id": b.id,
         "vaccine_name": b.vaccine_name,
         "lot_number": b.lot_number,
         "expiration_date": b.expiration_date.isoformat(),
+        "days_until_expiry": days_left,
+        "expiring_soon": 0 <= days_left <= 30,
         "balance_doses": b.balance_doses,
         "doses_per_vial": b.doses_per_vial,
         "low_stock_threshold": b.low_stock_threshold,
