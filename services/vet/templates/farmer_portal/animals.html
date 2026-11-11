@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Mon cheptel (Animaux)" %} — AniCare{% endblock %}
+{% block heading %}{% trans "Mon cheptel (Animaux)" %}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <h2>+ {% trans "Ajouter un animal à mon exploitation" %}</h2>
+    <p class="help">{% trans "Enregistrez directement vos animaux pour faciliter le suivi sanitaire et les demandes de vaccination." %}</p>
+    <form method="post" novalidate style="margin-top:12px">{% csrf_token %}
+      <div class="field">
+        <label for="id_tag">{% trans "N° d'identification" %}</label>
+        <input id="id_tag" name="tag_number" value="{{ data.tag_number }}" placeholder="ex: 0144" required>
+        {% if errors.tag_number %}<div class="errorlist">{{ errors.tag_number }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label for="id_species">{% trans "Espèce" %}</label>
+        <select id="id_species" name="species" required>
+          {% for sp in species_choices %}
+            <option value="{{ sp }}" {% if data.species == sp %}selected{% endif %}>{{ sp }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.species %}<div class="errorlist">{{ errors.species }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label for="id_breed">{% trans "Race" %}</label>
+        <input id="id_breed" name="breed" value="{{ data.breed }}" placeholder="ex: Ouled Djellal, Montbéliarde">
+      </div>
+      <div class="field">
+        <label for="id_birth">{% trans "Date de naissance" %}</label>
+        <input id="id_birth" type="date" name="birth_date" value="{{ data.birth_date }}">
+      </div>
+      <button class="btn">{% trans "Enregistrer l'animal" %}</button>
+    </form>
+  </div>
+
+  <div class="card scroll">
+    <div class="top" style="margin:0 0 12px;padding:0;border:0">
+      <h2 style="margin:0">{% trans "Animaux de l'exploitation" %} ({{ animals|length }})</h2>
+      <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="{% url 'farmer_appointments' %}">🩺 {% trans "Demander un vétérinaire" %}</a>
+    </div>
+    {% if animals %}
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "N° d'identification" %}</th>
+          <th>{% trans "Espèce" %}</th>
+          <th>{% trans "Race" %}</th>
+          <th>{% trans "Date de naissance" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in animals %}
+        <tr>
+          <td><strong>#{{ a.tag_number }}</strong></td>
+          <td><span class="tag ok">{{ a.species }}</span></td>
+          <td>{{ a.breed|default:"—" }}</td>
+          <td>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">{% trans "Aucun animal enregistré." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

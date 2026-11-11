@@ -74,10 +74,12 @@ urlpatterns = [
     path("admin-portal/status/", admin_views.admin_platform_status, name="admin_platform_status"),
     path("farmer/", admin_views.farmer_booklet, name="farmer_home"),
     path("farmer/booklet/", admin_views.farmer_booklet, name="farmer_booklet"),
+    path("farmer/animals/", admin_views.farmer_animals, name="farmer_animals"),
+    path("farmer/appointments/", admin_views.farmer_appointments, name="farmer_appointments"),
     path("farmer/profile/", admin_views.farmer_profile, name="farmer_profile"),
     path("api/registry/", include("registry.urls")),
     path("api/vet/", include("mock_vet_api.urls")),
     path("vet/", include("vetpages.urls")),
     path("", include("vaccination.urls")),
-    path("", home_redirect),
+    path("", admin_views.public_home, name="home"),
 ]

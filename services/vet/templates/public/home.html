@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}AniCare — {% trans "Plateforme Nationale de Santé Animale & Vaccination" %}{% endblock %}
+{% block body %}
+<div class="landing-wrap">
+  <header class="landing-header">
+    <a href="{% url 'home' %}" class="landing-brand">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--gl);font-size:20px">🐄</span>
+      <span>AniCare</span>
+    </a>
+    <div class="row" style="align-items:center;gap:12px">
+      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+      </form>
+      {% if request.user.is_authenticated %}
+        <a class="btn" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %} →</a>
+      {% else %}
+        <a class="btn2" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
+        <a class="btn" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="tag ok" style="margin-bottom:14px">🇩🇿 {% trans "Santé Animale & Traçabilité Vétérinaire" %}</span>
+        <h1>{% trans "Protégez votre cheptel et réservez votre vétérinaire en quelques clics" %}</h1>
+        <p>{% trans "AniCare connecte directement les éleveurs algériens aux cliniques vétérinaires agréées : gérez vos animaux, demandez une visite ou une vaccination à la ferme, et suivez votre carnet sanitaire numérique." %}</p>
+        <div class="row" style="gap:12px">
+          {% if request.user.is_authenticated %}
+            <a class="btn" style="background:#fff;color:var(--gd);border-color:#fff;min-height:46px;padding:0 22px" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %} →</a>
+          {% else %}
+            <a class="btn" style="background:#fff;color:var(--gd);border-color:#fff;min-height:46px;padding:0 22px" href="{% url 'register' %}">🌾 {% trans "Je suis Éleveur — S'inscrire" %}</a>
+            <a class="btn2" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35);min-height:46px;padding:0 22px" href="{% url 'login' %}">🩺 {% trans "Connexion Vétérinaire / Éleveur" %}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h2 style="color:#fff;margin-bottom:14px">{% trans "Indicateurs de la plateforme en direct" %}</h2>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <b>{{ stats.farmers }}</b>
+            <span>{% trans "Exploitations inscrites" %}</span>
+          </div>
+          <div class="hero-stat">
+            <b>{{ stats.animals }}</b>
+            <span>{% trans "Animaux identifiés" %}</span>
+          </div>
+          <div class="hero-stat">
+            <b>{{ stats.clinics }}</b>
+            <span>{% trans "Cliniques partenaires" %}</span>
+          </div>
+          <div class="hero-stat">
+            <b>{{ stats.vaccinations }}</b>
+            <span>{% trans "Vaccinations certifiées" %}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-container">
+    <h2 style="font-size:22px;text-align:center;margin-bottom:24px">{% trans "Comment fonctionne AniCare pour l'éleveur ?" %}</h2>
+    <div class="grid3">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h2>🐑 {% trans "Enregistrez votre cheptel" %}</h2>
+        <p class="muted">{% trans "Créez votre compte éleveur, rattachez votre exploitation à la clinique de votre wilaya et ajoutez vos bovins, ovins, caprins ou camelins." %}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h2>🩺 {% trans "Demandez une visite vétérinaire" %}</h2>
+        <p class="muted">{% trans "Réservez un rendez-vous pour une campagne de vaccination, un contrôle sanitaire ou une urgence animale, et recevez la confirmation du vétérinaire." %}</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h2>📖 {% trans "Carnet de vaccination numérique" %}</h2>
+        <p class="muted">{% trans "Chaque dose administrée met automatiquement à jour votre carnet officiel avec le numéro de lot, la date de rappel et le téléchargement PDF." %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-container" style="padding-top:8px">
+    <div class="grid2">
+      <div class="card">
+        <h2>📢 {% trans "Campagnes de vaccination en cours" %}</h2>
+        {% if active_campaigns %}
+          <table>
+            <thead>
+              <tr>
+                <th>{% trans "Campagne" %}</th>
+                <th>{% trans "Espèce ciblée" %}</th>
+                <th>{% trans "Lieu" %}</th>
+                <th>{% trans "Statut" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in active_campaigns %}
+                <tr>
+                  <td><strong>{{ c.name }}</strong></td>
+                  <td>{{ c.target_species|default:"—" }}</td>
+                  <td>{{ c.location|default:c.clinic.wilaya|default:"—" }}</td>
+                  <td><span class="tag {{ c.status }}">{{ c.get_status_display }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">{% trans "Aucune campagne trouvée." %}</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>🏥 {% trans "Cliniques vétérinaires agréées" %}</h2>
+        {% if clinics %}
+          <table>
+            <thead>
+              <tr>
+                <th>{% trans "Clinique" %}</th>
+                <th>{% trans "Wilaya" %}</th>
+                <th>{% trans "Téléphone" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cl in clinics %}
+                <tr>
+                  <td><strong>{{ cl.name }}</strong></td>
+                  <td>{{ cl.wilaya|default:"—" }}</td>
+                  <td>{{ cl.phone|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">{% trans "Aucune clinique enregistrée." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

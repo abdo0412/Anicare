@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods
 import consul_client
 from mock_vet_api.models import MockBatch, MockVaccination
 from registry.accounts_auth import issue_local_accounts_token, verify_accounts_token
-from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
+from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetAppointment, VetProfile
 from registry.permissions import farmer_for_user, is_admin, is_farmer, is_vet_or_admin
 from reports.pdf import render_pdf
 from vetpages.models import OperationLog
@@ -42,6 +42,28 @@ def post_login(request):
     if is_farmer(request.user):
         return redirect("farmer_booklet")
     return redirect("login")
+
+
+def public_home(request):
+    """Public landing page before signing in, showcasing Anicar for Farmers, Vets, and Clinics."""
+    stats = {
+        "farmers": Farmer.objects.count(),
+        "animals": Animal.objects.count(),
+        "clinics": Clinic.objects.count(),
+        "campaigns": Campaign.objects.filter(status__in=["active", "planned"]).count(),
+        "vaccinations": MockVaccination.objects.count(),
+    }
+    active_campaigns = Campaign.objects.select_related("clinic").filter(status__in=["active", "planned"])[:4]
+    clinics = Clinic.objects.annotate(vet_count=Count("vets", distinct=True))[:6]
+    return render(
+        request,
+        "public/home.html",
+        {
+            "stats": stats,
+            "active_campaigns": active_campaigns,
+            "clinics": clinics,
+        },
+    )
 
 
 @require_http_methods(["GET", "POST"])
@@ -427,6 +449,10 @@ def farmer_booklet(request):
         "total_animals": len(animals),
         "vaccinated_animals_count": len(vaccinated_animal_keys),
         "total_doses": sum(v["doses_administered"] for v in vaccinations),
+        "notifications": list(farmer.appointments.filter(farmer_notified=True).select_related("clinic", "animal")[:5]),
+        "upcoming_appointments": list(
+            farmer.appointments.filter(status__in=["pending", "scheduled"]).select_related("clinic", "animal")[:5]
+        ),
     }
     if request.GET.get("format") == "pdf":
         return render_pdf(request, "farmer_portal/booklet.html", context, filename=f"booklet-farmer-{farmer.pk}.pdf")
@@ -434,19 +460,168 @@ def farmer_booklet(request):
 
 
 @login_required
-def farmer_profile(request):
-    """Farmer Workspace: Holding & Clinic Profile."""
+@require_http_methods(["GET", "POST"])
+def farmer_animals(request):
+    """Farmer self-service livestock management: view and register own animals."""
     farmer = farmer_for_user(request.user)
     if not farmer and is_vet_or_admin(request.user):
         farmer = Farmer.objects.first()
     if not farmer:
         raise PermissionDenied
+
+    errors = {}
+    data = request.POST if request.method == "POST" else {}
+    if request.method == "POST":
+        tag_number = (data.get("tag_number") or "").strip()
+        species = (data.get("species") or "").strip()
+        breed = (data.get("breed") or "").strip()
+        birth_date = (data.get("birth_date") or "").strip() or None
+
+        if not tag_number:
+            errors["tag_number"] = _("Ce champ est obligatoire.")
+        elif farmer.animals.filter(tag_number=tag_number).exists():
+            errors["tag_number"] = _("Ce numéro existe déjà pour cet agriculteur.")
+        if not species:
+            errors["species"] = _("Ce champ est obligatoire.")
+
+        if not errors:
+            Animal.objects.create(
+                farmer=farmer,
+                tag_number=tag_number,
+                species=species,
+                breed=breed,
+                birth_date=birth_date,
+            )
+            messages.success(request, _("Animal ajouté."))
+            return redirect("farmer_animals")
+
+    return render(
+        request,
+        "farmer_portal/animals.html",
+        {
+            "farmer": farmer,
+            "animals": farmer.animals.all(),
+            "errors": errors,
+            "data": data,
+            "species_choices": ["Bovin", "Ovin", "Caprin", "Camelin"],
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def farmer_appointments(request):
+    """Farmer Vet Visit & Vaccination Booking + Real-time status & notification tracking."""
+    farmer = farmer_for_user(request.user)
+    if not farmer and is_vet_or_admin(request.user):
+        farmer = Farmer.objects.first()
+    if not farmer:
+        raise PermissionDenied
+
+    errors = {}
+    data = request.POST if request.method == "POST" else {}
+    if request.method == "POST":
+        action = data.get("action", "create")
+        if action == "dismiss_notifications":
+            farmer.appointments.filter(farmer_notified=True).update(farmer_notified=False)
+            messages.info(request, _("Notifications marquées comme lues."))
+            return redirect("farmer_appointments")
+        elif action == "cancel":
+            appt = get_object_or_404(VetAppointment, pk=data.get("appointment_id"), farmer=farmer)
+            if appt.status in (VetAppointment.Status.PENDING, VetAppointment.Status.SCHEDULED):
+                appt.status = VetAppointment.Status.CANCELLED
+                appt.farmer_notified = False
+                appt.save(update_fields=["status", "farmer_notified"])
+                messages.warning(request, _("Demande de rendez-vous annulée."))
+            return redirect("farmer_appointments")
+        else:
+            request_type = (data.get("request_type") or VetAppointment.RequestType.VACCINATION).strip()
+            clinic_id = data.get("clinic")
+            animal_id = data.get("animal") or None
+            campaign_id = data.get("campaign") or None
+            preferred_date = (data.get("preferred_date") or "").strip()
+            reason = (data.get("reason") or "").strip()
+
+            clinic = Clinic.objects.filter(pk=clinic_id).first() if clinic_id else farmer.clinic
+            if not preferred_date:
+                errors["preferred_date"] = _("Ce champ est obligatoire.")
+            if not reason:
+                errors["reason"] = _("Ce champ est obligatoire.")
+            if request_type not in dict(VetAppointment.RequestType.choices):
+                errors["request_type"] = _("Type de demande invalide.")
+
+            if not errors:
+                animal_obj = farmer.animals.filter(pk=animal_id).first() if animal_id else None
+                campaign_obj = Campaign.objects.filter(pk=campaign_id).first() if campaign_id else None
+                VetAppointment.objects.create(
+                    farmer=farmer,
+                    clinic=clinic,
+                    animal=animal_obj,
+                    campaign=campaign_obj,
+                    request_type=request_type,
+                    preferred_date=preferred_date,
+                    reason=reason,
+                    status=VetAppointment.Status.PENDING,
+                )
+                messages.success(
+                    request,
+                    _("Votre demande de visite vétérinaire a été envoyée à la clinique."),
+                )
+                return redirect("farmer_appointments")
+
+    notifications = list(farmer.appointments.filter(farmer_notified=True).select_related("clinic", "animal"))
+    appointments = farmer.appointments.select_related("clinic", "animal", "campaign").all()
+    return render(
+        request,
+        "farmer_portal/appointments.html",
+        {
+            "farmer": farmer,
+            "appointments": appointments,
+            "notifications": notifications,
+            "clinics": Clinic.objects.all(),
+            "animals": farmer.animals.all(),
+            "campaigns": Campaign.objects.filter(status__in=["active", "planned"]),
+            "request_types": VetAppointment.RequestType.choices,
+            "errors": errors,
+            "data": data,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def farmer_profile(request):
+    """Farmer Workspace: Holding & Clinic Profile (editable by the Farmer)."""
+    farmer = farmer_for_user(request.user)
+    if not farmer and is_vet_or_admin(request.user):
+        farmer = Farmer.objects.first()
+    if not farmer:
+        raise PermissionDenied
+
+    if request.method == "POST":
+        phone = (request.POST.get("phone") or "").strip()
+        email = (request.POST.get("email") or "").strip()
+        wilaya = (request.POST.get("wilaya") or "").strip()
+        address = (request.POST.get("address") or "").strip()
+        clinic_id = request.POST.get("clinic")
+        if phone and wilaya:
+            farmer.phone = phone
+            farmer.email = email
+            farmer.wilaya = wilaya
+            farmer.address = address
+            if clinic_id and Clinic.objects.filter(pk=clinic_id).exists():
+                farmer.clinic_id = int(clinic_id)
+            farmer.save()
+            messages.success(request, _("Profil de l'exploitation mis à jour."))
+            return redirect("farmer_profile")
+
     return render(
         request,
         "farmer_portal/profile.html",
         {
             "farmer": farmer,
             "clinic": farmer.clinic,
+            "clinics": Clinic.objects.all(),
             "animals_count": farmer.animals.count(),
         },
     )

@@ -143,3 +143,61 @@ class RegistrationRequest(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.get_role_display()} - {self.status})"
+
+
+class VetAppointment(models.Model):
+    """Farmer-initiated request to book a veterinarian visit, vaccination, or emergency consultation."""
+
+    class RequestType(models.TextChoices):
+        VACCINATION = "vaccination", _("Demande de vaccination")
+        EMERGENCY = "emergency", _("Urgence / Animal malade")
+        CHECKUP = "checkup", _("Contrôle sanitaire du cheptel")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("En attente")
+        SCHEDULED = "scheduled", _("Rendez-vous fixé")
+        COMPLETED = "completed", _("Terminée")
+        CANCELLED = "cancelled", _("Annulée")
+
+    farmer = models.ForeignKey(Farmer, on_delete=models.CASCADE, related_name="appointments")
+    clinic = models.ForeignKey(Clinic, on_delete=models.CASCADE, related_name="appointments")
+    animal = models.ForeignKey(
+        Animal,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="appointments",
+    )
+    campaign = models.ForeignKey(
+        Campaign,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="appointments",
+    )
+    request_type = models.CharField(
+        _("Type de demande"),
+        max_length=20,
+        choices=RequestType.choices,
+        default=RequestType.VACCINATION,
+    )
+    preferred_date = models.DateField(_("Date souhaitée"))
+    reason = models.CharField(_("Motif / Symptômes"), max_length=300)
+    status = models.CharField(
+        _("Statut"),
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    scheduled_date = models.DateField(_("Date confirmée"), null=True, blank=True)
+    vet_notes = models.CharField(_("Réponse du vétérinaire"), max_length=300, blank=True)
+    farmer_notified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.farmer.full_name} - {self.get_request_type_display()} ({self.status})"
+

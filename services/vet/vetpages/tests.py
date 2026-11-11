@@ -9,7 +9,7 @@ from django.utils import translation
 
 from mock_vet_api.models import MockBatch, MockStockOp, MockVaccination
 from registry.accounts_auth import issue_local_accounts_token
-from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
+from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetAppointment, VetProfile
 from vetpages.models import OperationLog
 
 User = get_user_model()
@@ -284,5 +284,58 @@ class VetpagesAndLedgerTests(TestCase):
         self.assertEqual(booklet_pdf.status_code, 200)
         self.assertEqual(booklet_pdf["Content-Type"], "application/pdf")
         self.assertTrue(booklet_pdf.content.startswith(b"%PDF-1."))
+
+    def test_public_home_and_farmer_vet_appointment_booking_workflow(self):
+        self.client.logout()
+        home_res = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(home_res.status_code, 200)
+        self.assertContains(home_res, "Protect Your Livestock")
+
+        farmer_user = User.objects.create_user(username="farmer_booking", password="pw")
+        self.farmer.user = farmer_user
+        self.farmer.save(update_fields=["user"])
+        self.client.force_login(farmer_user)
+
+        # Farmer adds their own animal
+        add_animal = self.client.post(
+            reverse("farmer_animals"),
+            {"tag_number": "0777", "species": "Ovin", "breed": "Ouled Djellal"},
+        )
+        self.assertEqual(add_animal.status_code, 302)
+        new_animal = Animal.objects.get(farmer=self.farmer, tag_number="0777")
+
+        # Farmer books a vet visit
+        book_res = self.client.post(
+            reverse("farmer_appointments"),
+            {
+                "action": "create",
+                "request_type": "vaccination",
+                "clinic": self.clinic.pk,
+                "animal": new_animal.pk,
+                "preferred_date": (self.today + timedelta(days=3)).isoformat(),
+                "reason": "Need sheep vaccination",
+            },
+        )
+        self.assertEqual(book_res.status_code, 302)
+        appt = VetAppointment.objects.get(farmer=self.farmer, animal=new_animal)
+        self.assertEqual(appt.status, VetAppointment.Status.PENDING)
+
+        # Veterinarian confirms & schedules the appointment
+        self.client.force_login(self.vet)
+        sched_res = self.client.post(
+            reverse("vet_appointments"),
+            {
+                "appointment_id": appt.pk,
+                "action": "schedule",
+                "scheduled_date": (self.today + timedelta(days=4)).isoformat(),
+                "vet_notes": "Confirmed for Thursday 10:00",
+            },
+        )
+        self.assertEqual(sched_res.status_code, 302)
+        appt.refresh_from_db()
+        self.assertEqual(appt.status, VetAppointment.Status.SCHEDULED)
+        self.assertTrue(appt.farmer_notified)
+        self.assertEqual(appt.vet_notes, "Confirmed for Thursday 10:00")
+
 
 

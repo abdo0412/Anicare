@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 from mock_vet_api.models import MockStockOp, MockVaccination
-from registry.models import Campaign
+from registry.models import Campaign, VetAppointment
 from registry.permissions import is_admin, is_farmer, is_vet_or_admin, vet_clinic
 from registry.scope import animals_for, campaigns_for, can_edit_campaign, farmers_for
 
@@ -179,9 +179,13 @@ def vaccination_create(request):
         unavailable = True
     kwargs = {"user": request.user, "batch_choices": choices}
     if request.method == "GET":
-        initial = {k: request.GET[k] for k in ("farmer", "animal") if request.GET.get(k, "").isdigit()}
+        initial = {k: request.GET[k] for k in ("farmer", "animal", "campaign") if request.GET.get(k, "").isdigit()}
         form = forms.VaccinationForm(initial=initial, **kwargs)
-        return render(request, "vetpages/vaccination_form.html", {"form": form, "unavailable": unavailable})
+        return render(
+            request,
+            "vetpages/vaccination_form.html",
+            {"form": form, "unavailable": unavailable, "appointment_id": request.GET.get("appointment", "")},
+        )
 
     form = forms.VaccinationForm(request.POST, **kwargs)
     if unavailable:
@@ -201,6 +205,19 @@ def vaccination_create(request):
                                     f'farmer {payload["farmer_id"]} animal {payload["animal_id"]} batch {payload["batch_id"]}',
                                     lambda: client.create_vaccination(payload, key))
         if state in ("ok", "already"):
+            appt_id = request.POST.get("appointment_id") or request.GET.get("appointment")
+            appt_qs = VetAppointment.objects.filter(farmer=cd["farmer"], status__in=["pending", "scheduled"])
+            if appt_id and str(appt_id).isdigit():
+                appt_qs = appt_qs.filter(pk=int(appt_id))
+            else:
+                appt_qs = appt_qs.filter(animal=cd["animal"])
+            for appt in appt_qs:
+                appt.status = VetAppointment.Status.COMPLETED
+                appt.farmer_notified = True
+                if not appt.vet_notes:
+                    appt.vet_notes = _("Vaccination effectuée et carnet mis à jour.")
+                appt.save(update_fields=["status", "farmer_notified", "vet_notes"])
+
             messages.success(request, _("Vaccination enregistrée.") if state == "ok" else _("Cette vaccination était déjà enregistrée."))
             if state == "ok" and "batch_balance_after" in result:
                 messages.info(request, _("Solde du lot après l'opération : %(n)s doses.") % {"n": result["batch_balance_after"]})
@@ -335,3 +352,63 @@ def report_index(request):
     params.pop("download", None)
     return render(request, "vetpages/report.html", {"form": form, "rows": rows[:200], "stats": stats, "unavailable": unavailable,
                                                     "searched": bool(request.GET) and form.is_valid(), "qstring": params.urlencode()})
+
+
+# =============================== vet appointments ===============================
+@vet_required
+@require_http_methods(["GET", "POST"])
+def vet_appointments(request):
+    """Veterinarian Appointment Queue: review, schedule, or complete Farmer visit requests."""
+    clinic = vet_clinic(request.user)
+    qs = VetAppointment.objects.select_related("farmer", "clinic", "animal", "campaign")
+    if not is_admin(request.user) and clinic:
+        qs = qs.filter(clinic=clinic)
+
+    if request.method == "POST":
+        appt = get_object_or_404(qs, pk=request.POST.get("appointment_id"))
+        action = request.POST.get("action")
+        vet_notes = (request.POST.get("vet_notes") or "").strip()
+        scheduled_date = (request.POST.get("scheduled_date") or "").strip() or appt.preferred_date
+
+        if action == "schedule":
+            appt.status = VetAppointment.Status.SCHEDULED
+            appt.scheduled_date = scheduled_date
+            appt.vet_notes = vet_notes or _("Rendez-vous confirmé par le vétérinaire.")
+            appt.farmer_notified = True
+            appt.save()
+            messages.success(request, _("Rendez-vous confirmé et notification envoyée à l'agriculteur."))
+        elif action == "complete":
+            appt.status = VetAppointment.Status.COMPLETED
+            if vet_notes:
+                appt.vet_notes = vet_notes
+            appt.farmer_notified = True
+            appt.save()
+            messages.success(request, _("Visite marquée comme terminée."))
+        elif action == "cancel":
+            appt.status = VetAppointment.Status.CANCELLED
+            if vet_notes:
+                appt.vet_notes = vet_notes
+            appt.farmer_notified = True
+            appt.save()
+            messages.warning(request, _("Rendez-vous annulé."))
+        return redirect("vet_appointments")
+
+    status_filter = request.GET.get("status", "")
+    if status_filter:
+        qs = qs.filter(status=status_filter)
+
+    counts = {
+        "pending": VetAppointment.objects.filter(**({"clinic": clinic} if (not is_admin(request.user) and clinic) else {}), status="pending").count(),
+        "scheduled": VetAppointment.objects.filter(**({"clinic": clinic} if (not is_admin(request.user) and clinic) else {}), status="scheduled").count(),
+        "completed": VetAppointment.objects.filter(**({"clinic": clinic} if (not is_admin(request.user) and clinic) else {}), status="completed").count(),
+    }
+    return render(
+        request,
+        "vetpages/appointments.html",
+        {
+            "appointments": qs,
+            "counts": counts,
+            "status_filter": status_filter,
+            "statuses": VetAppointment.Status.choices,
+        },
+    )

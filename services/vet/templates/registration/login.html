@@ -1,27 +1,37 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}
-<div style="max-width:420px;margin:8vh auto;padding:0 16px">
-  <div class="top" style="margin-bottom:12px">
-    <strong style="font-size:1.3rem">AniCare</strong>
-    <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
-      <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
-    </form>
-  </div>
-  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
-  <div class="card">
-    <h1>{% trans "Connexion" %}</h1>
-    <form method="post" class="field" style="margin-top:16px">{% csrf_token %}
-      {{ form.non_field_errors }}
-      <div class="field"><label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>{{ form.username }}</div>
-      <div class="field"><label for="{{ form.password.id_for_label }}">{% trans "Mot de passe" %}</label>{{ form.password }}</div>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="btn" style="width:100%">{% trans "Se connecter" %}</button>
-    </form>
-    <p class="help" style="margin-top:14px;text-align:center">
-      <a href="{% url 'register' %}">{% trans "Demander une inscription (Vétérinaire / Agriculteur)" %}</a>
-    </p>
+<div class="landing-wrap">
+  <header class="landing-header">
+    <a href="{% url 'home' %}" class="landing-brand">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--gl);font-size:18px">🐄</span>
+      <span>AniCare</span>
+    </a>
+    <div class="row" style="align-items:center;gap:10px">
+      <a class="btn2" href="{% url 'home' %}">← {% trans "Page d'accueil" %}</a>
+      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+      </form>
+    </div>
+  </header>
+
+  <div style="max-width:460px;width:100%;margin:6vh auto;padding:0 16px">
+    {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    <div class="card">
+      <h1>{% trans "Connexion" %}</h1>
+      <p class="help">{% trans "Accédez à votre espace Éleveur, Vétérinaire ou Administrateur." %}</p>
+      <form method="post" class="field" style="margin-top:16px">{% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field"><label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>{{ form.username }}</div>
+        <div class="field"><label for="{{ form.password.id_for_label }}">{% trans "Mot de passe" %}</label>{{ form.password }}</div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn" style="width:100%">{% trans "Se connecter" %}</button>
+      </form>
+      <p class="help" style="margin-top:16px;text-align:center">
+        <a href="{% url 'register' %}"><strong>{% trans "Demander une inscription (Vétérinaire / Agriculteur)" %}</strong></a>
+      </p>
+    </div>
   </div>
 </div>
 {% endblock %}

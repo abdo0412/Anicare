@@ -4,6 +4,7 @@
 {% if unavailable %}<div class="msg error" role="alert">{% trans "Le service de stock est indisponible. Les lots ne peuvent pas être chargés." %}</div>{% endif %}
 <div class="card" style="max-width:720px"><form method="post" id="vf" novalidate>{% csrf_token %}
   {{ form.non_field_errors }}{{ form.submission_id }}
+  {% if appointment_id %}<input type="hidden" name="appointment_id" value="{{ appointment_id }}">{% endif %}
   <div class="grid2">
     <div class="field"><label for="{{ form.farmer.id_for_label }}">{{ form.farmer.label }}</label>
       <select name="farmer" id="{{ form.farmer.id_for_label }}" required hx-get="{% url 'vaccination_animals' %}" hx-target="#{{ form.animal.id_for_label }}" hx-swap="innerHTML">

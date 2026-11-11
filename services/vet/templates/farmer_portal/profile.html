@@ -3,63 +3,71 @@
 {% block title %}{% trans "Mon profil" %} — AniCare{% endblock %}
 {% block heading %}{% trans "Mon profil" %}{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>{% trans "Informations de l'exploitation" %}</h2>
-  <table>
-    <tbody>
-      <tr>
-        <th>{% trans "Nom complet" %}</th>
-        <td><strong>{{ farmer.full_name }}</strong></td>
-      </tr>
-      <tr>
-        <th>{% trans "Nom d'utilisateur" %}</th>
-        <td><code>{{ request.user.username }}</code></td>
-      </tr>
-      <tr>
-        <th>{% trans "Téléphone" %}</th>
-        <td>{{ farmer.phone }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "E-mail" %}</th>
-        <td>{{ farmer.email|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "Wilaya" %}</th>
-        <td>{{ farmer.wilaya }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "Adresse" %}</th>
-        <td>{{ farmer.address|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "Animaux enregistrés" %}</th>
-        <td>{{ animals_count }}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<div class="grid2">
+  <div class="card">
+    <h2>🏡 {% trans "Informations de l'exploitation" %}</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="field">
+        <label>{% trans "Nom complet" %}</label>
+        <input value="{{ farmer.full_name }}" disabled>
+      </div>
+      <div class="field">
+        <label for="id_phone">{% trans "Téléphone" %}</label>
+        <input id="id_phone" name="phone" value="{{ farmer.phone }}" required>
+      </div>
+      <div class="field">
+        <label for="id_email">{% trans "E-mail" %}</label>
+        <input id="id_email" type="email" name="email" value="{{ farmer.email }}">
+      </div>
+      <div class="field">
+        <label for="id_wilaya">{% trans "Wilaya" %}</label>
+        <input id="id_wilaya" name="wilaya" value="{{ farmer.wilaya }}" required>
+      </div>
+      <div class="field">
+        <label for="id_address">{% trans "Adresse" %}</label>
+        <input id="id_address" name="address" value="{{ farmer.address }}">
+      </div>
+      <div class="field">
+        <label for="id_clinic">{% trans "Clinique vétérinaire de rattachement" %}</label>
+        <select id="id_clinic" name="clinic">
+          {% for cl in clinics %}
+            <option value="{{ cl.pk }}" {% if cl.pk == farmer.clinic_id %}selected{% endif %}>{{ cl.name }} ({{ cl.wilaya }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn">{% trans "Enregistrer" %}</button>
+    </form>
+  </div>
 
-<div class="card">
-  <h2>{% trans "Clinique vétérinaire de rattachement" %}</h2>
-  <table>
-    <tbody>
-      <tr>
-        <th>{% trans "Clinique" %}</th>
-        <td><strong>{{ clinic.name }}</strong></td>
-      </tr>
-      <tr>
-        <th>{% trans "Wilaya" %}</th>
-        <td>{{ clinic.wilaya|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "Téléphone" %}</th>
-        <td>{{ clinic.phone|default:"—" }}</td>
-      </tr>
-      <tr>
-        <th>{% trans "Adresse" %}</th>
-        <td>{{ clinic.address|default:"—" }}</td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="card">
+    <h2>🏥 {% trans "Clinique vétérinaire de rattachement" %}</h2>
+    <table>
+      <tbody>
+        <tr>
+          <th>{% trans "Clinique" %}</th>
+          <td><strong>{{ clinic.name }}</strong></td>
+        </tr>
+        <tr>
+          <th>{% trans "Wilaya" %}</th>
+          <td>{{ clinic.wilaya|default:"—" }}</td>
+        </tr>
+        <tr>
+          <th>{% trans "Téléphone" %}</th>
+          <td>{{ clinic.phone|default:"—" }}</td>
+        </tr>
+        <tr>
+          <th>{% trans "Adresse" %}</th>
+          <td>{{ clinic.address|default:"—" }}</td>
+        </tr>
+        <tr>
+          <th>{% trans "Animaux enregistrés" %}</th>
+          <td><strong>{{ animals_count }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:18px">
+      <a class="btn" href="{% url 'farmer_appointments' %}">🩺 {% trans "Demander un vétérinaire" %}</a>
+    </div>
+  </div>
 </div>
 {% endblock %}

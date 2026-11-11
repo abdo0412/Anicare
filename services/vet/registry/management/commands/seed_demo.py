@@ -6,7 +6,7 @@ from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand
 
 from mock_vet_api.models import MockBatch, MockVaccination
-from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
+from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile, VetAppointment
 from vaccination.models import CampaignStock, Vaccination, VaccineBatch
 
 
@@ -153,6 +153,34 @@ class Command(BaseCommand):
             RegistrationRequest.objects.get_or_create(
                 username=item["username"],
                 defaults={**item, "password_hash": make_password("demo12345")},
+            )
+
+        if karim_farmer:
+            first_animal = karim_farmer.animals.filter(tag_number="0143").first() or karim_farmer.animals.first()
+            VetAppointment.objects.get_or_create(
+                farmer=karim_farmer,
+                clinic=clinic,
+                request_type=VetAppointment.RequestType.VACCINATION,
+                reason="Requesting FMD booster vaccination for sheep #0143",
+                defaults={
+                    "animal": first_animal,
+                    "campaign": active,
+                    "preferred_date": today + timedelta(days=2),
+                    "status": VetAppointment.Status.SCHEDULED,
+                    "scheduled_date": today + timedelta(days=2),
+                    "vet_notes": "Confirmed by Dr. Amine Benali — Morning farm visit at 09:30.",
+                    "farmer_notified": True,
+                },
+            )
+            VetAppointment.objects.get_or_create(
+                farmer=karim_farmer,
+                clinic=clinic,
+                request_type=VetAppointment.RequestType.CHECKUP,
+                reason="Pre-season herd health checkup before grazing movement",
+                defaults={
+                    "preferred_date": today + timedelta(days=5),
+                    "status": VetAppointment.Status.PENDING,
+                },
             )
 
         self.stdout.write(self.style.SUCCESS("Demo data ready. Admin: admin / admin12345  |  Vet: vet1 / vet12345  |  Farmer: farmer1 / farmer12345"))
