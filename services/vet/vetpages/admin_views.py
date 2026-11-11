@@ -13,9 +13,9 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
 import consul_client
-from mock_vet_api.models import MockBatch
+from mock_vet_api.models import MockBatch, MockVaccination
 from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
-from registry.permissions import is_admin, is_vet_or_admin
+from registry.permissions import farmer_for_user, is_admin, is_farmer, is_vet_or_admin
 from vetpages.models import OperationLog
 
 User = get_user_model()
@@ -37,6 +37,8 @@ def post_login(request):
         return redirect("admin_dashboard")
     if is_vet_or_admin(request.user):
         return redirect("farmer_list")
+    if is_farmer(request.user):
+        return redirect("farmer_booklet")
     return redirect("login")
 
 
@@ -162,10 +164,13 @@ def admin_registrations(request):
                         defaults={"clinic": clinic, "license_number": reg.license_number},
                     )
                 elif reg.role == RegistrationRequest.Role.FARMER and clinic:
-                    Farmer.objects.get_or_create(
+                    farmer_obj, _created_farmer = Farmer.objects.get_or_create(
                         full_name=reg.full_name,
-                        defaults={"phone": reg.phone, "email": reg.email, "wilaya": reg.wilaya, "clinic": clinic},
+                        defaults={"phone": reg.phone, "email": reg.email, "wilaya": reg.wilaya, "clinic": clinic, "user": user},
                     )
+                    if not farmer_obj.user_id:
+                        farmer_obj.user = user
+                        farmer_obj.save(update_fields=["user"])
 
             reg.status = RegistrationRequest.Status.ACTIVE
             reg.rejection_reason = ""
@@ -348,5 +353,83 @@ def admin_platform_status(request):
             "db_ok": db_ok,
             "db_engine": db_engine,
             "recent_ops": recent_ops,
+        },
+    )
+
+
+@login_required
+def farmer_booklet(request):
+    """UC-FARM-01: Farmer Digital Vaccination Booklet (holding census, animals, and vaccination history)."""
+    farmer = farmer_for_user(request.user)
+    if not farmer and is_vet_or_admin(request.user):
+        farmer_id = request.GET.get("farmer_id")
+        farmer = Farmer.objects.filter(pk=farmer_id).first() if farmer_id else Farmer.objects.first()
+    if not farmer:
+        raise PermissionDenied
+
+    animals = list(farmer.animals.all())
+    animal_by_id = {str(a.pk): a for a in animals}
+    animal_by_tag = {a.tag_number: a for a in animals}
+    campaigns_by_id = {c.pk: c for c in Campaign.objects.all()}
+
+    vaccinations_qs = MockVaccination.objects.filter(farmer_id=farmer.pk).select_related("batch").order_by("-vaccination_date", "-id")
+    vaccinations = []
+    vaccinated_animal_keys = set()
+    for v in vaccinations_qs:
+        animal_obj = animal_by_id.get(str(v.animal_id)) or animal_by_tag.get(str(v.animal_id))
+        if animal_obj:
+            vaccinated_animal_keys.add(animal_obj.pk)
+        camp = campaigns_by_id.get(v.campaign_id)
+        vaccinations.append({
+            "id": v.id,
+            "animal_tag": animal_obj.tag_number if animal_obj else v.animal_id,
+            "species": animal_obj.species if animal_obj else "—",
+            "vaccine_name": v.batch.vaccine_name,
+            "lot_number": v.batch.lot_number,
+            "campaign_name": camp.name if camp else "—",
+            "vaccination_date": v.vaccination_date,
+            "doses_administered": v.doses_administered,
+            "next_due_date": v.next_due_date,
+            "status": v.status,
+            "notes": v.notes,
+        })
+
+    species_summary = {}
+    for a in animals:
+        entry = species_summary.setdefault(a.species, {"species": a.species, "total": 0, "vaccinated": 0})
+        entry["total"] += 1
+        if a.pk in vaccinated_animal_keys:
+            entry["vaccinated"] += 1
+
+    return render(
+        request,
+        "farmer_portal/booklet.html",
+        {
+            "farmer": farmer,
+            "animals": animals,
+            "vaccinations": vaccinations,
+            "species_summary": list(species_summary.values()),
+            "total_animals": len(animals),
+            "vaccinated_animals_count": len(vaccinated_animal_keys),
+            "total_doses": sum(v["doses_administered"] for v in vaccinations),
+        },
+    )
+
+
+@login_required
+def farmer_profile(request):
+    """Farmer Workspace: Holding & Clinic Profile."""
+    farmer = farmer_for_user(request.user)
+    if not farmer and is_vet_or_admin(request.user):
+        farmer = Farmer.objects.first()
+    if not farmer:
+        raise PermissionDenied
+    return render(
+        request,
+        "farmer_portal/profile.html",
+        {
+            "farmer": farmer,
+            "clinic": farmer.clinic,
+            "animals_count": farmer.animals.count(),
         },
     )

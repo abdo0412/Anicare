@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Mon profil" %} — AniCare{% endblock %}
+{% block heading %}{% trans "Mon profil" %}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{% trans "Informations de l'exploitation" %}</h2>
+  <table>
+    <tbody>
+      <tr>
+        <th>{% trans "Nom complet" %}</th>
+        <td><strong>{{ farmer.full_name }}</strong></td>
+      </tr>
+      <tr>
+        <th>{% trans "Nom d'utilisateur" %}</th>
+        <td><code>{{ request.user.username }}</code></td>
+      </tr>
+      <tr>
+        <th>{% trans "Téléphone" %}</th>
+        <td>{{ farmer.phone }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "E-mail" %}</th>
+        <td>{{ farmer.email|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "Wilaya" %}</th>
+        <td>{{ farmer.wilaya }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "Adresse" %}</th>
+        <td>{{ farmer.address|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "Animaux enregistrés" %}</th>
+        <td>{{ animals_count }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>{% trans "Clinique vétérinaire de rattachement" %}</h2>
+  <table>
+    <tbody>
+      <tr>
+        <th>{% trans "Clinique" %}</th>
+        <td><strong>{{ clinic.name }}</strong></td>
+      </tr>
+      <tr>
+        <th>{% trans "Wilaya" %}</th>
+        <td>{{ clinic.wilaya|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "Téléphone" %}</th>
+        <td>{{ clinic.phone|default:"—" }}</td>
+      </tr>
+      <tr>
+        <th>{% trans "Adresse" %}</th>
+        <td>{{ clinic.address|default:"—" }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -32,6 +32,13 @@ class VetProfile(models.Model):
 
 
 class Farmer(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="farmer_profile",
+    )
     full_name = models.CharField(_("Nom complet"), max_length=120)
     phone = models.CharField(_("Téléphone"), max_length=20, validators=[phone_validator])
     email = models.EmailField(_("E-mail"), blank=True)

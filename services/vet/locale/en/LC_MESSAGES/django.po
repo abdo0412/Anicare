@@ -45,6 +45,12 @@ msgstr "Animal added."
 msgid "Animaux"
 msgstr "Animals"
 
+msgid "Animaux de l'exploitation"
+msgstr "Holding Animals"
+
+msgid "Animaux vaccinés"
+msgstr "Vaccinated animals"
+
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -83,6 +89,9 @@ msgstr "No recent operations recorded."
 
 msgid "Aucune vaccination enregistrée pour cette campagne."
 msgstr "No vaccinations recorded for this campaign."
+
+msgid "Aucune vaccination enregistrée pour cette exploitation."
+msgstr "No vaccinations recorded for this holding yet."
 
 msgid "Base de données isolée du service"
 msgstr "Isolated service database"
@@ -128,6 +137,9 @@ msgstr "Clinic"
 
 msgid "Clinique enregistrée."
 msgstr "Clinic saved."
+
+msgid "Clinique vétérinaire de rattachement"
+msgstr "Assigned Veterinary Clinic"
 
 msgid "Cliniques"
 msgstr "Clinics"
@@ -189,6 +201,9 @@ msgstr "Details"
 msgid "E-mail"
 msgstr "Email"
 
+msgid "Effectif recensé"
+msgstr "Registered count"
+
 msgid "En attente"
 msgstr "Pending"
 
@@ -219,6 +234,9 @@ msgstr "Error"
 msgid "Espace Administrateur"
 msgstr "Administrator Workspace"
 
+msgid "Espace Agriculteur"
+msgstr "Farmer Workspace"
+
 msgid "Espace Vétérinaire"
 msgstr "Veterinarian Workspace"
 
@@ -246,6 +264,9 @@ msgstr "Returned vials"
 msgid "Générer"
 msgstr "Generate"
 
+msgid "Historique des vaccinations"
+msgstr "Vaccination History"
+
 msgid "ID agriculteur"
 msgstr "Farmer ID"
 
@@ -258,8 +279,14 @@ msgstr "Campaign ID"
 msgid "Impossible de suspendre un compte super-administrateur."
 msgstr "Cannot suspend a super-administrator account."
 
+msgid "Imprimer le carnet"
+msgstr "Print Booklet"
+
 msgid "Inactif"
 msgstr "Inactive"
+
+msgid "Informations de l'exploitation"
+msgstr "Holding Information"
 
 msgid "Informations incomplètes ou non vérifiées."
 msgstr "Incomplete or unverified information."
@@ -363,6 +390,12 @@ msgstr "Edit farmer"
 msgid "Modifier la campagne"
 msgstr "Edit campaign"
 
+msgid "Mon carnet de vaccination"
+msgstr "My Vaccination Booklet"
+
+msgid "Mon profil"
+msgstr "My Profile"
+
 msgid "Mot de passe"
 msgstr "Password"
 
@@ -444,6 +477,9 @@ msgstr "Most recent"
 msgid "Point d'accès"
 msgstr "Endpoint"
 
+msgid "Prochain rappel"
+msgstr "Next booster due"
+
 msgid "Prochaine vaccination"
 msgstr "Next due date"
 
@@ -461,6 +497,9 @@ msgstr "Reports"
 
 msgid "Rapports de vaccination"
 msgstr "Vaccination reports"
+
+msgid "Recensement du cheptel par espèce"
+msgstr "Livestock Census by Species"
 
 msgid "Rechercher"
 msgstr "Search"

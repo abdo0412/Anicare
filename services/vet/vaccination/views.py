@@ -1,11 +1,14 @@
 import json
 
+from datetime import date, timedelta
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+from mock_vet_api.models import MockBatch, MockVaccination
 from .models import CampaignStock, Vaccination, VaccineBatch, VialReturn
 from .services import (
     ValidationError,
@@ -146,6 +149,16 @@ def batches(request):
             vial_count=vial_count,
             doses_per_vial=doses_per_vial,
         )
+        MockBatch.objects.update_or_create(
+            lot_number=batch.batch_number,
+            defaults={
+                "vaccine_name": batch.batch_number.split("-")[0] if "-" in batch.batch_number else "Vaccine",
+                "expiration_date": date.today() + timedelta(days=180),
+                "balance_doses": batch.doses_remaining,
+                "doses_per_vial": batch.doses_per_vial,
+                "campaign_id": campaign.campaign_id,
+            },
+        )
         return JsonResponse(_batch_json(batch), status=201)
     except IntegrityError:
         return _error("A batch with this batch_number already exists.")
@@ -215,6 +228,23 @@ def vaccinations(request):
         if len(animal_id.strip()) > 100:
             raise ValidationError("animal_id must be 100 characters or fewer.")
         vaccination = record_vaccination(batch_id, farmer_id, animal_id.strip())
+        mock_batch = MockBatch.objects.filter(lot_number=vaccination.batch.batch_number).first()
+        if mock_batch:
+            mock_batch.balance_doses = vaccination.batch.doses_remaining
+            mock_batch.save(update_fields=["balance_doses"])
+            if str(vaccination.animal_id).isdigit():
+                MockVaccination.objects.get_or_create(
+                    idempotency_key=f"api-vacc-{vaccination.id}",
+                    defaults={
+                        "farmer_id": vaccination.farmer_id,
+                        "animal_id": int(vaccination.animal_id),
+                        "campaign_id": vaccination.campaign.campaign_id,
+                        "batch": mock_batch,
+                        "vaccination_date": vaccination.vaccinated_at.date(),
+                        "doses_administered": 1,
+                        "veterinarian_id": 1,
+                    },
+                )
         return JsonResponse(
             {
                 "id": vaccination.id,

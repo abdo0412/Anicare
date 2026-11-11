@@ -74,6 +74,24 @@ Anicar follows a containerized microservices architecture where each backend ser
 - **Vaccine Batches & Vial Returns (`/vet/batches/`)** (*UC-VET-05, UC-VET-07*): Real-time dose balances, low-stock and expiration alerts, vial returns, and stock corrections with reasons.
 - **Reports & Official FP6 Campaign Report (`/vet/reports/`, `/vet/campaigns/<id>/fp6/`)** (*UC-VET-08*): Filterable vaccination reports with CSV export and printable A4 FP6 Campaign Report (species coverage %, dose balance, and vial reconciliation).
 
+### 🌾 Farmer Workspace (`/farmer/`)
+- **Digital Vaccination Booklet (`/farmer/booklet/`)** (*UC-FARM-01*):
+  - View registered holding livestock census by species (`Bovin`, `Ovin`, `Caprin`, `Camelin`).
+  - Inspect individual tagged animals, full vaccination history, batch numbers, and next booster due dates.
+  - One-click **Print Booklet** (`window.print()`) for official field inspection.
+- **Holding & Clinic Profile (`/farmer/profile/`)**:
+  - View holding registration details and assigned veterinary clinic contact information.
+
+### 🔑 Accounts & Identity Microservice (`services/accounts/`)
+- **Role & Account Status Lifecycle** (*UML Section 4.1*):
+  - Roles: `ADMIN`, `VET`, `FARMER`
+  - Account statuses: `invited`, `pending`, `active`, `suspended`
+- **Authentication & Verification Endpoints**:
+  - `POST /register` — Submit registration (created in `pending` status)
+  - `POST /login` — Authenticate active accounts and issue signed bearer token containing `user_id`, `role`, `status`, and `clinic_id`
+  - `GET /verify` — Validate bearer token and return active identity claims
+  - `POST /accounts/<user_id>/status` — Approve, suspend, or reactivate user accounts
+
 ---
 
 ## 🚀 3. Quick Start
@@ -119,19 +137,20 @@ Then open **[http://127.0.0.1:8088/login/](http://127.0.0.1:8088/login/)** in yo
 | :--- | :--- | :--- | :--- |
 | **Administrator** | `admin` | `admin12345` | `/admin-portal/` (Administrator Dashboard) |
 | **Veterinarian** | `vet1` | `vet12345` | `/vet/farmers/` (Clinique Boumerdès) |
+| **Farmer** | `farmer1` | `farmer12345` | `/farmer/booklet/` (Karim Haddad — Digital Vaccination Booklet) |
 
 ---
 
 ## 🧪 5. Running the Automated Test Suite
 
-The platform includes **61 automated unit & integration tests** covering the Vaccination Ledger API, Registry DRF API, Clinic Scoping, Idempotent Operations, English/Arabic Translations, Administrator Workflows, FP6 Report Calculations, and Consul Service Discovery:
+The platform includes **66 automated unit & integration tests** covering the Vaccination Ledger API, Two-Way Ledger Synchronization, Registry DRF API, Clinic Scoping, Idempotent Operations, English/Arabic Translations, Administrator Workflows, Farmer Digital Booklet, FP6 Report Calculations, Accounts Token Authentication, and Consul Service Discovery:
 
 ```powershell
-# Vet service (59 tests)
+# Vet service (61 tests)
 cd services/vet
 python manage.py test
 
-# Accounts service (2 tests)
+# Accounts service (5 tests)
 cd ../accounts
 python manage.py test
 ```

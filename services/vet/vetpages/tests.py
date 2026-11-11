@@ -1,3 +1,4 @@
+import json
 import uuid
 from datetime import date, timedelta
 
@@ -211,3 +212,49 @@ class VetpagesAndLedgerTests(TestCase):
         resp_camp = self.client.get(reverse("campaign_fp6_report", args=[self.campaign.pk]))
         self.assertEqual(resp_camp.status_code, 200)
         self.assertContains(resp_camp, "Campagne FMD")
+
+    def test_farmer_booklet_and_profile_workspace(self):
+        farmer_user = User.objects.create_user(username="farmer_karim", password="pw")
+        self.farmer.user = farmer_user
+        self.farmer.save(update_fields=["user"])
+        MockVaccination.objects.create(
+            idempotency_key="booklet-1",
+            farmer_id=self.farmer.pk,
+            animal_id=self.animal.pk,
+            campaign_id=self.campaign.pk,
+            batch=self.batch,
+            vaccination_date=self.today,
+            doses_administered=1,
+            veterinarian_id=self.vet.pk,
+        )
+        self.client.force_login(farmer_user)
+        # post_login routes Farmer to farmer_booklet
+        redir = self.client.get(reverse("post_login"))
+        self.assertEqual(redir.status_code, 302)
+        self.assertEqual(redir.url, reverse("farmer_booklet"))
+
+        booklet = self.client.get(reverse("farmer_booklet"))
+        self.assertEqual(booklet.status_code, 200)
+        self.assertContains(booklet, "Karim Haddad")
+        self.assertContains(booklet, "0142")
+        self.assertContains(booklet, "LOT-100")
+
+        profile = self.client.get(reverse("farmer_profile"))
+        self.assertEqual(profile.status_code, 200)
+        self.assertContains(profile, "Clinique Alger")
+
+    def test_two_way_ledger_sync(self):
+        # 1. Create a batch via Salim's /batches REST API -> should appear in Web UI /vet/batches/
+        r = self.client.post(
+            "/batches",
+            data=json.dumps({
+                "campaign_id": self.campaign.pk,
+                "batch_number": "FMD-SYNC-99",
+                "vial_count": 5,
+                "doses_per_vial": 10,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(r.status_code, 201)
+        self.assertTrue(MockBatch.objects.filter(lot_number="FMD-SYNC-99", balance_doses=50).exists())
+

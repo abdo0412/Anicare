@@ -10,7 +10,7 @@ from django.shortcuts import redirect
 from django.urls import include, path
 
 import consul_client
-from registry.permissions import is_admin
+from registry.permissions import is_admin, is_farmer
 from vetpages import admin_views
 
 
@@ -36,6 +36,8 @@ def call_accounts(request):
 def home_redirect(request):
     if request.user.is_authenticated and is_admin(request.user):
         return redirect("admin_dashboard")
+    if request.user.is_authenticated and is_farmer(request.user):
+        return redirect("farmer_booklet")
     return redirect("farmer_list")
 
 
@@ -54,6 +56,9 @@ urlpatterns = [
     path("admin-portal/users/", admin_views.admin_users, name="admin_users"),
     path("admin-portal/clinics/", admin_views.admin_clinics, name="admin_clinics"),
     path("admin-portal/status/", admin_views.admin_platform_status, name="admin_platform_status"),
+    path("farmer/", admin_views.farmer_booklet, name="farmer_home"),
+    path("farmer/booklet/", admin_views.farmer_booklet, name="farmer_booklet"),
+    path("farmer/profile/", admin_views.farmer_profile, name="farmer_profile"),
     path("api/registry/", include("registry.urls")),
     path("api/vet/", include("mock_vet_api.urls")),
     path("vet/", include("vetpages.urls")),

@@ -45,6 +45,12 @@ msgstr "تمت إضافة الحيوان."
 msgid "Animaux"
 msgstr "الحيوانات"
 
+msgid "Animaux de l'exploitation"
+msgstr "حيوانات المستثمرة"
+
+msgid "Animaux vaccinés"
+msgstr "الحيوانات الملقحة"
+
 msgid "Annuler"
 msgstr "إلغاء"
 
@@ -83,6 +89,9 @@ msgstr "لا توجد عمليات حديثة مسجلة."
 
 msgid "Aucune vaccination enregistrée pour cette campagne."
 msgstr "لا توجد تلقيحات مسجلة لهذه الحملة."
+
+msgid "Aucune vaccination enregistrée pour cette exploitation."
+msgstr "لا توجد تلقيحات مسجلة لهذه المستثمرة بعد."
 
 msgid "Base de données isolée du service"
 msgstr "قاعدة بيانات الخدمة المعزولة"
@@ -129,6 +138,9 @@ msgstr "العيادة"
 msgid "Clinique enregistrée."
 msgstr "تم حفظ العيادة."
 
+msgid "Clinique vétérinaire de rattachement"
+msgstr "العيادة البيطرية المعتمدة"
+
 msgid "Cliniques"
 msgstr "العيادات"
 
@@ -169,7 +181,7 @@ msgid "Doses"
 msgstr "الجرعات"
 
 msgid "Doses administrées"
-msgstr "الجرعات المعطاة"
+msgstr "الجرعات المقدمة"
 
 msgid "Doses par flacon"
 msgstr "جرعات لكل قارورة"
@@ -188,6 +200,9 @@ msgstr "التفاصيل"
 
 msgid "E-mail"
 msgstr "البريد الإلكتروني"
+
+msgid "Effectif recensé"
+msgstr "العدد المسجل"
 
 msgid "En attente"
 msgstr "قيد الانتظار"
@@ -219,6 +234,9 @@ msgstr "خطأ"
 msgid "Espace Administrateur"
 msgstr "فضاء الإدارة"
 
+msgid "Espace Agriculteur"
+msgstr "فضاء الفلاح"
+
 msgid "Espace Vétérinaire"
 msgstr "فضاء الطبيب البيطري"
 
@@ -246,6 +264,9 @@ msgstr "القارورات المُرجعة"
 msgid "Générer"
 msgstr "إنشاء"
 
+msgid "Historique des vaccinations"
+msgstr "سجل التلقيحات"
+
 msgid "ID agriculteur"
 msgstr "معرّف الفلاح"
 
@@ -258,8 +279,14 @@ msgstr "معرّف الحملة"
 msgid "Impossible de suspendre un compte super-administrateur."
 msgstr "لا يمكن تعليق حساب المدير العام."
 
+msgid "Imprimer le carnet"
+msgstr "طباعة الدفتر"
+
 msgid "Inactif"
 msgstr "غير نشط"
+
+msgid "Informations de l'exploitation"
+msgstr "معلومات المستثمرة الفلاحية"
 
 msgid "Informations incomplètes ou non vérifiées."
 msgstr "معلومات غير مكتملة أو غير موثقة."
@@ -363,6 +390,12 @@ msgstr "تعديل الفلاح"
 msgid "Modifier la campagne"
 msgstr "تعديل الحملة"
 
+msgid "Mon carnet de vaccination"
+msgstr "دفتر التلقيح الخاص بي"
+
+msgid "Mon profil"
+msgstr "ملفي الشخصي"
+
 msgid "Mot de passe"
 msgstr "كلمة المرور"
 
@@ -444,6 +477,9 @@ msgstr "الأحدث"
 msgid "Point d'accès"
 msgstr "نقطة الاتصال"
 
+msgid "Prochain rappel"
+msgstr "موعد التذكير القادم"
+
 msgid "Prochaine vaccination"
 msgstr "التلقيح القادم"
 
@@ -461,6 +497,9 @@ msgstr "التقارير"
 
 msgid "Rapports de vaccination"
 msgstr "تقارير التلقيح"
+
+msgid "Recensement du cheptel par espèce"
+msgstr "إحصاء القطيع حسب النوع"
 
 msgid "Rechercher"
 msgstr "بحث"

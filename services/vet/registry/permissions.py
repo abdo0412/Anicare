@@ -20,6 +20,17 @@ def is_vet_or_admin(user):
     return is_admin(user) or vet_clinic(user) is not None
 
 
+def farmer_for_user(user):
+    """The Farmer profile linked to a user, or None."""
+    if not (user and user.is_authenticated):
+        return None
+    return getattr(user, "farmer_profile", None)
+
+
+def is_farmer(user):
+    return farmer_for_user(user) is not None
+
+
 class IsVetOrAdmin(BasePermission):
     def has_permission(self, request, view):
         return is_vet_or_admin(request.user)

@@ -1,7 +1,7 @@
 import struct
 from pathlib import Path
 
-VET = Path(r"c:\Users\bbnqr\Downloads\anicar-platform\anicar-platform\services\vet")
+VET = Path(__file__).resolve().parent.parent
 
 # Complete mapping: msgid -> (English translation, Arabic translation)
 TRANSLATIONS = {
@@ -325,6 +325,23 @@ TRANSLATIONS = {
     "— Choisir un agriculteur —": ("— Select a farmer —", "— اختر فلاحًا —"),
     "— Choisir un animal —": ("— Select an animal —", "— اختر حيوانًا —"),
     "— Choisir un lot —": ("— Select a vaccine batch —", "— اختر دفعة لقاح —"),
+    "Espace Agriculteur": ("Farmer Workspace", "فضاء الفلاح"),
+    "Mon carnet de vaccination": ("My Vaccination Booklet", "دفتر التلقيح الخاص بي"),
+    "Mon profil": ("My Profile", "ملفي الشخصي"),
+    "Imprimer le carnet": ("Print Booklet", "طباعة الدفتر"),
+    "Animaux vaccinés": ("Vaccinated animals", "الحيوانات الملقحة"),
+    "Doses administrées": ("Doses administered", "الجرعات المقدمة"),
+    "Recensement du cheptel par espèce": ("Livestock Census by Species", "إحصاء القطيع حسب النوع"),
+    "Effectif recensé": ("Registered count", "العدد المسجل"),
+    "Animaux de l'exploitation": ("Holding Animals", "حيوانات المستثمرة"),
+    "Historique des vaccinations": ("Vaccination History", "سجل التلقيحات"),
+    "Prochain rappel": ("Next booster due", "موعد التذكير القادم"),
+    "Aucune vaccination enregistrée pour cette exploitation.": (
+        "No vaccinations recorded for this holding yet.",
+        "لا توجد تلقيحات مسجلة لهذه المستثمرة بعد.",
+    ),
+    "Informations de l'exploitation": ("Holding Information", "معلومات المستثمرة الفلاحية"),
+    "Clinique vétérinaire de rattachement": ("Assigned Veterinary Clinic", "العيادة البيطرية المعتمدة"),
 }
 
 

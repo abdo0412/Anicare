@@ -5,9 +5,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand
 
-from mock_vet_api.models import MockBatch
+from mock_vet_api.models import MockBatch, MockVaccination
 from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
-from vaccination.models import CampaignStock, VaccineBatch
+from vaccination.models import CampaignStock, Vaccination, VaccineBatch
 
 
 class Command(BaseCommand):
@@ -29,11 +29,22 @@ class Command(BaseCommand):
             admin.set_password("admin12345")
             admin.save()
 
+        farmer_user, made = User.objects.get_or_create(username="farmer1", defaults={"first_name": "Karim", "last_name": "Haddad", "email": "karim.haddad@mail.dz"})
+        if made:
+            farmer_user.set_password("farmer12345")
+            farmer_user.save()
+
+        karim_farmer = None
         for name, phone, wilaya, animals in [
             ("Karim Haddad", "0555123456", "Boumerdès", [("0142", "Bovin"), ("0143", "Ovin")]),
             ("Samir Amrani", "0661234567", "Tizi Ouzou", [("0310", "Ovin"), ("0311", "Caprin")]),
         ]:
             farmer, _ = Farmer.objects.get_or_create(full_name=name, defaults={"phone": phone, "wilaya": wilaya, "clinic": clinic})
+            if name == "Karim Haddad":
+                karim_farmer = farmer
+                if farmer.user_id != farmer_user.pk:
+                    farmer.user = farmer_user
+                    farmer.save(update_fields=["user"])
             for tag, species in animals:
                 Animal.objects.get_or_create(farmer=farmer, tag_number=tag, defaults={"species": species})
 
@@ -73,10 +84,33 @@ class Command(BaseCommand):
                 },
             )
         camp_stock, _ = CampaignStock.objects.get_or_create(campaign_id=active.pk)
-        VaccineBatch.objects.get_or_create(
+        vb_a1, _ = VaccineBatch.objects.get_or_create(
             batch_number="LOT-A1",
             defaults={"campaign": camp_stock, "vial_count": 40, "doses_per_vial": 10},
         )
+        mock_a1 = MockBatch.objects.filter(lot_number="LOT-A1").first()
+        if karim_farmer and mock_a1:
+            for idx, animal in enumerate(karim_farmer.animals.all(), start=1):
+                MockVaccination.objects.get_or_create(
+                    idempotency_key=f"seed-vacc-{karim_farmer.pk}-{animal.pk}",
+                    defaults={
+                        "farmer_id": karim_farmer.pk,
+                        "animal_id": animal.pk,
+                        "campaign_id": active.pk,
+                        "batch": mock_a1,
+                        "vaccination_date": today - timedelta(days=idx),
+                        "doses_administered": 1,
+                        "next_due_date": today + timedelta(days=180),
+                        "veterinarian_id": vet.pk,
+                        "notes": "Routine campaign vaccination",
+                    },
+                )
+                Vaccination.objects.get_or_create(
+                    campaign=camp_stock,
+                    batch=vb_a1,
+                    farmer_id=karim_farmer.pk,
+                    animal_id=str(animal.pk),
+                )
 
         # Seed pending registration requests for UC-ADMIN-01 (Validate registrations)
         demo_registrations = [
@@ -120,4 +154,4 @@ class Command(BaseCommand):
                 defaults={**item, "password_hash": make_password("demo12345")},
             )
 
-        self.stdout.write(self.style.SUCCESS("Demo data ready. Vet login: vet1 / vet12345  |  Admin: admin / admin12345"))
+        self.stdout.write(self.style.SUCCESS("Demo data ready. Admin: admin / admin12345  |  Vet: vet1 / vet12345  |  Farmer: farmer1 / farmer12345"))

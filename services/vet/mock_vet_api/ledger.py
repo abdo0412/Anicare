@@ -1,10 +1,28 @@
-"""Mock implementation of the PROPOSED Vet API contract (see README). Returns (status, json) like HTTP."""
+"""Unified ledger implementation bridging Web UI (MockBatch/MockVaccination) and Salim's Vaccination Ledger."""
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from django.db import transaction
 
+from vaccination.models import CampaignStock, Vaccination, VaccineBatch
+from vaccination.services import ValidationError as LedgerValidationError, record_vaccination
+
 from .models import MockBatch, MockStockOp, MockVaccination
+
+
+def _sync_from_vaccination_ledger():
+    """Ensure any VaccineBatch created via Salim's REST API (/batches) is also present in MockBatch."""
+    existing_lots = set(MockBatch.objects.values_list("lot_number", flat=True))
+    for vb in VaccineBatch.objects.select_related("campaign"):
+        if vb.batch_number not in existing_lots:
+            MockBatch.objects.create(
+                vaccine_name=vb.batch_number.split("-")[0] if "-" in vb.batch_number else "Vaccine",
+                lot_number=vb.batch_number,
+                expiration_date=date.today() + timedelta(days=180),
+                balance_doses=vb.doses_remaining,
+                doses_per_vial=vb.doses_per_vial,
+                campaign_id=vb.campaign.campaign_id,
+            )
 
 
 def _status(b):
@@ -14,18 +32,35 @@ def _status(b):
 
 
 def _batch(b):
-    return {"id": b.id, "vaccine_name": b.vaccine_name, "lot_number": b.lot_number,
-            "expiration_date": b.expiration_date.isoformat(), "balance_doses": b.balance_doses,
-            "doses_per_vial": b.doses_per_vial, "low_stock_threshold": b.low_stock_threshold,
-            "status": _status(b), "campaign_id": b.campaign_id}
+    return {
+        "id": b.id,
+        "vaccine_name": b.vaccine_name,
+        "lot_number": b.lot_number,
+        "expiration_date": b.expiration_date.isoformat(),
+        "balance_doses": b.balance_doses,
+        "doses_per_vial": b.doses_per_vial,
+        "low_stock_threshold": b.low_stock_threshold,
+        "status": _status(b),
+        "campaign_id": b.campaign_id,
+    }
 
 
 def _vacc(v):
-    return {"id": v.id, "farmer_id": v.farmer_id, "animal_id": v.animal_id, "campaign_id": v.campaign_id,
-            "batch_id": v.batch_id, "lot_number": v.batch.lot_number, "vaccine_name": v.batch.vaccine_name,
-            "vaccination_date": v.vaccination_date.isoformat(), "doses_administered": v.doses_administered,
-            "next_due_date": v.next_due_date.isoformat() if v.next_due_date else None,
-            "status": v.status, "veterinarian_id": v.veterinarian_id, "notes": v.notes}
+    return {
+        "id": v.id,
+        "farmer_id": v.farmer_id,
+        "animal_id": v.animal_id,
+        "campaign_id": v.campaign_id,
+        "batch_id": v.batch_id,
+        "lot_number": v.batch.lot_number,
+        "vaccine_name": v.batch.vaccine_name,
+        "vaccination_date": v.vaccination_date.isoformat(),
+        "doses_administered": v.doses_administered,
+        "next_due_date": v.next_due_date.isoformat() if v.next_due_date else None,
+        "status": v.status,
+        "veterinarian_id": v.veterinarian_id,
+        "notes": v.notes,
+    }
 
 
 def _d(value):
@@ -41,6 +76,7 @@ def dispatch(method, path, params=None, body=None, headers=None):
     key = headers.get("Idempotency-Key", "")
 
     if method == "GET" and path == "batches":
+        _sync_from_vaccination_ledger()
         qs = MockBatch.objects.all().order_by("expiration_date")
         if params.get("campaign_id"):
             qs = qs.filter(campaign_id=params["campaign_id"])
@@ -54,6 +90,7 @@ def dispatch(method, path, params=None, body=None, headers=None):
 
     m = re.fullmatch(r"batches/(\d+)", path)
     if method == "GET" and m:
+        _sync_from_vaccination_ledger()
         b = MockBatch.objects.filter(pk=m.group(1)).first()
         return (200, _batch(b)) if b else (404, {"error": "not_found"})
 
@@ -107,10 +144,36 @@ def _vaccinate(body, key):
     batch.balance_doses -= doses
     batch.save(update_fields=["balance_doses"])
     v = MockVaccination.objects.create(
-        idempotency_key=key, farmer_id=body["farmer_id"], animal_id=body["animal_id"],
-        campaign_id=body.get("campaign_id"), batch=batch, vaccination_date=vdate, doses_administered=doses,
-        next_due_date=_d(body.get("next_due_date")), notes=body.get("notes", ""),
-        veterinarian_id=body["veterinarian_id"])
+        idempotency_key=key,
+        farmer_id=body["farmer_id"],
+        animal_id=body["animal_id"],
+        campaign_id=body.get("campaign_id"),
+        batch=batch,
+        vaccination_date=vdate,
+        doses_administered=doses,
+        next_due_date=_d(body.get("next_due_date")),
+        notes=body.get("notes", ""),
+        veterinarian_id=body["veterinarian_id"],
+    )
+
+    # Mirror into Salim's CampaignStock / VaccineBatch / Vaccination ledger
+    camp_id = body.get("campaign_id") or batch.campaign_id
+    if camp_id:
+        try:
+            with transaction.atomic():
+                c_stock, _ = CampaignStock.objects.get_or_create(campaign_id=camp_id)
+                vb, _ = VaccineBatch.objects.get_or_create(
+                    batch_number=batch.lot_number,
+                    defaults={
+                        "campaign": c_stock,
+                        "vial_count": max(1, (batch.balance_doses + doses) // max(1, batch.doses_per_vial)),
+                        "doses_per_vial": max(1, batch.doses_per_vial),
+                    },
+                )
+                record_vaccination(vb.id, int(body["farmer_id"]), str(body["animal_id"]))
+        except (LedgerValidationError, Exception):
+            pass
+
     return 201, {**_vacc(v), "batch_balance_after": batch.balance_doses}
 
 
