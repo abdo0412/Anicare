@@ -1,11 +1,27 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}
-<div style="max-width:380px;margin:10vh auto;padding:0 16px"><div class="card">
-  <h1>{% trans "Connexion" %}</h1>
-  <form method="post" class="field" style="margin-top:16px">{% csrf_token %}
-    {{ form.non_field_errors }}
-    <div class="field"><label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>{{ form.username }}</div>
-    <div class="field"><label for="{{ form.password.id_for_label }}">{% trans "Mot de passe" %}</label>{{ form.password }}</div>
-    <input type="hidden" name="next" value="{{ next }}"><button class="btn" style="width:100%">{% trans "Se connecter" %}</button>
-  </form></div></div>
+<div style="max-width:420px;margin:8vh auto;padding:0 16px">
+  <div class="top" style="margin-bottom:12px">
+    <strong style="font-size:1.3rem">AniCare</strong>
+    <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+      <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+    </form>
+  </div>
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  <div class="card">
+    <h1>{% trans "Connexion" %}</h1>
+    <form method="post" class="field" style="margin-top:16px">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="field"><label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>{{ form.username }}</div>
+      <div class="field"><label for="{{ form.password.id_for_label }}">{% trans "Mot de passe" %}</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" style="width:100%">{% trans "Se connecter" %}</button>
+    </form>
+    <p class="help" style="margin-top:14px;text-align:center">
+      <a href="{% url 'register' %}">{% trans "Demander une inscription (Vétérinaire / Agriculteur)" %}</a>
+    </p>
+  </div>
+</div>
 {% endblock %}

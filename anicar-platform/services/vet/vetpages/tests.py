@@ -4,9 +4,10 @@ from datetime import date, timedelta
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from mock_vet_api.models import MockBatch, MockStockOp, MockVaccination
-from registry.models import Animal, Campaign, Clinic, Farmer, VetProfile
+from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
 from vetpages.models import OperationLog
 
 User = get_user_model()
@@ -21,6 +22,8 @@ class VetpagesAndLedgerTests(TestCase):
 
         cls.vet = User.objects.create_user("vet1", password="x")
         VetProfile.objects.create(user=cls.vet, clinic=cls.clinic)
+
+        cls.admin = User.objects.create_superuser("admin", "admin@anicar.dz", "x")
 
         cls.farmer = Farmer.objects.create(
             full_name="Karim Haddad", phone="0555123456", wilaya="Alger", clinic=cls.clinic
@@ -48,6 +51,78 @@ class VetpagesAndLedgerTests(TestCase):
 
     def setUp(self):
         self.client.force_login(self.vet)
+
+    def test_english_and_arabic_translations_without_french_or_loutat(self):
+        resp_en = self.client.get(reverse("batch_list"), HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual(resp_en.status_code, 200)
+        self.assertContains(resp_en, "Vaccine batches")
+        self.assertContains(resp_en, "Farmers")
+
+        self.client.post("/i18n/setlang/", {"language": "ar"})
+        resp_ar = self.client.get(reverse("batch_list"))
+        self.assertEqual(resp_ar.status_code, 200)
+        self.assertContains(resp_ar, "دفعات اللقاحات")
+        self.assertNotContains(resp_ar, "لوطات")
+        self.assertNotContains(resp_ar, "لوط")
+        self.client.post("/i18n/setlang/", {"language": "en"})
+
+    def test_role_based_post_login_redirect(self):
+        # Vet redirects to farmer_list
+        resp_vet = self.client.get(reverse("post_login"))
+        self.assertRedirects(resp_vet, reverse("farmer_list"))
+
+        # Admin redirects to admin_dashboard
+        self.client.force_login(self.admin)
+        resp_admin = self.client.get(reverse("post_login"))
+        self.assertRedirects(resp_admin, reverse("admin_dashboard"))
+
+    def test_admin_workspace_and_registration_approval_workflow(self):
+        # Vet cannot access admin portal
+        self.assertEqual(self.client.get(reverse("admin_dashboard")).status_code, 403)
+
+        # Public registration request (UC-AUTH-02)
+        resp_reg = self.client.post(
+            reverse("register"),
+            {
+                "username": "dr_new",
+                "password": "password123",
+                "full_name": "Dr. Salim Ziani",
+                "role": "vet",
+                "phone": "0551122334",
+                "email": "s.ziani@anicar.dz",
+                "wilaya": "Alger",
+                "clinic_name": "Clinique Alger",
+                "license_number": "DZ-VET-999",
+            },
+        )
+        self.assertEqual(resp_reg.status_code, 302)
+        reg = RegistrationRequest.objects.get(username="dr_new")
+        self.assertEqual(reg.status, RegistrationRequest.Status.PENDING)
+
+        # Admin approves registration (UC-ADMIN-01)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("admin_dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_platform_status")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("admin_clinics")).status_code, 200)
+
+        resp_approve = self.client.post(
+            reverse("admin_registrations"),
+            {"reg_id": reg.pk, "action": "approve"},
+        )
+        self.assertEqual(resp_approve.status_code, 302)
+        reg.refresh_from_db()
+        self.assertEqual(reg.status, RegistrationRequest.Status.ACTIVE)
+        self.assertTrue(User.objects.filter(username="dr_new", is_active=True).exists())
+
+        # Admin suspends and reactivates user (UC-ADMIN-02)
+        new_user = User.objects.get(username="dr_new")
+        self.client.post(reverse("admin_users"), {"user_id": new_user.pk})
+        new_user.refresh_from_db()
+        self.assertFalse(new_user.is_active)
+
+        self.client.post(reverse("admin_users"), {"user_id": new_user.pk})
+        new_user.refresh_from_db()
+        self.assertTrue(new_user.is_active)
 
     def test_farmer_list_and_scoping(self):
         resp = self.client.get(reverse("farmer_list"))

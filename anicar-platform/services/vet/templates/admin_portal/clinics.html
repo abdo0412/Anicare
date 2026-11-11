@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Cliniques vétérinaires" %}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card scroll">
+    <h2>{% trans "Répertoire des cliniques" %}</h2>
+    {% if clinics %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Nom" %}</th>
+            <th>{% trans "Wilaya" %}</th>
+            <th>{% trans "Téléphone" %}</th>
+            <th>{% trans "Vétérinaires" %}</th>
+            <th>{% trans "Agriculteurs" %}</th>
+            <th>{% trans "Campagnes" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clinics %}
+            <tr>
+              <td><b>{{ c.name }}</b><div class="help">{{ c.address }}</div></td>
+              <td>{{ c.wilaya|default:"—" }}</td>
+              <td>{{ c.phone|default:"—" }}</td>
+              <td>{{ c.vet_count }}</td>
+              <td>{{ c.farmer_count }}</td>
+              <td>{{ c.campaign_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune clinique enregistrée." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>{% trans "Nouvelle clinique" %}</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="field"><label for="id_name">{% trans "Nom" %}</label><input id="id_name" name="name" required></div>
+      <div class="field"><label for="id_wilaya">{% trans "Wilaya" %}</label><input id="id_wilaya" name="wilaya"></div>
+      <div class="field"><label for="id_phone">{% trans "Téléphone" %}</label><input id="id_phone" name="phone"></div>
+      <div class="field"><label for="id_address">{% trans "Adresse" %}</label><input id="id_address" name="address"></div>
+      <button class="btn">{% trans "Enregistrer" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

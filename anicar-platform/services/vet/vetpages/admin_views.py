@@ -1,0 +1,352 @@
+from functools import wraps
+
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password
+from django.core.exceptions import PermissionDenied
+from django.db import connection
+from django.db.models import Count
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods
+
+import consul_client
+from mock_vet_api.models import MockBatch
+from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
+from registry.permissions import is_admin, is_vet_or_admin
+from vetpages.models import OperationLog
+
+User = get_user_model()
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not is_admin(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    return login_required(wrapper)
+
+
+@login_required
+def post_login(request):
+    """Route user to the appropriate workspace according to their role (UML Section 1)."""
+    if is_admin(request.user):
+        return redirect("admin_dashboard")
+    if is_vet_or_admin(request.user):
+        return redirect("farmer_list")
+    return redirect("login")
+
+
+@require_http_methods(["GET", "POST"])
+def register_request_view(request):
+    """UC-AUTH-02: Public registration request form for Veterinarians, Farmers, and Clinics."""
+    errors = {}
+    data = request.POST if request.method == "POST" else {}
+    if request.method == "POST":
+        username = (data.get("username") or "").strip()
+        full_name = (data.get("full_name") or "").strip()
+        role = (data.get("role") or "vet").strip()
+        phone = (data.get("phone") or "").strip()
+        email = (data.get("email") or "").strip()
+        wilaya = (data.get("wilaya") or "").strip()
+        clinic_name = (data.get("clinic_name") or "").strip()
+        license_number = (data.get("license_number") or "").strip()
+        password = data.get("password") or ""
+
+        if not username:
+            errors["username"] = _("Ce champ est obligatoire.")
+        elif User.objects.filter(username=username).exists() or RegistrationRequest.objects.filter(username=username).exists():
+            errors["username"] = _("Ce nom d'utilisateur est déjà utilisé.")
+        if not full_name:
+            errors["full_name"] = _("Ce champ est obligatoire.")
+        if not phone:
+            errors["phone"] = _("Ce champ est obligatoire.")
+        if not wilaya:
+            errors["wilaya"] = _("Ce champ est obligatoire.")
+        if len(password) < 6:
+            errors["password"] = _("Le mot de passe doit contenir au moins 6 caractères.")
+        if role not in dict(RegistrationRequest.Role.choices):
+            errors["role"] = _("Rôle invalide.")
+
+        if not errors:
+            RegistrationRequest.objects.create(
+                username=username,
+                full_name=full_name,
+                role=role,
+                phone=phone,
+                email=email,
+                wilaya=wilaya,
+                clinic_name=clinic_name,
+                license_number=license_number,
+                password_hash=make_password(password),
+                status=RegistrationRequest.Status.PENDING,
+            )
+            messages.success(
+                request,
+                _("Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur."),
+            )
+            return redirect("login")
+
+    return render(
+        request,
+        "registration/register.html",
+        {"data": data, "errors": errors, "roles": RegistrationRequest.Role.choices},
+    )
+
+
+@admin_required
+def admin_dashboard(request):
+    """Administrator Workspace Dashboard (UML Section 1)."""
+    pending_qs = RegistrationRequest.objects.filter(status=RegistrationRequest.Status.PENDING)
+    kpis = {
+        "pending_registrations": pending_qs.count(),
+        "clinics": Clinic.objects.count(),
+        "vets": VetProfile.objects.count(),
+        "farmers": Farmer.objects.count(),
+        "animals": Animal.objects.count(),
+        "active_campaigns": Campaign.objects.filter(status=Campaign.Status.ACTIVE).count(),
+        "batches": MockBatch.objects.count(),
+        "users": User.objects.count(),
+    }
+    recent_ops = OperationLog.objects.select_related("user")[:8]
+    recent_reviews = RegistrationRequest.objects.exclude(status=RegistrationRequest.Status.PENDING).select_related("reviewed_by")[:6]
+    return render(
+        request,
+        "admin_portal/dashboard.html",
+        {
+            "kpis": kpis,
+            "pending_list": pending_qs[:5],
+            "recent_ops": recent_ops,
+            "recent_reviews": recent_reviews,
+        },
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def admin_registrations(request):
+    """UC-ADMIN-01: Validate registrations (approve or reject with reason)."""
+    if request.method == "POST":
+        reg = get_object_or_404(RegistrationRequest, pk=request.POST.get("reg_id"))
+        action = request.POST.get("action")
+        if action == "approve":
+            clinic = None
+            if reg.clinic_name:
+                clinic, _created = Clinic.objects.get_or_create(
+                    name=reg.clinic_name,
+                    defaults={"wilaya": reg.wilaya, "phone": reg.phone},
+                )
+            elif reg.role in (RegistrationRequest.Role.VETERINARIAN, RegistrationRequest.Role.FARMER):
+                clinic = Clinic.objects.first() or Clinic.objects.create(name=f"Clinique {reg.wilaya}", wilaya=reg.wilaya)
+
+            if reg.role in (RegistrationRequest.Role.VETERINARIAN, RegistrationRequest.Role.FARMER):
+                parts = reg.full_name.split(" ", 1)
+                first_name = parts[0]
+                last_name = parts[1] if len(parts) > 1 else ""
+                user, created = User.objects.get_or_create(
+                    username=reg.username,
+                    defaults={"first_name": first_name, "last_name": last_name, "email": reg.email, "is_active": True},
+                )
+                if created and reg.password_hash:
+                    user.password = reg.password_hash
+                user.is_active = True
+                user.save()
+                reg.user = user
+
+                if reg.role == RegistrationRequest.Role.VETERINARIAN and clinic:
+                    VetProfile.objects.get_or_create(
+                        user=user,
+                        defaults={"clinic": clinic, "license_number": reg.license_number},
+                    )
+                elif reg.role == RegistrationRequest.Role.FARMER and clinic:
+                    Farmer.objects.get_or_create(
+                        full_name=reg.full_name,
+                        defaults={"phone": reg.phone, "email": reg.email, "wilaya": reg.wilaya, "clinic": clinic},
+                    )
+
+            reg.status = RegistrationRequest.Status.ACTIVE
+            reg.rejection_reason = ""
+            reg.reviewed_by = request.user
+            reg.reviewed_at = timezone.now()
+            reg.save()
+            messages.success(request, _("Inscription approuvée et compte activé."))
+            return redirect("admin_registrations")
+
+        elif action == "reject":
+            reason = (request.POST.get("rejection_reason") or "").strip() or _("Informations incomplètes ou non vérifiées.")
+            reg.status = RegistrationRequest.Status.REJECTED
+            reg.rejection_reason = reason
+            reg.reviewed_by = request.user
+            reg.reviewed_at = timezone.now()
+            if reg.user_id:
+                reg.user.is_active = False
+                reg.user.save(update_fields=["is_active"])
+            reg.save()
+            messages.warning(request, _("Inscription rejetée."))
+            return redirect("admin_registrations")
+
+    status_filter = request.GET.get("status", "pending")
+    role_filter = request.GET.get("role", "")
+    qs = RegistrationRequest.objects.select_related("reviewed_by", "user")
+    if status_filter and status_filter != "all":
+        qs = qs.filter(status=status_filter)
+    if role_filter:
+        qs = qs.filter(role=role_filter)
+
+    return render(
+        request,
+        "admin_portal/registrations.html",
+        {
+            "registrations": qs,
+            "status_filter": status_filter,
+            "role_filter": role_filter,
+            "statuses": RegistrationRequest.Status.choices,
+            "roles": RegistrationRequest.Role.choices,
+        },
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def admin_users(request):
+    """UC-ADMIN-02: Suspend or reactivate a user account."""
+    if request.method == "POST":
+        target = get_object_or_404(User, pk=request.POST.get("user_id"))
+        if target.pk == request.user.pk or target.is_superuser:
+            messages.error(request, _("Impossible de suspendre un compte super-administrateur."))
+        else:
+            target.is_active = not target.is_active
+            target.save(update_fields=["is_active"])
+            if hasattr(target, "registration_record") and target.registration_record:
+                target.registration_record.status = (
+                    RegistrationRequest.Status.ACTIVE if target.is_active else RegistrationRequest.Status.SUSPENDED
+                )
+                target.registration_record.save(update_fields=["status"])
+            messages.success(
+                request,
+                _("Compte réactivé.") if target.is_active else _("Compte suspendu."),
+            )
+        return redirect("admin_users")
+
+    users = User.objects.select_related("vet_profile__clinic", "registration_record").order_by("username")
+    user_rows = []
+    for u in users:
+        if u.is_superuser or u.is_staff:
+            role_label = _("Administrateur")
+            clinic_name = "—"
+            license_no = "—"
+        elif hasattr(u, "vet_profile"):
+            role_label = _("Vétérinaire")
+            clinic_name = u.vet_profile.clinic.name
+            license_no = u.vet_profile.license_number or "—"
+        else:
+            role_label = _("Agriculteur")
+            clinic_name = "—"
+            license_no = "—"
+        user_rows.append({
+            "user": u,
+            "full_name": u.get_full_name() or u.username,
+            "role_label": role_label,
+            "clinic_name": clinic_name,
+            "license_no": license_no,
+        })
+
+    return render(request, "admin_portal/users.html", {"user_rows": user_rows})
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def admin_clinics(request):
+    """Administrator Clinics Directory & Creation."""
+    if request.method == "POST":
+        name = (request.POST.get("name") or "").strip()
+        wilaya = (request.POST.get("wilaya") or "").strip()
+        phone = (request.POST.get("phone") or "").strip()
+        address = (request.POST.get("address") or "").strip()
+        if name:
+            Clinic.objects.get_or_create(
+                name=name,
+                defaults={"wilaya": wilaya, "phone": phone, "address": address},
+            )
+            messages.success(request, _("Clinique enregistrée."))
+            return redirect("admin_clinics")
+        messages.error(request, _("Le nom de la clinique est obligatoire."))
+
+    clinics = Clinic.objects.annotate(
+        vet_count=Count("vets", distinct=True),
+        farmer_count=Count("farmers", distinct=True),
+        campaign_count=Count("campaigns", distinct=True),
+    ).prefetch_related("vets__user")
+    return render(request, "admin_portal/clinics.html", {"clinics": clinics})
+
+
+@admin_required
+def admin_platform_status(request):
+    """UC-ADMIN-03: Inspect platform operational status (microservices, health checks, activity)."""
+    services_status = []
+    consul_reachable = False
+    try:
+        catalog = consul_client._call("GET", "/v1/catalog/services", timeout=2)
+        consul_reachable = catalog is not None
+    except Exception:
+        consul_reachable = False
+
+    for svc_name, description in [
+        ("vet", _("Service Vétérinaire, Registre & Stock")),
+        ("accounts", _("Service Comptes & Authentification")),
+    ]:
+        if consul_reachable:
+            try:
+                found = consul_client.discover(svc_name)
+                if found:
+                    services_status.append({
+                        "name": svc_name,
+                        "description": description,
+                        "status": "passing",
+                        "endpoint": f"{found[0]}:{found[1]}",
+                    })
+                else:
+                    services_status.append({
+                        "name": svc_name,
+                        "description": description,
+                        "status": "degraded",
+                        "endpoint": "Not registered",
+                    })
+            except Exception:
+                services_status.append({
+                    "name": svc_name,
+                    "description": description,
+                    "status": "degraded",
+                    "endpoint": "Unreachable",
+                })
+        else:
+            services_status.append({
+                "name": svc_name,
+                "description": description,
+                "status": "local" if svc_name == "vet" else "standalone",
+                "endpoint": "127.0.0.1 (Local Dev Mode)" if svc_name == "vet" else "Docker / Consul offline",
+            })
+
+    db_ok = True
+    db_engine = connection.vendor
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        db_ok = False
+
+    recent_ops = OperationLog.objects.select_related("user")[:20]
+    return render(
+        request,
+        "admin_portal/status.html",
+        {
+            "consul_reachable": consul_reachable,
+            "services_status": services_status,
+            "db_ok": db_ok,
+            "db_engine": db_engine,
+            "recent_ops": recent_ops,
+        },
+    )

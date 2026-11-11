@@ -89,3 +89,50 @@ class Campaign(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class RegistrationRequest(models.Model):
+    class Role(models.TextChoices):
+        VETERINARIAN = "vet", _("Vétérinaire")
+        FARMER = "farmer", _("Agriculteur")
+        CLINIC = "clinic", _("Clinique")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("En attente")
+        ACTIVE = "active", _("Actif")
+        REJECTED = "rejected", _("Rejeté")
+        SUSPENDED = "suspended", _("Suspendu")
+
+    username = models.CharField(_("Nom d'utilisateur"), max_length=150, unique=True)
+    full_name = models.CharField(_("Nom complet"), max_length=120)
+    role = models.CharField(_("Rôle"), max_length=20, choices=Role.choices, default=Role.VETERINARIAN)
+    phone = models.CharField(_("Téléphone"), max_length=20, validators=[phone_validator])
+    email = models.EmailField(_("E-mail"), blank=True)
+    wilaya = models.CharField(_("Wilaya"), max_length=60)
+    clinic_name = models.CharField(_("Clinique"), max_length=120, blank=True)
+    license_number = models.CharField(_("N° d'agrément vétérinaire"), max_length=40, blank=True)
+    password_hash = models.CharField(max_length=256, blank=True)
+    status = models.CharField(_("Statut"), max_length=15, choices=Status.choices, default=Status.PENDING)
+    rejection_reason = models.CharField(_("Motif du rejet"), max_length=250, blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_registrations",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="registration_record",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.full_name} ({self.get_role_display()} - {self.status})"

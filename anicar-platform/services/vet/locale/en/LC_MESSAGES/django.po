@@ -1,0 +1,631 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "%(n)s lot(s) en stock faible."
+msgstr "%(n)s batch(es) low in stock."
+
+msgid "%(n)s lot(s) expiré(s)."
+msgstr "%(n)s expired batch(es)."
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Activité récente"
+msgstr "Recent activity"
+
+msgid "Administrateur"
+msgstr "Administrator"
+
+msgid "Adresse"
+msgstr "Address"
+
+msgid "Agriculteur"
+msgstr "Farmer"
+
+msgid "Agriculteur enregistré."
+msgstr "Farmer saved."
+
+msgid "Agriculteurs"
+msgstr "Farmers"
+
+msgid "Ajustement (doses, + ou −)"
+msgstr "Adjustment (doses, + or −)"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Animal ajouté."
+msgstr "Animal added."
+
+msgid "Animaux"
+msgstr "Animals"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Annulée"
+msgstr "Cancelled"
+
+msgid "Approuver"
+msgstr "Approve"
+
+msgid "Au"
+msgstr "To"
+
+msgid "Aucun agriculteur trouvé."
+msgstr "No farmers found."
+
+msgid "Aucun animal enregistré."
+msgstr "No animals registered."
+
+msgid "Aucun lot trouvé."
+msgstr "No vaccine batches found."
+
+msgid "Aucune campagne trouvée."
+msgstr "No campaigns found."
+
+msgid "Aucune clinique enregistrée."
+msgstr "No clinics registered."
+
+msgid "Aucune donnée pour ces filtres."
+msgstr "No data for these filters."
+
+msgid "Aucune inscription en attente."
+msgstr "No pending registrations."
+
+msgid "Aucune opération récente enregistrée."
+msgstr "No recent operations recorded."
+
+msgid "Aucune vaccination enregistrée pour cette campagne."
+msgstr "No vaccinations recorded for this campaign."
+
+msgid "Base de données isolée du service"
+msgstr "Isolated service database"
+
+msgid "Campagne"
+msgstr "Campaign"
+
+msgid "Campagne enregistrée."
+msgstr "Campaign saved."
+
+msgid "Campagnes"
+msgstr "Campaigns"
+
+msgid "Campagnes actives"
+msgstr "Active campaigns"
+
+msgid "Ce champ est obligatoire."
+msgstr "This field is required."
+
+msgid "Ce nom d'utilisateur est déjà utilisé."
+msgstr "This username is already taken."
+
+msgid "Ce numéro existe déjà pour cet agriculteur."
+msgstr "This tag number already exists for this farmer."
+
+msgid "Cet animal n'appartient pas à cet agriculteur."
+msgstr "This animal does not belong to this farmer."
+
+msgid "Cette campagne cible une autre espèce."
+msgstr "This campaign targets a different species."
+
+msgid "Cette demande est déjà en cours de traitement."
+msgstr "This request is already being processed."
+
+msgid "Cette vaccination était déjà enregistrée."
+msgstr "This vaccination was already recorded."
+
+msgid "Choisir la langue"
+msgstr "Choose language"
+
+msgid "Clinique"
+msgstr "Clinic"
+
+msgid "Clinique enregistrée."
+msgstr "Clinic saved."
+
+msgid "Cliniques"
+msgstr "Clinics"
+
+msgid "Cliniques vétérinaires"
+msgstr "Veterinary clinics"
+
+msgid "Compte réactivé."
+msgstr "Account reactivated."
+
+msgid "Compte suspendu."
+msgstr "Account suspended."
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Coordonnées"
+msgstr "Contact details"
+
+msgid "Correction de stock"
+msgstr "Stock correction"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Date de naissance"
+msgstr "Birth date"
+
+msgid "Date de vaccination"
+msgstr "Vaccination date"
+
+msgid "Demande d'inscription"
+msgstr "Registration request"
+
+msgid "Demander une inscription (Vétérinaire / Agriculteur)"
+msgstr "Submit a registration request (Veterinarian / Farmer)"
+
+msgid "Doses"
+msgstr "Doses"
+
+msgid "Doses administrées"
+msgstr "Doses administered"
+
+msgid "Doses par flacon"
+msgstr "Doses per vial"
+
+msgid "Du"
+msgstr "From"
+
+msgid "Début"
+msgstr "Start date"
+
+msgid "Déconnexion"
+msgstr "Log out"
+
+msgid "Détails"
+msgstr "Details"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "En attente"
+msgstr "Pending"
+
+msgid "En cours"
+msgstr "Active"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Enregistrer la vaccination"
+msgstr "Record vaccination"
+
+msgid "Enregistrer une vaccination"
+msgstr "Record a vaccination"
+
+msgid "Envoyer"
+msgstr "Submit"
+
+msgid "Envoyer la demande"
+msgstr "Submit registration request"
+
+msgid "Erreur"
+msgstr "Error"
+
+msgid "Espace Administrateur"
+msgstr "Administrator Workspace"
+
+msgid "Espace Vétérinaire"
+msgstr "Veterinarian Workspace"
+
+msgid "Espèce"
+msgstr "Species"
+
+msgid "Espèce ciblée"
+msgstr "Target species"
+
+msgid "Expiration"
+msgstr "Expiration"
+
+msgid "Expiré"
+msgstr "Expired"
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "Fin"
+msgstr "End date"
+
+msgid "Flacons retournés"
+msgstr "Returned vials"
+
+msgid "Générer"
+msgstr "Generate"
+
+msgid "ID agriculteur"
+msgstr "Farmer ID"
+
+msgid "ID animal"
+msgstr "Animal ID"
+
+msgid "ID campagne"
+msgstr "Campaign ID"
+
+msgid "Impossible de suspendre un compte super-administrateur."
+msgstr "Cannot suspend a super-administrator account."
+
+msgid "Inactif"
+msgstr "Inactive"
+
+msgid "Informations incomplètes ou non vérifiées."
+msgstr "Incomplete or unverified information."
+
+msgid "Inscription approuvée et compte activé."
+msgstr "Registration approved and account activated."
+
+msgid "Inscription rejetée."
+msgstr "Registration rejected."
+
+msgid "Inscriptions en attente"
+msgstr "Pending registrations"
+
+msgid "Inscrit le"
+msgstr "Registered on"
+
+msgid "Journal des opérations idempotentes"
+msgstr "Idempotent operations log"
+
+msgid "L'ajustement ne peut pas être nul."
+msgstr "Adjustment cannot be zero."
+
+msgid "La date de fin doit suivre la date de début."
+msgstr "End date must be after start date."
+
+msgid "La date est en dehors des dates de la campagne."
+msgstr "Date is outside the campaign period."
+
+msgid "La date ne peut pas être dans le futur."
+msgstr "Date cannot be in the future."
+
+msgid "La prochaine vaccination doit suivre la date de vaccination."
+msgstr "Next due date must be after the vaccination date."
+
+msgid "Le mot de passe doit contenir au moins 6 caractères."
+msgstr "Password must be at least 6 characters."
+
+msgid "Le nom de la clinique est obligatoire."
+msgstr "Clinic name is required."
+
+msgid "Le service de stock a refusé l'opération."
+msgstr "The stock service rejected the operation."
+
+msgid "Le service de stock est indisponible."
+msgstr "The stock service is unavailable."
+
+msgid "Le service de stock est indisponible. Les lots ne peuvent pas être chargés."
+msgstr "The stock service is unavailable. Vaccine batches cannot be loaded."
+
+msgid "Le service de stock est indisponible. Les soldes ne peuvent pas être affichés."
+msgstr "The stock service is unavailable. Balances cannot be displayed."
+
+msgid "Le service de stock est indisponible. Réessayez plus tard."
+msgstr "The stock service is unavailable. Please try again later."
+
+msgid "Le service de stock ne répond pas : l'opération est peut-être enregistrée. Vérifiez avant de renvoyer."
+msgstr "The stock service is not responding: the operation may have been recorded. Check before resending."
+
+msgid "Le service de vaccination est indisponible : le rapport ne peut pas être généré."
+msgstr "The vaccination service is unavailable: the report cannot be generated."
+
+msgid "Le service de vaccination est indisponible : statistiques non affichées."
+msgstr "The vaccination service is unavailable: statistics cannot be displayed."
+
+msgid "Le solde du lot est géré uniquement par le registre de stock ; il est mis à jour par le service de vaccination."
+msgstr "Batch balance is managed exclusively by the stock ledger and updated by the vaccination service."
+
+msgid "Les nouveaux comptes restent en attente jusqu'à validation par l'administrateur."
+msgstr "New accounts remain in pending status until approved by the administrator."
+
+msgid "Les soldes et les ajustements sont gérés uniquement par le registre de stock."
+msgstr "Balances and adjustments are managed exclusively by the stock ledger."
+
+msgid "Lieu"
+msgstr "Location"
+
+msgid "Lot"
+msgstr "Batch"
+
+msgid "Lot de vaccin"
+msgstr "Vaccine batch"
+
+msgid "Lot de vaccins"
+msgstr "Vaccine batch"
+
+msgid "Lots de vaccins"
+msgstr "Vaccine batches"
+
+msgid "Microservices & Infrastructure"
+msgstr "Microservices & Infrastructure"
+
+msgid "Mode autonome"
+msgstr "Standalone mode"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Modifier l'agriculteur"
+msgstr "Edit farmer"
+
+msgid "Modifier la campagne"
+msgstr "Edit campaign"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Motif"
+msgstr "Reason"
+
+msgid "Motif du rejet"
+msgstr "Rejection reason"
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Nom A→Z"
+msgstr "Name A→Z"
+
+msgid "Nom Z→A"
+msgstr "Name Z→A"
+
+msgid "Nom complet"
+msgstr "Full name"
+
+msgid "Nom d'utilisateur"
+msgstr "Username"
+
+msgid "Nom, téléphone, e-mail"
+msgstr "Name, phone, email"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Nouvel agriculteur"
+msgstr "New farmer"
+
+msgid "Nouvel animal"
+msgstr "New animal"
+
+msgid "Nouvelle campagne"
+msgstr "New campaign"
+
+msgid "Nouvelle clinique"
+msgstr "New clinic"
+
+msgid "Numéro de téléphone invalide."
+msgstr "Invalid phone number."
+
+msgid "N° animal"
+msgstr "Animal tag"
+
+msgid "N° d'agrément vétérinaire"
+msgstr "Veterinary license no."
+
+msgid "N° d'identification"
+msgstr "Tag number"
+
+msgid "N° de lot"
+msgstr "Batch number"
+
+msgid "Opération"
+msgstr "Operation"
+
+msgid "Opération enregistrée dans le registre de stock."
+msgstr "Operation recorded in the stock ledger."
+
+msgid "Opérations vétérinaires"
+msgstr "Veterinary Operations"
+
+msgid "Plus d'animaux"
+msgstr "Most animals"
+
+msgid "Plus récents"
+msgstr "Most recent"
+
+msgid "Point d'accès"
+msgstr "Endpoint"
+
+msgid "Prochaine vaccination"
+msgstr "Next due date"
+
+msgid "Progression"
+msgstr "Progress"
+
+msgid "Race"
+msgstr "Breed"
+
+msgid "Rapport"
+msgstr "Report"
+
+msgid "Rapports"
+msgstr "Reports"
+
+msgid "Rapports de vaccination"
+msgstr "Vaccination reports"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Refusé par le service de stock : %(m)s"
+msgstr "Rejected by stock service: %(m)s"
+
+msgid "Registre de services & contrôles de santé"
+msgstr "Service registry & health checks"
+
+msgid "Rejeter"
+msgstr "Reject"
+
+msgid "Rejeté"
+msgstr "Rejected"
+
+msgid "Retour de flacons"
+msgstr "Vial returns"
+
+msgid "Réactiver"
+msgstr "Reactivate"
+
+msgid "Réf."
+msgstr "Ref."
+
+msgid "Répertoire des cliniques"
+msgstr "Clinics directory"
+
+msgid "Rôle"
+msgstr "Role"
+
+msgid "Rôle invalide."
+msgstr "Invalid role."
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Service"
+msgstr "Service"
+
+msgid "Service Comptes & Authentification"
+msgstr "Accounts & Authentication Service"
+
+msgid "Service Vétérinaire, Registre & Stock"
+msgstr "Veterinary, Registry & Stock Service"
+
+msgid "Solde (doses)"
+msgstr "Balance (doses)"
+
+msgid "Solde du lot après l'opération : %(n)s doses."
+msgstr "Batch balance after operation: %(n)s doses."
+
+msgid "Soldes fournis par le registre de stock (source de référence)."
+msgstr "Balances provided by the stock ledger (authoritative source)."
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Statut de vaccination"
+msgstr "Vaccination status"
+
+msgid "Stock faible"
+msgstr "Low stock"
+
+msgid "Stock insuffisant dans ce lot (solde actuel : %(n)s doses)."
+msgstr "Insufficient stock in this batch (current balance: %(n)s doses)."
+
+msgid "Suspendre"
+msgstr "Suspend"
+
+msgid "Suspendu"
+msgstr "Suspended"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Tableau de bord Administrateur"
+msgstr "Administrator Dashboard"
+
+msgid "Terminée"
+msgstr "Completed"
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Trier par"
+msgstr "Sort by"
+
+msgid "Télécharger (CSV)"
+msgstr "Download (CSV)"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Utilisateur"
+msgstr "User"
+
+msgid "Utilisateurs"
+msgstr "Users"
+
+msgid "Utilisateurs & Comptes"
+msgstr "Users & Accounts"
+
+msgid "Vaccin"
+msgstr "Vaccine"
+
+msgid "Vaccin ou n° de lot"
+msgstr "Vaccine or batch number"
+
+msgid "Vaccination"
+msgstr "Vaccination"
+
+msgid "Vaccination enregistrée."
+msgstr "Vaccination recorded."
+
+msgid "Vaccinations"
+msgstr "Vaccinations"
+
+msgid "Vacciner"
+msgstr "Vaccinate"
+
+msgid "Validation des inscriptions"
+msgstr "Validate registrations"
+
+msgid "Voir tout"
+msgstr "View all"
+
+msgid "Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur."
+msgstr "Your registration request has been submitted. Your account remains pending until approved by the administrator."
+
+msgid "Vétérinaire"
+msgstr "Veterinarian"
+
+msgid "Vétérinaires"
+msgstr "Veterinarians"
+
+msgid "Vétérinaires actifs"
+msgstr "Active veterinarians"
+
+msgid "Wilaya"
+msgstr "Wilaya"
+
+msgid "À venir"
+msgstr "Planned"
+
+msgid "État de la plateforme"
+msgstr "Platform status"
+
+msgid "État du lot"
+msgstr "Batch status"
+
+msgid "État du stock"
+msgstr "Stock status"
+
+msgid "— Aucune campagne —"
+msgstr "— No campaign —"
+
+msgid "— Choisir un agriculteur —"
+msgstr "— Select a farmer —"
+
+msgid "— Choisir un animal —"
+msgstr "— Select an animal —"
+
+msgid "— Choisir un lot —"
+msgstr "— Select a vaccine batch —"

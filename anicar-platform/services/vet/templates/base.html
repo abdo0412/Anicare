@@ -9,21 +9,46 @@
 {% block body %}
 {% with n=request.resolver_match.url_name %}
 <div class="shell">
-  <aside class="side"><div class="logo">AniCare</div>
+  <aside class="side">
+    <div class="logo">AniCare</div>
     <nav class="nav" aria-label="{% trans 'Navigation' %}">
+      {% if request.user.is_staff or request.user.is_superuser %}
+        <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65;padding:8px 10px 4px">{% trans "Espace Administrateur" %}</div>
+        <a href="{% url 'admin_dashboard' %}" class="{% if n == 'admin_dashboard' %}on{% endif %}">{% trans "Tableau de bord" %}</a>
+        <a href="{% url 'admin_registrations' %}" class="{% if n == 'admin_registrations' %}on{% endif %}">{% trans "Inscriptions en attente" %}</a>
+        <a href="{% url 'admin_users' %}" class="{% if n == 'admin_users' %}on{% endif %}">{% trans "Utilisateurs" %}</a>
+        <a href="{% url 'admin_clinics' %}" class="{% if n == 'admin_clinics' %}on{% endif %}">{% trans "Cliniques" %}</a>
+        <a href="{% url 'admin_platform_status' %}" class="{% if n == 'admin_platform_status' %}on{% endif %}">{% trans "État de la plateforme" %}</a>
+        <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65;padding:14px 10px 4px">{% trans "Opérations vétérinaires" %}</div>
+      {% else %}
+        <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65;padding:8px 10px 4px">{% trans "Espace Vétérinaire" %}</div>
+      {% endif %}
       <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">{% trans "Agriculteurs" %}</a>
       <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">{% trans "Campagnes" %}</a>
       <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">{% trans "Vaccination" %}</a>
       <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">{% trans "Lots de vaccins" %}</a>
       <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">{% trans "Rapports" %}</a>
       <form action="{% url 'logout' %}" method="post" style="margin-top:12px">{% csrf_token %}<button>{% trans "Déconnexion" %}</button></form>
-    </nav></aside>
+    </nav>
+  </aside>
   <main class="main">
-    <div class="top"><h1>{% block heading %}{% endblock %}</h1>
-      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button name="language" value="fr" class="{% if LANG == 'fr' %}cur{% endif %}">FR</button>
-        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button></form></div>
+    <div class="top">
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="row" style="align-items:center;gap:10px">
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_staff or request.user.is_superuser %}
+            <span class="tag ok">{% trans "Administrateur" %} · {{ request.user.username }}</span>
+          {% else %}
+            <span class="tag active">{% trans "Vétérinaire" %} · {{ request.user.username }}{% if request.user.vet_profile %} ({{ request.user.vet_profile.clinic.name }}){% endif %}</span>
+          {% endif %}
+        {% endif %}
+        <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+          <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+        </form>
+      </div>
+    </div>
     {% for m in messages %}<div class="msg {{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>

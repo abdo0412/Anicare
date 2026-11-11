@@ -4,13 +4,22 @@ msgstr ""
 "Language: ar\n"
 
 msgid "%(n)s lot(s) en stock faible."
-msgstr "%(n)s لوط (لوطات) بمخزون منخفض."
+msgstr "%(n)s دفعة (دفعات) بمخزون منخفض."
 
 msgid "%(n)s lot(s) expiré(s)."
-msgstr "%(n)s لوط (لوطات) منتهية الصلاحية."
+msgstr "%(n)s دفعة (دفعات) منتهية الصلاحية."
 
 msgid "Actif"
 msgstr "نشط"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Activité récente"
+msgstr "النشاط الأخير"
+
+msgid "Administrateur"
+msgstr "مدير النظام"
 
 msgid "Adresse"
 msgstr "العنوان"
@@ -42,6 +51,9 @@ msgstr "إلغاء"
 msgid "Annulée"
 msgstr "ملغاة"
 
+msgid "Approuver"
+msgstr "موافقة"
+
 msgid "Au"
 msgstr "إلى"
 
@@ -52,16 +64,28 @@ msgid "Aucun animal enregistré."
 msgstr "لا توجد حيوانات مسجلة."
 
 msgid "Aucun lot trouvé."
-msgstr "لا توجد لوطات."
+msgstr "لا توجد دفعات لقاح."
 
 msgid "Aucune campagne trouvée."
 msgstr "لا توجد حملات."
 
+msgid "Aucune clinique enregistrée."
+msgstr "لا توجد عيادات مسجلة."
+
 msgid "Aucune donnée pour ces filtres."
 msgstr "لا توجد بيانات لهذه المعايير."
 
+msgid "Aucune inscription en attente."
+msgstr "لا توجد طلبات تسجيل قيد الانتظار."
+
+msgid "Aucune opération récente enregistrée."
+msgstr "لا توجد عمليات حديثة مسجلة."
+
 msgid "Aucune vaccination enregistrée pour cette campagne."
 msgstr "لا توجد تلقيحات مسجلة لهذه الحملة."
+
+msgid "Base de données isolée du service"
+msgstr "قاعدة بيانات الخدمة المعزولة"
 
 msgid "Campagne"
 msgstr "الحملة"
@@ -71,6 +95,15 @@ msgstr "تم حفظ الحملة."
 
 msgid "Campagnes"
 msgstr "الحملات"
+
+msgid "Campagnes actives"
+msgstr "الحملات النشطة"
+
+msgid "Ce champ est obligatoire."
+msgstr "هذا الحقل مطلوب."
+
+msgid "Ce nom d'utilisateur est déjà utilisé."
+msgstr "اسم المستخدم هذا مستخدم بالفعل."
 
 msgid "Ce numéro existe déjà pour cet agriculteur."
 msgstr "هذا الرقم موجود مسبقًا لدى هذا الفلاح."
@@ -93,8 +126,23 @@ msgstr "اختيار اللغة"
 msgid "Clinique"
 msgstr "العيادة"
 
+msgid "Clinique enregistrée."
+msgstr "تم حفظ العيادة."
+
+msgid "Cliniques"
+msgstr "العيادات"
+
+msgid "Cliniques vétérinaires"
+msgstr "العيادات البيطرية"
+
+msgid "Compte réactivé."
+msgstr "تمت إعادة تفعيل الحساب."
+
+msgid "Compte suspendu."
+msgstr "تم تعليق الحساب."
+
 msgid "Connexion"
-msgstr "الدخول"
+msgstr "تسجيل الدخول"
 
 msgid "Coordonnées"
 msgstr "بيانات الاتصال"
@@ -110,6 +158,12 @@ msgstr "تاريخ الميلاد"
 
 msgid "Date de vaccination"
 msgstr "تاريخ التلقيح"
+
+msgid "Demande d'inscription"
+msgstr "طلب تسجيل حساب"
+
+msgid "Demander une inscription (Vétérinaire / Agriculteur)"
+msgstr "تقديم طلب تسجيل (طبيب بيطري / فلاح)"
 
 msgid "Doses"
 msgstr "الجرعات"
@@ -135,8 +189,14 @@ msgstr "التفاصيل"
 msgid "E-mail"
 msgstr "البريد الإلكتروني"
 
+msgid "En attente"
+msgstr "قيد الانتظار"
+
 msgid "En cours"
 msgstr "جارية"
+
+msgid "En ligne"
+msgstr "متصل"
 
 msgid "Enregistrer"
 msgstr "حفظ"
@@ -150,6 +210,18 @@ msgstr "تسجيل تلقيح"
 msgid "Envoyer"
 msgstr "إرسال"
 
+msgid "Envoyer la demande"
+msgstr "إرسال طلب التسجيل"
+
+msgid "Erreur"
+msgstr "خطأ"
+
+msgid "Espace Administrateur"
+msgstr "فضاء الإدارة"
+
+msgid "Espace Vétérinaire"
+msgstr "فضاء الطبيب البيطري"
+
 msgid "Espèce"
 msgstr "النوع"
 
@@ -157,7 +229,7 @@ msgid "Espèce ciblée"
 msgstr "النوع المستهدف"
 
 msgid "Expiration"
-msgstr "الصلاحية"
+msgstr "تاريخ الصلاحية"
 
 msgid "Expiré"
 msgstr "منتهي الصلاحية"
@@ -183,11 +255,29 @@ msgstr "معرّف الحيوان"
 msgid "ID campagne"
 msgstr "معرّف الحملة"
 
+msgid "Impossible de suspendre un compte super-administrateur."
+msgstr "لا يمكن تعليق حساب المدير العام."
+
 msgid "Inactif"
 msgstr "غير نشط"
 
+msgid "Informations incomplètes ou non vérifiées."
+msgstr "معلومات غير مكتملة أو غير موثقة."
+
+msgid "Inscription approuvée et compte activé."
+msgstr "تمت الموافقة على التسجيل وتفعيل الحساب."
+
+msgid "Inscription rejetée."
+msgstr "تم رفض طلب التسجيل."
+
+msgid "Inscriptions en attente"
+msgstr "طلبات التسجيل المعلقة"
+
 msgid "Inscrit le"
 msgstr "تاريخ التسجيل"
+
+msgid "Journal des opérations idempotentes"
+msgstr "سجل العمليات الموثقة"
 
 msgid "L'ajustement ne peut pas être nul."
 msgstr "لا يمكن أن يكون التعديل صفرًا."
@@ -204,6 +294,12 @@ msgstr "لا يمكن أن يكون التاريخ في المستقبل."
 msgid "La prochaine vaccination doit suivre la date de vaccination."
 msgstr "يجب أن يكون التلقيح القادم بعد تاريخ التلقيح."
 
+msgid "Le mot de passe doit contenir au moins 6 caractères."
+msgstr "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل."
+
+msgid "Le nom de la clinique est obligatoire."
+msgstr "اسم العيادة مطلوب."
+
 msgid "Le service de stock a refusé l'opération."
 msgstr "رفضت خدمة المخزون العملية."
 
@@ -211,7 +307,7 @@ msgid "Le service de stock est indisponible."
 msgstr "خدمة المخزون غير متاحة."
 
 msgid "Le service de stock est indisponible. Les lots ne peuvent pas être chargés."
-msgstr "خدمة المخزون غير متاحة. تعذّر تحميل اللوطات."
+msgstr "خدمة المخزون غير متاحة. تعذّر تحميل دفعات اللقاح."
 
 msgid "Le service de stock est indisponible. Les soldes ne peuvent pas être affichés."
 msgstr "خدمة المخزون غير متاحة. تعذّر عرض الأرصدة."
@@ -229,7 +325,10 @@ msgid "Le service de vaccination est indisponible : statistiques non affichées.
 msgstr "خدمة التلقيح غير متاحة: الإحصائيات غير معروضة."
 
 msgid "Le solde du lot est géré uniquement par le registre de stock ; il est mis à jour par le service de vaccination."
-msgstr "رصيد اللوط يُدار فقط بواسطة سجل المخزون ويتم تحديثه عبر خدمة التلقيح."
+msgstr "رصيد الدفعة يُدار فقط بواسطة سجل المخزون ويتم تحديثه عبر خدمة التلقيح."
+
+msgid "Les nouveaux comptes restent en attente jusqu'à validation par l'administrateur."
+msgstr "تبقى الحسابات الجديدة قيد الانتظار حتى تتم المصادقة عليها من طرف المدير."
 
 msgid "Les soldes et les ajustements sont gérés uniquement par le registre de stock."
 msgstr "الأرصدة والتعديلات تُدار فقط بواسطة سجل المخزون."
@@ -238,16 +337,22 @@ msgid "Lieu"
 msgstr "المكان"
 
 msgid "Lot"
-msgstr "اللوط"
+msgstr "الدفعة"
 
 msgid "Lot de vaccin"
-msgstr "لوط اللقاح"
+msgstr "دفعة اللقاح"
 
 msgid "Lot de vaccins"
-msgstr "لوط اللقاحات"
+msgstr "دفعة اللقاحات"
 
 msgid "Lots de vaccins"
-msgstr "لوطات اللقاحات"
+msgstr "دفعات اللقاحات"
+
+msgid "Microservices & Infrastructure"
+msgstr "الخدمات المصغرة والبنية التحتية"
+
+msgid "Mode autonome"
+msgstr "الوضع المستقل"
 
 msgid "Modifier"
 msgstr "تعديل"
@@ -263,6 +368,9 @@ msgstr "كلمة المرور"
 
 msgid "Motif"
 msgstr "السبب"
+
+msgid "Motif du rejet"
+msgstr "سبب الرفض"
 
 msgid "Navigation"
 msgstr "التصفح"
@@ -300,26 +408,41 @@ msgstr "حيوان جديد"
 msgid "Nouvelle campagne"
 msgstr "حملة جديدة"
 
+msgid "Nouvelle clinique"
+msgstr "عيادة جديدة"
+
 msgid "Numéro de téléphone invalide."
 msgstr "رقم هاتف غير صالح."
 
 msgid "N° animal"
 msgstr "رقم الحيوان"
 
+msgid "N° d'agrément vétérinaire"
+msgstr "رقم الاعتماد البيطري"
+
 msgid "N° d'identification"
 msgstr "رقم التعريف"
 
 msgid "N° de lot"
-msgstr "رقم اللوط"
+msgstr "رقم الدفعة"
+
+msgid "Opération"
+msgstr "العملية"
 
 msgid "Opération enregistrée dans le registre de stock."
 msgstr "تم تسجيل العملية في سجل المخزون."
+
+msgid "Opérations vétérinaires"
+msgstr "العمليات البيطرية"
 
 msgid "Plus d'animaux"
 msgstr "الأكثر حيوانات"
 
 msgid "Plus récents"
 msgstr "الأحدث"
+
+msgid "Point d'accès"
+msgstr "نقطة الاتصال"
 
 msgid "Prochaine vaccination"
 msgstr "التلقيح القادم"
@@ -345,20 +468,50 @@ msgstr "بحث"
 msgid "Refusé par le service de stock : %(m)s"
 msgstr "رفضته خدمة المخزون: %(m)s"
 
+msgid "Registre de services & contrôles de santé"
+msgstr "سجل الخدمات وفحوصات الجاهزية"
+
+msgid "Rejeter"
+msgstr "رفض"
+
+msgid "Rejeté"
+msgstr "مرفوض"
+
 msgid "Retour de flacons"
 msgstr "إرجاع القارورات"
+
+msgid "Réactiver"
+msgstr "إعادة التفعيل"
 
 msgid "Réf."
 msgstr "المرجع"
 
+msgid "Répertoire des cliniques"
+msgstr "دليل العيادات"
+
+msgid "Rôle"
+msgstr "الدور"
+
+msgid "Rôle invalide."
+msgstr "دور غير صالح."
+
 msgid "Se connecter"
-msgstr "دخول"
+msgstr "تسجيل الدخول"
+
+msgid "Service"
+msgstr "الخدمة"
+
+msgid "Service Comptes & Authentification"
+msgstr "خدمة الحسابات والمصادقة"
+
+msgid "Service Vétérinaire, Registre & Stock"
+msgstr "خدمة الطب البيطري والسجل والمخزون"
 
 msgid "Solde (doses)"
 msgstr "الرصيد (جرعات)"
 
 msgid "Solde du lot après l'opération : %(n)s doses."
-msgstr "رصيد اللوط بعد العملية: %(n)s جرعة."
+msgstr "رصيد الدفعة بعد العملية: %(n)s جرعة."
 
 msgid "Soldes fournis par le registre de stock (source de référence)."
 msgstr "الأرصدة مقدَّمة من سجل المخزون (المصدر المرجعي)."
@@ -373,7 +526,19 @@ msgid "Stock faible"
 msgstr "مخزون منخفض"
 
 msgid "Stock insuffisant dans ce lot (solde actuel : %(n)s doses)."
-msgstr "مخزون غير كافٍ في هذا اللوط (الرصيد الحالي: %(n)s جرعة)."
+msgstr "مخزون غير كافٍ في هذه الدفعة (الرصيد الحالي: %(n)s جرعة)."
+
+msgid "Suspendre"
+msgstr "تعليق"
+
+msgid "Suspendu"
+msgstr "معلّق"
+
+msgid "Tableau de bord"
+msgstr "لوحة التحكم"
+
+msgid "Tableau de bord Administrateur"
+msgstr "لوحة تحكم المدير"
 
 msgid "Terminée"
 msgstr "منتهية"
@@ -393,11 +558,20 @@ msgstr "تنزيل (CSV)"
 msgid "Téléphone"
 msgstr "الهاتف"
 
+msgid "Utilisateur"
+msgstr "المستخدم"
+
+msgid "Utilisateurs"
+msgstr "المستخدمون"
+
+msgid "Utilisateurs & Comptes"
+msgstr "المستخدمون والحسابات"
+
 msgid "Vaccin"
 msgstr "اللقاح"
 
 msgid "Vaccin ou n° de lot"
-msgstr "اللقاح أو رقم اللوط"
+msgstr "اللقاح أو رقم الدفعة"
 
 msgid "Vaccination"
 msgstr "التلقيح"
@@ -411,14 +585,35 @@ msgstr "التلقيحات"
 msgid "Vacciner"
 msgstr "تلقيح"
 
+msgid "Validation des inscriptions"
+msgstr "المصادقة على التسجيلات"
+
+msgid "Voir tout"
+msgstr "عرض الكل"
+
+msgid "Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur."
+msgstr "تم إرسال طلب التسجيل الخاص بك. سيبقى حسابك قيد الانتظار حتى تتم المصادقة عليه من طرف المدير."
+
+msgid "Vétérinaire"
+msgstr "طبيب بيطري"
+
+msgid "Vétérinaires"
+msgstr "الأطباء البيطريون"
+
+msgid "Vétérinaires actifs"
+msgstr "الأطباء البيطريون النشطون"
+
 msgid "Wilaya"
 msgstr "الولاية"
 
 msgid "À venir"
 msgstr "قادمة"
 
+msgid "État de la plateforme"
+msgstr "حالة المنصة"
+
 msgid "État du lot"
-msgstr "حالة اللوط"
+msgstr "حالة الدفعة"
 
 msgid "État du stock"
 msgstr "حالة المخزون"
@@ -433,5 +628,4 @@ msgid "— Choisir un animal —"
 msgstr "— اختر حيوانًا —"
 
 msgid "— Choisir un lot —"
-msgstr "— اختر لوطًا —"
-
+msgstr "— اختر دفعة لقاح —"

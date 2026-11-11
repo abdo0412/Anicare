@@ -1,0 +1,382 @@
+import struct
+from pathlib import Path
+
+VET = Path(r"c:\Users\bbnqr\Downloads\anicar-platform\anicar-platform\services\vet")
+
+# Complete mapping: msgid -> (English translation, Arabic translation)
+TRANSLATIONS = {
+    "%(n)s lot(s) en stock faible.": (
+        "%(n)s batch(es) low in stock.",
+        "%(n)s دفعة (دفعات) بمخزون منخفض.",
+    ),
+    "%(n)s lot(s) expiré(s).": (
+        "%(n)s expired batch(es).",
+        "%(n)s دفعة (دفعات) منتهية الصلاحية.",
+    ),
+    "Actif": ("Active", "نشط"),
+    "Actions": ("Actions", "الإجراءات"),
+    "Activité récente": ("Recent activity", "النشاط الأخير"),
+    "Administrateur": ("Administrator", "مدير النظام"),
+    "Adresse": ("Address", "العنوان"),
+    "Agriculteur": ("Farmer", "الفلاح"),
+    "Agriculteur enregistré.": ("Farmer saved.", "تم حفظ الفلاح."),
+    "Agriculteurs": ("Farmers", "الفلاحون"),
+    "Ajustement (doses, + ou −)": ("Adjustment (doses, + or −)", "تعديل (جرعات، + أو −)"),
+    "Animal": ("Animal", "الحيوان"),
+    "Animal ajouté.": ("Animal added.", "تمت إضافة الحيوان."),
+    "Animaux": ("Animals", "الحيوانات"),
+    "Annuler": ("Cancel", "إلغاء"),
+    "Annulée": ("Cancelled", "ملغاة"),
+    "Approuver": ("Approve", "موافقة"),
+    "Au": ("To", "إلى"),
+    "Aucun agriculteur trouvé.": ("No farmers found.", "لا يوجد فلاحون."),
+    "Aucun animal enregistré.": ("No animals registered.", "لا توجد حيوانات مسجلة."),
+    "Aucun lot trouvé.": ("No vaccine batches found.", "لا توجد دفعات لقاح."),
+    "Aucune campagne trouvée.": ("No campaigns found.", "لا توجد حملات."),
+    "Aucune clinique enregistrée.": ("No clinics registered.", "لا توجد عيادات مسجلة."),
+    "Aucune donnée pour ces filtres.": ("No data for these filters.", "لا توجد بيانات لهذه المعايير."),
+    "Aucune inscription en attente.": ("No pending registrations.", "لا توجد طلبات تسجيل قيد الانتظار."),
+    "Aucune opération récente enregistrée.": ("No recent operations recorded.", "لا توجد عمليات حديثة مسجلة."),
+    "Aucune vaccination enregistrée pour cette campagne.": (
+        "No vaccinations recorded for this campaign.",
+        "لا توجد تلقيحات مسجلة لهذه الحملة.",
+    ),
+    "Base de données isolée du service": ("Isolated service database", "قاعدة بيانات الخدمة المعزولة"),
+    "Campagne": ("Campaign", "الحملة"),
+    "Campagne enregistrée.": ("Campaign saved.", "تم حفظ الحملة."),
+    "Campagnes": ("Campaigns", "الحملات"),
+    "Campagnes actives": ("Active campaigns", "الحملات النشطة"),
+    "Ce champ est obligatoire.": ("This field is required.", "هذا الحقل مطلوب."),
+    "Ce nom d'utilisateur est déjà utilisé.": ("This username is already taken.", "اسم المستخدم هذا مستخدم بالفعل."),
+    "Ce numéro existe déjà pour cet agriculteur.": (
+        "This tag number already exists for this farmer.",
+        "هذا الرقم موجود مسبقًا لدى هذا الفلاح.",
+    ),
+    "Cet animal n'appartient pas à cet agriculteur.": (
+        "This animal does not belong to this farmer.",
+        "هذا الحيوان لا ينتمي إلى هذا الفلاح.",
+    ),
+    "Cette campagne cible une autre espèce.": (
+        "This campaign targets a different species.",
+        "هذه الحملة تستهدف نوعًا آخر.",
+    ),
+    "Cette demande est déjà en cours de traitement.": (
+        "This request is already being processed.",
+        "هذا الطلب قيد المعالجة بالفعل.",
+    ),
+    "Cette vaccination était déjà enregistrée.": (
+        "This vaccination was already recorded.",
+        "هذا التلقيح مسجّل مسبقًا.",
+    ),
+    "Choisir la langue": ("Choose language", "اختيار اللغة"),
+    "Clinique": ("Clinic", "العيادة"),
+    "Clinique enregistrée.": ("Clinic saved.", "تم حفظ العيادة."),
+    "Cliniques": ("Clinics", "العيادات"),
+    "Cliniques vétérinaires": ("Veterinary clinics", "العيادات البيطرية"),
+    "Compte réactivé.": ("Account reactivated.", "تمت إعادة تفعيل الحساب."),
+    "Compte suspendu.": ("Account suspended.", "تم تعليق الحساب."),
+    "Connexion": ("Sign in", "تسجيل الدخول"),
+    "Coordonnées": ("Contact details", "بيانات الاتصال"),
+    "Correction de stock": ("Stock correction", "تصحيح المخزون"),
+    "Date": ("Date", "التاريخ"),
+    "Date de naissance": ("Birth date", "تاريخ الميلاد"),
+    "Date de vaccination": ("Vaccination date", "تاريخ التلقيح"),
+    "Demande d'inscription": ("Registration request", "طلب تسجيل حساب"),
+    "Demander une inscription (Vétérinaire / Agriculteur)": (
+        "Submit a registration request (Veterinarian / Farmer)",
+        "تقديم طلب تسجيل (طبيب بيطري / فلاح)",
+    ),
+    "Doses": ("Doses", "الجرعات"),
+    "Doses administrées": ("Doses administered", "الجرعات المعطاة"),
+    "Doses par flacon": ("Doses per vial", "جرعات لكل قارورة"),
+    "Du": ("From", "من"),
+    "Début": ("Start date", "البداية"),
+    "Déconnexion": ("Log out", "تسجيل الخروج"),
+    "Détails": ("Details", "التفاصيل"),
+    "E-mail": ("Email", "البريد الإلكتروني"),
+    "En attente": ("Pending", "قيد الانتظار"),
+    "En cours": ("Active", "جارية"),
+    "En ligne": ("Online", "متصل"),
+    "Enregistrer": ("Save", "حفظ"),
+    "Enregistrer la vaccination": ("Record vaccination", "تسجيل التلقيح"),
+    "Enregistrer une vaccination": ("Record a vaccination", "تسجيل تلقيح"),
+    "Envoyer": ("Submit", "إرسال"),
+    "Envoyer la demande": ("Submit registration request", "إرسال طلب التسجيل"),
+    "Erreur": ("Error", "خطأ"),
+    "Espace Administrateur": ("Administrator Workspace", "فضاء الإدارة"),
+    "Espace Vétérinaire": ("Veterinarian Workspace", "فضاء الطبيب البيطري"),
+    "Espèce": ("Species", "النوع"),
+    "Espèce ciblée": ("Target species", "النوع المستهدف"),
+    "Expiration": ("Expiration", "تاريخ الصلاحية"),
+    "Expiré": ("Expired", "منتهي الصلاحية"),
+    "Filtrer": ("Filter", "تصفية"),
+    "Fin": ("End date", "النهاية"),
+    "Flacons retournés": ("Returned vials", "القارورات المُرجعة"),
+    "Générer": ("Generate", "إنشاء"),
+    "ID agriculteur": ("Farmer ID", "معرّف الفلاح"),
+    "ID animal": ("Animal ID", "معرّف الحيوان"),
+    "ID campagne": ("Campaign ID", "معرّف الحملة"),
+    "Impossible de suspendre un compte super-administrateur.": (
+        "Cannot suspend a super-administrator account.",
+        "لا يمكن تعليق حساب المدير العام.",
+    ),
+    "Inactif": ("Inactive", "غير نشط"),
+    "Informations incomplètes ou non vérifiées.": (
+        "Incomplete or unverified information.",
+        "معلومات غير مكتملة أو غير موثقة.",
+    ),
+    "Inscription approuvée et compte activé.": (
+        "Registration approved and account activated.",
+        "تمت الموافقة على التسجيل وتفعيل الحساب.",
+    ),
+    "Inscription rejetée.": ("Registration rejected.", "تم رفض طلب التسجيل."),
+    "Inscriptions en attente": ("Pending registrations", "طلبات التسجيل المعلقة"),
+    "Inscrit le": ("Registered on", "تاريخ التسجيل"),
+    "Journal des opérations idempotentes": ("Idempotent operations log", "سجل العمليات الموثقة"),
+    "L'ajustement ne peut pas être nul.": ("Adjustment cannot be zero.", "لا يمكن أن يكون التعديل صفرًا."),
+    "La date de fin doit suivre la date de début.": (
+        "End date must be after start date.",
+        "يجب أن يكون تاريخ النهاية بعد تاريخ البداية.",
+    ),
+    "La date est en dehors des dates de la campagne.": (
+        "Date is outside the campaign period.",
+        "التاريخ خارج فترة الحملة.",
+    ),
+    "La date ne peut pas être dans le futur.": (
+        "Date cannot be in the future.",
+        "لا يمكن أن يكون التاريخ في المستقبل.",
+    ),
+    "La prochaine vaccination doit suivre la date de vaccination.": (
+        "Next due date must be after the vaccination date.",
+        "يجب أن يكون التلقيح القادم بعد تاريخ التلقيح.",
+    ),
+    "Le mot de passe doit contenir au moins 6 caractères.": (
+        "Password must be at least 6 characters.",
+        "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
+    ),
+    "Le nom de la clinique est obligatoire.": ("Clinic name is required.", "اسم العيادة مطلوب."),
+    "Le service de stock a refusé l'opération.": (
+        "The stock service rejected the operation.",
+        "رفضت خدمة المخزون العملية.",
+    ),
+    "Le service de stock est indisponible.": (
+        "The stock service is unavailable.",
+        "خدمة المخزون غير متاحة.",
+    ),
+    "Le service de stock est indisponible. Les lots ne peuvent pas être chargés.": (
+        "The stock service is unavailable. Vaccine batches cannot be loaded.",
+        "خدمة المخزون غير متاحة. تعذّر تحميل دفعات اللقاح.",
+    ),
+    "Le service de stock est indisponible. Les soldes ne peuvent pas être affichés.": (
+        "The stock service is unavailable. Balances cannot be displayed.",
+        "خدمة المخزون غير متاحة. تعذّر عرض الأرصدة.",
+    ),
+    "Le service de stock est indisponible. Réessayez plus tard.": (
+        "The stock service is unavailable. Please try again later.",
+        "خدمة المخزون غير متاحة. أعد المحاولة لاحقًا.",
+    ),
+    "Le service de stock ne répond pas : l'opération est peut-être enregistrée. Vérifiez avant de renvoyer.": (
+        "The stock service is not responding: the operation may have been recorded. Check before resending.",
+        "خدمة المخزون لا تستجيب: قد تكون العملية سُجّلت. تحقق قبل إعادة الإرسال.",
+    ),
+    "Le service de vaccination est indisponible : le rapport ne peut pas être généré.": (
+        "The vaccination service is unavailable: the report cannot be generated.",
+        "خدمة التلقيح غير متاحة: تعذّر إنشاء التقرير.",
+    ),
+    "Le service de vaccination est indisponible : statistiques non affichées.": (
+        "The vaccination service is unavailable: statistics cannot be displayed.",
+        "خدمة التلقيح غير متاحة: الإحصائيات غير معروضة.",
+    ),
+    "Le solde du lot est géré uniquement par le registre de stock ; il est mis à jour par le service de vaccination.": (
+        "Batch balance is managed exclusively by the stock ledger and updated by the vaccination service.",
+        "رصيد الدفعة يُدار فقط بواسطة سجل المخزون ويتم تحديثه عبر خدمة التلقيح.",
+    ),
+    "Les nouveaux comptes restent en attente jusqu'à validation par l'administrateur.": (
+        "New accounts remain in pending status until approved by the administrator.",
+        "تبقى الحسابات الجديدة قيد الانتظار حتى تتم المصادقة عليها من طرف المدير.",
+    ),
+    "Les soldes et les ajustements sont gérés uniquement par le registre de stock.": (
+        "Balances and adjustments are managed exclusively by the stock ledger.",
+        "الأرصدة والتعديلات تُدار فقط بواسطة سجل المخزون.",
+    ),
+    "Lieu": ("Location", "المكان"),
+    "Lot": ("Batch", "الدفعة"),
+    "Lot de vaccin": ("Vaccine batch", "دفعة اللقاح"),
+    "Lot de vaccins": ("Vaccine batch", "دفعة اللقاحات"),
+    "Lots de vaccins": ("Vaccine batches", "دفعات اللقاحات"),
+    "Microservices & Infrastructure": ("Microservices & Infrastructure", "الخدمات المصغرة والبنية التحتية"),
+    "Mode autonome": ("Standalone mode", "الوضع المستقل"),
+    "Modifier": ("Edit", "تعديل"),
+    "Modifier l'agriculteur": ("Edit farmer", "تعديل الفلاح"),
+    "Modifier la campagne": ("Edit campaign", "تعديل الحملة"),
+    "Mot de passe": ("Password", "كلمة المرور"),
+    "Motif": ("Reason", "السبب"),
+    "Motif du rejet": ("Rejection reason", "سبب الرفض"),
+    "Navigation": ("Navigation", "التصفح"),
+    "Nom": ("Name", "الاسم"),
+    "Nom A→Z": ("Name A→Z", "الاسم أ←ي"),
+    "Nom Z→A": ("Name Z→A", "الاسم ي←أ"),
+    "Nom complet": ("Full name", "الاسم الكامل"),
+    "Nom d'utilisateur": ("Username", "اسم المستخدم"),
+    "Nom, téléphone, e-mail": ("Name, phone, email", "الاسم، الهاتف، البريد"),
+    "Normal": ("Normal", "عادي"),
+    "Notes": ("Notes", "ملاحظات"),
+    "Nouvel agriculteur": ("New farmer", "فلاح جديد"),
+    "Nouvel animal": ("New animal", "حيوان جديد"),
+    "Nouvelle campagne": ("New campaign", "حملة جديدة"),
+    "Nouvelle clinique": ("New clinic", "عيادة جديدة"),
+    "Numéro de téléphone invalide.": ("Invalid phone number.", "رقم هاتف غير صالح."),
+    "N° animal": ("Animal tag", "رقم الحيوان"),
+    "N° d'agrément vétérinaire": ("Veterinary license no.", "رقم الاعتماد البيطري"),
+    "N° d'identification": ("Tag number", "رقم التعريف"),
+    "N° de lot": ("Batch number", "رقم الدفعة"),
+    "Opération": ("Operation", "العملية"),
+    "Opération enregistrée dans le registre de stock.": (
+        "Operation recorded in the stock ledger.",
+        "تم تسجيل العملية في سجل المخزون.",
+    ),
+    "Opérations vétérinaires": ("Veterinary Operations", "العمليات البيطرية"),
+    "Plus d'animaux": ("Most animals", "الأكثر حيوانات"),
+    "Plus récents": ("Most recent", "الأحدث"),
+    "Point d'accès": ("Endpoint", "نقطة الاتصال"),
+    "Prochaine vaccination": ("Next due date", "التلقيح القادم"),
+    "Progression": ("Progress", "التقدم"),
+    "Race": ("Breed", "السلالة"),
+    "Rapport": ("Report", "تقرير"),
+    "Rapports": ("Reports", "التقارير"),
+    "Rapports de vaccination": ("Vaccination reports", "تقارير التلقيح"),
+    "Rechercher": ("Search", "بحث"),
+    "Refusé par le service de stock : %(m)s": (
+        "Rejected by stock service: %(m)s",
+        "رفضته خدمة المخزون: %(m)s",
+    ),
+    "Registre de services & contrôles de santé": (
+        "Service registry & health checks",
+        "سجل الخدمات وفحوصات الجاهزية",
+    ),
+    "Rejeter": ("Reject", "رفض"),
+    "Rejeté": ("Rejected", "مرفوض"),
+    "Retour de flacons": ("Vial returns", "إرجاع القارورات"),
+    "Réactiver": ("Reactivate", "إعادة التفعيل"),
+    "Réf.": ("Ref.", "المرجع"),
+    "Répertoire des cliniques": ("Clinics directory", "دليل العيادات"),
+    "Rôle": ("Role", "الدور"),
+    "Rôle invalide.": ("Invalid role.", "دور غير صالح."),
+    "Se connecter": ("Sign in", "تسجيل الدخول"),
+    "Service": ("Service", "الخدمة"),
+    "Service Comptes & Authentification": (
+        "Accounts & Authentication Service",
+        "خدمة الحسابات والمصادقة",
+    ),
+    "Service Vétérinaire, Registre & Stock": (
+        "Veterinary, Registry & Stock Service",
+        "خدمة الطب البيطري والسجل والمخزون",
+    ),
+    "Solde (doses)": ("Balance (doses)", "الرصيد (جرعات)"),
+    "Solde du lot après l'opération : %(n)s doses.": (
+        "Batch balance after operation: %(n)s doses.",
+        "رصيد الدفعة بعد العملية: %(n)s جرعة.",
+    ),
+    "Soldes fournis par le registre de stock (source de référence).": (
+        "Balances provided by the stock ledger (authoritative source).",
+        "الأرصدة مقدَّمة من سجل المخزون (المصدر المرجعي).",
+    ),
+    "Statut": ("Status", "الحالة"),
+    "Statut de vaccination": ("Vaccination status", "حالة التلقيح"),
+    "Stock faible": ("Low stock", "مخزون منخفض"),
+    "Stock insuffisant dans ce lot (solde actuel : %(n)s doses).": (
+        "Insufficient stock in this batch (current balance: %(n)s doses).",
+        "مخزون غير كافٍ في هذه الدفعة (الرصيد الحالي: %(n)s جرعة).",
+    ),
+    "Suspendre": ("Suspend", "تعليق"),
+    "Suspendu": ("Suspended", "معلّق"),
+    "Tableau de bord": ("Dashboard", "لوحة التحكم"),
+    "Tableau de bord Administrateur": ("Administrator Dashboard", "لوحة تحكم المدير"),
+    "Terminée": ("Completed", "منتهية"),
+    "Tous": ("All", "الكل"),
+    "Toutes": ("All", "الكل"),
+    "Trier par": ("Sort by", "ترتيب حسب"),
+    "Télécharger (CSV)": ("Download (CSV)", "تنزيل (CSV)"),
+    "Téléphone": ("Phone", "الهاتف"),
+    "Utilisateur": ("User", "المستخدم"),
+    "Utilisateurs": ("Users", "المستخدمون"),
+    "Utilisateurs & Comptes": ("Users & Accounts", "المستخدمون والحسابات"),
+    "Vaccin": ("Vaccine", "اللقاح"),
+    "Vaccin ou n° de lot": ("Vaccine or batch number", "اللقاح أو رقم الدفعة"),
+    "Vaccination": ("Vaccination", "التلقيح"),
+    "Vaccination enregistrée.": ("Vaccination recorded.", "تم تسجيل التلقيح."),
+    "Vaccinations": ("Vaccinations", "التلقيحات"),
+    "Vacciner": ("Vaccinate", "تلقيح"),
+    "Validation des inscriptions": ("Validate registrations", "المصادقة على التسجيلات"),
+    "Voir tout": ("View all", "عرض الكل"),
+    "Votre demande d'inscription a été envoyée. Votre compte reste en attente jusqu'à validation par l'administrateur.": (
+        "Your registration request has been submitted. Your account remains pending until approved by the administrator.",
+        "تم إرسال طلب التسجيل الخاص بك. سيبقى حسابك قيد الانتظار حتى تتم المصادقة عليه من طرف المدير.",
+    ),
+    "Vétérinaire": ("Veterinarian", "طبيب بيطري"),
+    "Vétérinaires": ("Veterinarians", "الأطباء البيطريون"),
+    "Vétérinaires actifs": ("Active veterinarians", "الأطباء البيطريون النشطون"),
+    "Wilaya": ("Wilaya", "الولاية"),
+    "À venir": ("Planned", "قادمة"),
+    "État de la plateforme": ("Platform status", "حالة المنصة"),
+    "État du lot": ("Batch status", "حالة الدفعة"),
+    "État du stock": ("Stock status", "حالة المخزون"),
+    "— Aucune campagne —": ("— No campaign —", "— بدون حملة —"),
+    "— Choisir un agriculteur —": ("— Select a farmer —", "— اختر فلاحًا —"),
+    "— Choisir un animal —": ("— Select an animal —", "— اختر حيوانًا —"),
+    "— Choisir un lot —": ("— Select a vaccine batch —", "— اختر دفعة لقاح —"),
+}
+
+
+def write_po_and_mo(lang_code, idx):
+    lc_dir = VET / "locale" / lang_code / "LC_MESSAGES"
+    lc_dir.mkdir(parents=True, exist_ok=True)
+    po_path = lc_dir / "django.po"
+    mo_path = lc_dir / "django.mo"
+
+    entries = {"": f"Content-Type: text/plain; charset=UTF-8\nLanguage: {lang_code}\n"}
+    lines = [
+        'msgid ""',
+        'msgstr ""',
+        '"Content-Type: text/plain; charset=UTF-8\\n"',
+        f'"Language: {lang_code}\\n"',
+        "",
+    ]
+    for msgid in sorted(TRANSLATIONS.keys()):
+        msgstr = TRANSLATIONS[msgid][idx]
+        entries[msgid] = msgstr
+        esc_id = msgid.replace("\\", "\\\\").replace('"', '\\"')
+        esc_str = msgstr.replace("\\", "\\\\").replace('"', '\\"')
+        lines.append(f'msgid "{esc_id}"')
+        lines.append(f'msgstr "{esc_str}"')
+        lines.append("")
+
+    po_path.write_text("\n".join(lines), encoding="utf-8")
+
+    # Compile .mo binary
+    keys = sorted(entries.keys())
+    ids = strs = b""
+    offs = []
+    for k in keys:
+        kb, vb = k.encode("utf-8"), entries[k].encode("utf-8")
+        offs.append((len(ids), len(kb), len(strs), len(vb)))
+        ids += kb + b"\0"
+        strs += vb + b"\0"
+    n = len(keys)
+    keystart = 7 * 4 + 16 * n
+    valstart = keystart + len(ids)
+    table = [x for o1, l1, o2, l2 in offs for x in (l1, o1 + keystart)] + [
+        x for o1, l1, o2, l2 in offs for x in (l2, o2 + valstart)
+    ]
+    out = (
+        struct.pack("Iiiiiii", 0x950412DE, 0, n, 28, 28 + n * 8, 0, 0)
+        + struct.pack("%di" % len(table), *table)
+        + ids
+        + strs
+    )
+    mo_path.write_bytes(out)
+    print(f"Wrote and compiled {po_path} -> {mo_path} ({len(TRANSLATIONS)} strings)")
+
+
+write_po_and_mo("en", 0)
+write_po_and_mo("ar", 1)

@@ -1,0 +1,81 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "État de la plateforme" %}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <h2>{% trans "Microservices & Infrastructure" %}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Service" %}</th>
+          <th>{% trans "Rôle" %}</th>
+          <th>{% trans "Point d'accès" %}</th>
+          <th>{% trans "Statut" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>consul</b></td>
+          <td>{% trans "Registre de services & contrôles de santé" %}</td>
+          <td><code>:8500</code></td>
+          <td>
+            <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
+              {% if consul_reachable %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% for s in services_status %}
+          <tr>
+            <td><b>{{ s.name }}</b></td>
+            <td>{{ s.description }}</td>
+            <td><code>{{ s.endpoint }}</code></td>
+            <td>
+              <span class="tag {% if s.status == 'passing' or s.status == 'local' %}ok{% else %}low{% endif %}">
+                {% if s.status == "passing" or s.status == "local" %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr>
+          <td><b>db_vet ({{ db_engine }})</b></td>
+          <td>{% trans "Base de données isolée du service" %}</td>
+          <td><code>default</code></td>
+          <td>
+            <span class="tag {% if db_ok %}ok{% else %}expired{% endif %}">
+              {% if db_ok %}{% trans "En ligne" %}{% else %}{% trans "Erreur" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card scroll">
+    <h2>{% trans "Journal des opérations idempotentes" %}</h2>
+    {% if recent_ops %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Utilisateur" %}</th>
+            <th>{% trans "Opération" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Date" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in recent_ops %}
+            <tr>
+              <td>{{ op.user.username }}</td>
+              <td>{{ op.kind }} · {{ op.summary }}</td>
+              <td><span class="tag {% if op.status == 'succeeded' %}ok{% else %}expired{% endif %}">{{ op.status }}</span></td>
+              <td>{{ op.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
