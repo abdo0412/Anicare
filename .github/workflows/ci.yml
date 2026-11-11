@@ -1,0 +1,48 @@
+name: Anicar CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-services:
+    name: Test Vet & Accounts Microservices
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/vet/requirements.txt
+          pip install -r services/accounts/requirements.txt
+
+      - name: Compile EN/AR translations (Vet Service)
+        working-directory: services/vet
+        run: python scripts/build_translations.py
+
+      - name: Check for unapplied model changes (Vet Service)
+        working-directory: services/vet
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run Vet Service test suite
+        working-directory: services/vet
+        run: python manage.py test -v 2
+
+      - name: Check for unapplied model changes (Accounts Service)
+        working-directory: services/accounts
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run Accounts Service test suite
+        working-directory: services/accounts
+        run: python manage.py test -v 2

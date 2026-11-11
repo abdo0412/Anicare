@@ -92,13 +92,22 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SERVICE_NAME = os.environ.get("SERVICE_NAME", "vet")
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "registry.accounts_auth.AccountsTokenAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
 }
 
-# Integration with the Vet API / ledger
+AUTHENTICATION_BACKENDS = [
+    "registry.accounts_auth.AccountsServiceBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Integration with the Vet API / ledger & Accounts microservice
+ACCOUNTS_SERVICE_URL = os.environ.get("ACCOUNTS_SERVICE_URL", "")
 VET_API_MODE = os.environ.get("VET_API_MODE", "mock")
 VET_API_BASE_URL = os.environ.get("VET_API_BASE_URL", "")
 VET_API_TOKEN = os.environ.get("VET_API_TOKEN", "")

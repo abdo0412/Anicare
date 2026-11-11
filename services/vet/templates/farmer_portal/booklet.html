@@ -7,7 +7,10 @@
   <div class="muted">
     <strong>{{ farmer.full_name }}</strong> · {{ farmer.wilaya }} · {% trans "Clinique" %}: {{ farmer.clinic.name }}
   </div>
-  <button type="button" class="btn pri" onclick="window.print()">{% trans "Imprimer le carnet" %}</button>
+  <div class="row" style="gap:8px">
+    <a class="btn2" href="?format=pdf">{% trans "Télécharger (PDF)" %}</a>
+    <button type="button" class="btn pri" onclick="window.print()">{% trans "Imprimer le carnet" %}</button>
+  </div>
 </div>
 
 <div class="kpis">

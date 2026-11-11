@@ -14,8 +14,10 @@ from django.views.decorators.http import require_http_methods
 
 import consul_client
 from mock_vet_api.models import MockBatch, MockVaccination
+from registry.accounts_auth import issue_local_accounts_token, verify_accounts_token
 from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
 from registry.permissions import farmer_for_user, is_admin, is_farmer, is_vet_or_admin
+from reports.pdf import render_pdf
 from vetpages.models import OperationLog
 
 User = get_user_model()
@@ -401,19 +403,18 @@ def farmer_booklet(request):
         if a.pk in vaccinated_animal_keys:
             entry["vaccinated"] += 1
 
-    return render(
-        request,
-        "farmer_portal/booklet.html",
-        {
-            "farmer": farmer,
-            "animals": animals,
-            "vaccinations": vaccinations,
-            "species_summary": list(species_summary.values()),
-            "total_animals": len(animals),
-            "vaccinated_animals_count": len(vaccinated_animal_keys),
-            "total_doses": sum(v["doses_administered"] for v in vaccinations),
-        },
-    )
+    context = {
+        "farmer": farmer,
+        "animals": animals,
+        "vaccinations": vaccinations,
+        "species_summary": list(species_summary.values()),
+        "total_animals": len(animals),
+        "vaccinated_animals_count": len(vaccinated_animal_keys),
+        "total_doses": sum(v["doses_administered"] for v in vaccinations),
+    }
+    if request.GET.get("format") == "pdf":
+        return render_pdf(request, "farmer_portal/booklet.html", context, filename=f"booklet-farmer-{farmer.pk}.pdf")
+    return render(request, "farmer_portal/booklet.html", context)
 
 
 @login_required

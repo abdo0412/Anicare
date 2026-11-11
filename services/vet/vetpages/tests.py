@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from mock_vet_api.models import MockBatch, MockStockOp, MockVaccination
+from registry.accounts_auth import issue_local_accounts_token
 from registry.models import Animal, Campaign, Clinic, Farmer, RegistrationRequest, VetProfile
 from vetpages.models import OperationLog
 
@@ -257,4 +258,31 @@ class VetpagesAndLedgerTests(TestCase):
         )
         self.assertEqual(r.status_code, 201)
         self.assertTrue(MockBatch.objects.filter(lot_number="FMD-SYNC-99", balance_doses=50).exists())
+
+    def test_accounts_bearer_token_authentication(self):
+        self.client.logout()
+        token = issue_local_accounts_token(self.vet)
+        res = self.client.get("/api/registry/farmers/", HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.json()["results"]), 1)
+
+        # Bad token is rejected
+        bad = self.client.get("/api/registry/farmers/", HTTP_AUTHORIZATION="Bearer invalid-token")
+        self.assertIn(bad.status_code, (401, 403))
+
+    def test_pdf_export_for_fp6_and_farmer_booklet(self):
+        fp6_pdf = self.client.get(reverse("campaign_fp6_report", args=[self.campaign.pk]), {"format": "pdf"})
+        self.assertEqual(fp6_pdf.status_code, 200)
+        self.assertEqual(fp6_pdf["Content-Type"], "application/pdf")
+        self.assertTrue(fp6_pdf.content.startswith(b"%PDF-1."))
+
+        farmer_user = User.objects.create_user(username="farmer_pdf", password="pw")
+        self.farmer.user = farmer_user
+        self.farmer.save(update_fields=["user"])
+        self.client.force_login(farmer_user)
+        booklet_pdf = self.client.get(reverse("farmer_booklet"), {"format": "pdf"})
+        self.assertEqual(booklet_pdf.status_code, 200)
+        self.assertEqual(booklet_pdf["Content-Type"], "application/pdf")
+        self.assertTrue(booklet_pdf.content.startswith(b"%PDF-1."))
+
 

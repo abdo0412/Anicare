@@ -342,6 +342,7 @@ TRANSLATIONS = {
     ),
     "Informations de l'exploitation": ("Holding Information", "معلومات المستثمرة الفلاحية"),
     "Clinique vétérinaire de rattachement": ("Assigned Veterinary Clinic", "العيادة البيطرية المعتمدة"),
+    "Télécharger (PDF)": ("Download (PDF)", "تنزيل (PDF)"),
 }
 
 

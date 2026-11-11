@@ -594,6 +594,9 @@ msgstr "Sort by"
 msgid "Télécharger (CSV)"
 msgstr "Download (CSV)"
 
+msgid "Télécharger (PDF)"
+msgstr "Download (PDF)"
+
 msgid "Téléphone"
 msgstr "Phone"
 

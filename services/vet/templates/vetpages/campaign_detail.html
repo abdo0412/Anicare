@@ -9,7 +9,8 @@
     <div class="row">{% if can_edit %}<a class="btn2" href="{% url 'campaign_edit' campaign.pk %}">{% trans "Modifier" %}</a>{% endif %}
       {% if campaign.status == "active" %}<a class="btn" href="{% url 'vaccination_create' %}">{% trans "Enregistrer une vaccination" %}</a>{% endif %}
       <a class="btn2" href="{% url 'report_index' %}?campaign={{ campaign.pk }}">{% trans "Rapport" %}</a>
-      <a class="btn2" href="{% url 'campaign_fp6_report' campaign.pk %}" target="_blank">FP6</a></div></div>
+      <a class="btn2" href="{% url 'campaign_fp6_report' campaign.pk %}" target="_blank">FP6</a>
+      <a class="btn2" href="{% url 'campaign_fp6_report' campaign.pk %}?format=pdf">FP6 PDF</a></div></div>
   <div class="card"><h2>{% trans "Progression" %}</h2>
     {% if unavailable %}<div class="msg warning">{% trans "Le service de vaccination est indisponible : statistiques non affichées." %}</div>
     {% else %}<div class="stats"><div class="stat"><b>{{ stats.count }}</b>{% trans "Vaccinations" %}</div><div class="stat"><b>{{ stats.doses }}</b>{% trans "Doses administrées" %}</div></div>

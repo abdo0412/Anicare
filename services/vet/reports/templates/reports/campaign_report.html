@@ -12,7 +12,11 @@
     @top-right  { content: "Campaign report"; font-size: 7.5pt; }
     @bottom-center { content: "Page " counter(page) " / " counter(pages); font-size: 8pt; }
   }
-  body { font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 9pt; color: #000; }
+  body { font-family: "DejaVu Sans", "Amiri", Arial, Helvetica, sans-serif; font-size: 9pt; color: #000; }
+  .no-print { text-align: right; margin-bottom: 10pt; padding-bottom: 6pt; border-bottom: 1px dashed #ccc; }
+  .no-print a, .no-print button { display: inline-block; padding: 4pt 10pt; margin-left: 6pt; font-size: 8.5pt;
+    border: 1px solid #000; background: #f4f4f4; color: #000; text-decoration: none; cursor: pointer; }
+  @media print { .no-print { display: none !important; } }
   h1 { font-size: 14pt; text-align: center; margin: 0 0 3pt 0; text-transform: uppercase; }
   .subtitle { text-align: center; font-size: 9pt; margin-bottom: 3pt; }
   .notice { text-align: center; font-size: 7.5pt; margin-bottom: 8pt; }
@@ -43,6 +47,10 @@
 </style>
 </head>
 <body>
+<div class="no-print">
+  <button type="button" onclick="window.print()">Print Report</button>
+  <a href="?format=pdf">Download PDF</a>
+</div>
 
 <h1>Veterinary Vaccination Campaign Report</h1>
 <div class="subtitle">Main report for the competent veterinary service</div>

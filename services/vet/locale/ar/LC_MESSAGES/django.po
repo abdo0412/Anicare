@@ -594,6 +594,9 @@ msgstr "ترتيب حسب"
 msgid "Télécharger (CSV)"
 msgstr "تنزيل (CSV)"
 
+msgid "Télécharger (PDF)"
+msgstr "تنزيل (PDF)"
+
 msgid "Téléphone"
 msgstr "الهاتف"
 

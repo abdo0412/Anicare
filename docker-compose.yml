@@ -1,6 +1,5 @@
-# Week 1 walking skeleton: Consul + Traefik gateway + two tiny Django services.
-# Week 2: added per-service PostgreSQL databases.
-# Start everything with:  docker compose up --build
+# Anicar Microservices Stack: Consul + Traefik API Gateway + Isolated PostgreSQL DBs + Accounts & Vet Services
+# Start everything with:  docker compose up --build -d
 services:
 
   consul:
@@ -19,7 +18,7 @@ services:
       - --api.dashboard=true
       - --api.insecure=true
     ports:
-      - "8000:80"     # the one public entry point: http://localhost:8000
+      - "8000:80"     # Public API Gateway entry point: http://localhost:8000
       - "8081:8080"   # Traefik dashboard
     depends_on:
       - consul
@@ -33,18 +32,30 @@ services:
       POSTGRES_PASSWORD: anicar_dev
     volumes:
       - pg_accounts:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anicar -d accounts"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   accounts:
     build: ./services/accounts
     environment:
+      SECRET_KEY: anicar-shared-microservice-signing-key
       SERVICE_NAME: accounts
       SERVICE_ADDRESS: accounts
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
-      DATABASE_URL: postgres://anicar:anicar_dev@db_accounts:5432/accounts
+      POSTGRES_DB: accounts
+      POSTGRES_USER: anicar
+      POSTGRES_PASSWORD: anicar_dev
+      POSTGRES_HOST: db_accounts
+      POSTGRES_PORT: "5432"
     depends_on:
-      - consul
-      - db_accounts
+      consul:
+        condition: service_started
+      db_accounts:
+        condition: service_healthy
     restart: on-failure
 
   # ── Vet database ─────────────────────────────────────────────────────────────
@@ -56,10 +67,16 @@ services:
       POSTGRES_PASSWORD: anicar_dev
     volumes:
       - pg_vet:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anicar -d vet"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   vet:
     build: ./services/vet
     environment:
+      SECRET_KEY: anicar-shared-microservice-signing-key
       SERVICE_NAME: vet
       SERVICE_ADDRESS: vet
       SERVICE_PORT: "8000"
@@ -71,8 +88,10 @@ services:
       DATABASE_HOST: db_vet
       DATABASE_PORT: "5432"
     depends_on:
-      - consul
-      - db_vet
+      consul:
+        condition: service_started
+      db_vet:
+        condition: service_healthy
     restart: on-failure
 
 volumes:
