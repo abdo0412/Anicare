@@ -1,0 +1,131 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{{ campaign.name }}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <h2>{% trans "Détails de la campagne" %}</h2>
+    <p><span class="tag {{ campaign.status }}">{{ campaign.get_status_display }}</span></p>
+    <p>
+      <strong>{% trans "Période" %} :</strong> {{ campaign.start_date|date:"d/m/Y" }} → {{ campaign.end_date|date:"d/m/Y" }}<br>
+      <strong>{% trans "Lieu / Wilaya" %} :</strong> {{ campaign.location|default:"—" }}<br>
+      <strong>{% trans "Espèce ciblée" %} :</strong> {{ campaign.target_species|default:"—" }}
+    </p>
+    <p class="help">ID {{ campaign.pk }}{% if campaign.clinic %} · {{ campaign.clinic.name }}{% endif %}</p>
+    <div class="row">
+      {% if can_edit %}<a class="btn2" href="{% url 'campaign_edit' campaign.pk %}">{% trans "Modifier" %}</a>{% endif %}
+      {% if campaign.status == "active" %}<a class="btn" href="{% url 'vaccination_create' %}?campaign={{ campaign.pk }}">{% trans "Enregistrer une vaccination" %}</a>{% endif %}
+      <a class="btn2" href="{% url 'report_index' %}?campaign={{ campaign.pk }}">{% trans "Rapport" %}</a>
+      <a class="btn2" href="{% url 'campaign_fp6_report' campaign.pk %}" target="_blank">FP6</a>
+      <a class="btn2" href="{% url 'campaign_fp6_report' campaign.pk %}?format=pdf">FP6 PDF</a>
+      <a class="btn2" href="/reports/campaigns/{{ campaign.pk }}?lang=ar" target="_blank">{% trans "Rapport PDF (AR)" %}</a>
+      <a class="btn2" href="/reports/campaigns/{{ campaign.pk }}?lang=en" target="_blank">{% trans "Rapport PDF (EN)" %}</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>{% trans "Progression" %}</h2>
+    {% if unavailable %}
+      <div class="msg warning">{% trans "Le service de vaccination est indisponible : statistiques non affichées." %}</div>
+    {% else %}
+      <div class="stats">
+        <div class="stat"><b>{{ stats.count }}</b>{% trans "Vaccinations" %}</div>
+        <div class="stat"><b>{{ stats.doses }}</b>{% trans "Doses administrées" %}</div>
+        <div class="stat"><b>{{ stock_batches|length }}</b>{% trans "Lots de vaccins" %}</div>
+      </div>
+      {% if not stats.count %}<p class="empty">{% trans "Aucune vaccination enregistrée pour cette campagne." %}</p>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="top" style="margin:0 0 12px;padding:0;border:0">
+    <h2 style="margin:0">{% trans "Stock de campagne & retours de flacons" %}</h2>
+    {% if campaign_stock %}
+      <span class="tag {% if campaign_stock.status == 'open' %}ok{% else %}completed{% endif %}">
+        {% if campaign_stock.status == "open" %}{% trans "Stock ouvert" %}{% else %}{% trans "Campagne clôturée" %}{% endif %}
+      </span>
+    {% endif %}
+  </div>
+
+  {% if stock_batches %}
+    {% if can_edit and campaign_stock and campaign_stock.status == "open" %}
+    <form method="post" action="{% url 'campaign_stock_action' campaign.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="close_campaign">
+    {% endif %}
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "N° de lot" %}</th>
+            <th>{% trans "Flacons reçus" %}</th>
+            <th>{% trans "Doses / flacon" %}</th>
+            <th>{% trans "Doses présentées" %}</th>
+            <th>{% trans "Doses administrées" %}</th>
+            <th>{% trans "Solde restant" %}</th>
+            <th>{% trans "Flacons vides" %}</th>
+            <th>{% trans "Flacons non utilisés" %}</th>
+            <th>{% trans "Flacons cassés" %}</th>
+            <th>{% trans "Flacons perdus" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in stock_batches %}
+          <tr>
+            <td><strong><code>{{ b.batch_number }}</code></strong></td>
+            <td>{{ b.vial_count }}</td>
+            <td>{{ b.doses_per_vial }}</td>
+            <td>{{ b.doses_presented }}</td>
+            <td>{{ b.doses_administered }}</td>
+            <td><span class="tag ok">{{ b.doses_remaining }}</span></td>
+            {% if b.vial_return %}
+              <td>{{ b.vial_return.empty_vials }}</td>
+              <td>{{ b.vial_return.unused_vials }}</td>
+              <td>{{ b.vial_return.broken_vials }}</td>
+              <td>{{ b.vial_return.lost_vials }}</td>
+            {% elif can_edit and campaign_stock.status == "open" %}
+              <td><input type="number" name="empty_{{ b.pk }}" min="0" value="0" style="width:76px"></td>
+              <td><input type="number" name="unused_{{ b.pk }}" min="0" value="{{ b.vial_count }}" style="width:76px"></td>
+              <td><input type="number" name="broken_{{ b.pk }}" min="0" value="0" style="width:76px"></td>
+              <td><input type="number" name="lost_{{ b.pk }}" min="0" value="0" style="width:76px"></td>
+            {% else %}
+              <td colspan="4" class="muted">—</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if can_edit and campaign_stock and campaign_stock.status == "open" %}
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button type="submit" class="btn">{% trans "Clôturer la campagne avec ces retours de flacons" %}</button>
+      </div>
+    </form>
+    {% endif %}
+  {% else %}
+    <p class="empty">{% trans "Aucun lot enregistré dans le registre de stock pour cette campagne." %}</p>
+  {% endif %}
+
+  {% if can_edit %}
+    {% if not campaign_stock or campaign_stock.status == "open" %}
+    <form method="post" action="{% url 'campaign_stock_action' campaign.pk %}" class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_batch">
+      <div class="field inline">
+        <label>{% trans "Nouveau n° de lot" %}</label>
+        <input name="batch_number" placeholder="LOT-FMD-02" required>
+      </div>
+      <div class="field inline">
+        <label>{% trans "Nombre de flacons" %}</label>
+        <input type="number" name="vial_count" min="1" value="10" required>
+      </div>
+      <div class="field inline">
+        <label>{% trans "Doses par flacon" %}</label>
+        <input type="number" name="doses_per_vial" min="1" value="10" required>
+      </div>
+      <button type="submit" class="btn2">+ {% trans "Ajouter un lot à la campagne" %}</button>
+    </form>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

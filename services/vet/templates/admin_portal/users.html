@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Utilisateurs & Comptes" %}{% endblock %}
+{% block content %}
+<div class="card scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>{% trans "Nom d'utilisateur" %}</th>
+        <th>{% trans "Nom complet" %}</th>
+        <th>{% trans "Rôle" %}</th>
+        <th>{% trans "Clinique" %}</th>
+        <th>{% trans "N° d'agrément vétérinaire" %}</th>
+        <th>{% trans "Statut" %}</th>
+        <th>{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in user_rows %}
+        <tr>
+          <td><b>{{ row.user.username }}</b></td>
+          <td>{{ row.full_name }}</td>
+          <td>{{ row.role_label }}</td>
+          <td>{{ row.clinic_name }}</td>
+          <td>{{ row.license_no }}</td>
+          <td>
+            <span class="tag {% if row.user.is_active %}ok{% else %}expired{% endif %}">
+              {% if row.user.is_active %}{% trans "Actif" %}{% else %}{% trans "Suspendu" %}{% endif %}
+            </span>
+          </td>
+          <td>
+            {% if not row.user.is_superuser %}
+              <form method="post">{% csrf_token %}
+                <input type="hidden" name="user_id" value="{{ row.user.pk }}">
+                <button class="btn2" style="padding:4px 10px;font-size:.82rem">
+                  {% if row.user.is_active %}{% trans "Suspendre" %}{% else %}{% trans "Réactiver" %}{% endif %}
+                </button>
+              </form>
+            {% else %}
+              <span class="help">—</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

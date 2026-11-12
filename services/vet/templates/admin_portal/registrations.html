@@ -1,0 +1,87 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Validation des inscriptions" %}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="row">
+    <div class="field inline">
+      <label for="st">{% trans "Statut" %}</label>
+      <select id="st" name="status">
+        <option value="all" {% if status_filter == "all" %}selected{% endif %}>{% trans "Tous" %}</option>
+        {% for val, label in statuses %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field inline">
+      <label for="rl">{% trans "Rôle" %}</label>
+      <select id="rl" name="role">
+        <option value="">{% trans "Tous" %}</option>
+        {% for val, label in roles %}
+          <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn">{% trans "Filtrer" %}</button>
+  </form>
+</div>
+
+<div class="card scroll">
+  {% if registrations %}
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Nom d'utilisateur" %}</th>
+          <th>{% trans "Nom complet" %}</th>
+          <th>{% trans "Rôle" %}</th>
+          <th>{% trans "Téléphone" %}</th>
+          <th>{% trans "Wilaya" %}</th>
+          <th>{% trans "Clinique" %}</th>
+          <th>{% trans "N° d'agrément vétérinaire" %}</th>
+          <th>{% trans "Statut" %}</th>
+          <th>{% trans "Actions" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in registrations %}
+          <tr>
+            <td>{{ r.username }}</td>
+            <td>{{ r.full_name }}</td>
+            <td>{{ r.get_role_display }}</td>
+            <td>{{ r.phone }}</td>
+            <td>{{ r.wilaya }}</td>
+            <td>{{ r.clinic_name|default:"—" }}</td>
+            <td>{{ r.license_number|default:"—" }}</td>
+            <td>
+              <span class="tag {% if r.status == 'active' %}ok{% elif r.status == 'pending' %}low{% else %}expired{% endif %}">
+                {{ r.get_status_display }}
+              </span>
+              {% if r.rejection_reason %}<div class="help">{{ r.rejection_reason }}</div>{% endif %}
+            </td>
+            <td>
+              {% if r.status == "pending" %}
+                <div class="row" style="gap:6px">
+                  <form method="post">{% csrf_token %}
+                    <input type="hidden" name="reg_id" value="{{ r.pk }}">
+                    <input type="hidden" name="action" value="approve">
+                    <button class="btn" style="padding:4px 10px;font-size:.82rem">{% trans "Approuver" %}</button>
+                  </form>
+                  <form method="post" class="row" style="gap:4px">{% csrf_token %}
+                    <input type="hidden" name="reg_id" value="{{ r.pk }}">
+                    <input type="hidden" name="action" value="reject">
+                    <input name="rejection_reason" placeholder="{% trans 'Motif du rejet' %}" style="width:130px;padding:4px 6px;font-size:.82rem">
+                    <button class="btn2" style="padding:4px 10px;font-size:.82rem">{% trans "Rejeter" %}</button>
+                  </form>
+                </div>
+              {% elif r.reviewed_by %}
+                <span class="help">{{ r.reviewed_by.username }} · {{ r.reviewed_at|date:"d/m/Y H:i" }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">{% trans "Aucune inscription en attente." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "État de la plateforme" %}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card">
+    <h2>{% trans "Microservices & Infrastructure" %}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Service" %}</th>
+          <th>{% trans "Rôle" %}</th>
+          <th>{% trans "Point d'accès" %}</th>
+          <th>{% trans "Statut" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>consul</b></td>
+          <td>{% trans "Registre de services & contrôles de santé" %}</td>
+          <td><code>:8500</code></td>
+          <td>
+            <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
+              {% if consul_reachable %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% for s in services_status %}
+          <tr>
+            <td><b>{{ s.name }}</b></td>
+            <td>{{ s.description }}</td>
+            <td><code>{{ s.endpoint }}</code></td>
+            <td>
+              <span class="tag {% if s.status == 'passing' or s.status == 'local' %}ok{% else %}low{% endif %}">
+                {% if s.status == "passing" or s.status == "local" %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+        <tr>
+          <td><b>db_vet ({{ db_engine }})</b></td>
+          <td>{% trans "Base de données isolée du service" %}</td>
+          <td><code>default</code></td>
+          <td>
+            <span class="tag {% if db_ok %}ok{% else %}expired{% endif %}">
+              {% if db_ok %}{% trans "En ligne" %}{% else %}{% trans "Erreur" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card scroll">
+    <h2>{% trans "Journal des opérations idempotentes" %}</h2>
+    {% if recent_ops %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Utilisateur" %}</th>
+            <th>{% trans "Opération" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Date" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in recent_ops %}
+            <tr>
+              <td>{{ op.user.username }}</td>
+              <td>{{ op.kind }} · {{ op.summary }}</td>
+              <td><span class="tag {% if op.status == 'succeeded' %}ok{% else %}expired{% endif %}">{{ op.status }}</span></td>
+              <td>{{ op.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+  <div class="card scroll">
+    <div class="top" style="margin:0 0 10px;padding:0;border:0">
+      <h2 style="margin:0">{% trans "Rapports archivés (service reports)" %}</h2>
+      <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="/reports/campaigns/1?lang=ar" target="_blank">{% trans "Générer rapport #1" %}</a>
+    </div>
+    {% if stored_reports %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{% trans "Campagne" %}</th>
+            <th>{% trans "Langue" %}</th>
+            <th>{% trans "Taille" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in stored_reports %}
+            <tr>
+              <td>#{{ r.id }}</td>
+              <td>{{ r.campaign_name }}</td>
+              <td><span class="tag ok">{{ r.language|upper }}</span></td>
+              <td>{{ r.pdf_size_bytes }} B</td>
+              <td><a href="/reports/stored/{{ r.id }}" target="_blank">{% trans "Télécharger" %}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucun rapport archivé pour le moment." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="card scroll">
+    <h2>{% trans "Dossiers en cours (service requests)" %}</h2>
+    {% if remote_cases %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{% trans "Agriculteur" %}</th>
+            <th>{% trans "Type" %}</th>
+            <th>{% trans "Priorité" %}</th>
+            <th>{% trans "Statut" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in remote_cases %}
+            <tr>
+              <td>#{{ c.id }}</td>
+              <td>{{ c.farmer_name|default:c.farmer_id }}</td>
+              <td>{{ c.case_type }}</td>
+              <td>{{ c.priority }}</td>
+              <td><span class="tag ok">{{ c.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucun dossier distant trouvé." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

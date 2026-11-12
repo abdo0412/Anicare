@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Rendez-vous & Demandes" %} — AniCare{% endblock %}
+{% block heading %}{% trans "Rendez-vous & Demandes des Éleveurs" %}{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ counts.pending }}</b>{% trans "En attente" %}</div>
+  <div class="stat"><b>{{ counts.scheduled }}</b>{% trans "Rendez-vous fixé" %}</div>
+  <div class="stat"><b>{{ counts.completed }}</b>{% trans "Terminée" %}</div>
+</div>
+
+<div class="card">
+  <form method="get" class="row">
+    <div class="field inline">
+      <label for="st">{% trans "Statut" %}</label>
+      <select id="st" name="status">
+        <option value="">{% trans "Tous" %}</option>
+        {% for val, label in statuses %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn">{% trans "Filtrer" %}</button>
+  </form>
+</div>
+
+<div class="card scroll">
+  {% if appointments %}
+  <table>
+    <thead>
+      <tr>
+        <th>{% trans "Agriculteur" %}</th>
+        <th>{% trans "Type de demande" %}</th>
+        <th>{% trans "Animal" %}</th>
+        <th>{% trans "Date souhaitée" %}</th>
+        <th>{% trans "Statut" %}</th>
+        <th>{% trans "Actions & Confirmation" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in appointments %}
+      <tr>
+        <td>
+          <strong><a href="{% url 'farmer_detail' a.farmer.pk %}">{{ a.farmer.full_name }}</a></strong>
+          <div class="muted">{{ a.farmer.phone }} · {{ a.farmer.wilaya }}</div>
+        </td>
+        <td>
+          <strong>{{ a.get_request_type_display }}</strong>
+          <div style="font-size:13px;margin-top:3px">{{ a.reason }}</div>
+          {% if a.campaign %}<div class="muted">{% trans "Campagne" %}: {{ a.campaign.name }}</div>{% endif %}
+        </td>
+        <td>
+          {% if a.animal %}
+            <strong>#{{ a.animal.tag_number }}</strong> ({{ a.animal.species }})
+          {% else %}
+            <span class="muted">{% trans "Tout le cheptel" %}</span>
+          {% endif %}
+        </td>
+        <td>
+          <div>{{ a.preferred_date|date:"Y-m-d" }}</div>
+          {% if a.scheduled_date %}<div class="muted">{% trans "Confirmée" %}: <strong>{{ a.scheduled_date|date:"Y-m-d" }}</strong></div>{% endif %}
+        </td>
+        <td>
+          <span class="tag {{ a.status }}">{{ a.get_status_display }}</span>
+          {% if a.vet_notes %}<div style="font-size:12.5px;margin-top:4px;color:var(--gd)">💬 {{ a.vet_notes }}</div>{% endif %}
+        </td>
+        <td style="min-width:290px">
+          {% if a.status == "pending" or a.status == "scheduled" %}
+          <form method="post" style="display:flex;flex-direction:column;gap:6px">{% csrf_token %}
+            <input type="hidden" name="appointment_id" value="{{ a.pk }}">
+            <div class="row" style="gap:6px">
+              <input type="date" name="scheduled_date" value="{{ a.scheduled_date|default:a.preferred_date|date:'Y-m-d' }}" style="min-height:34px;padding:4px 8px;font-size:13px;flex:1">
+              <input type="text" name="vet_notes" value="{{ a.vet_notes }}" placeholder="{% trans 'Note pour l\'agriculteur...' %}" style="min-height:34px;padding:4px 8px;font-size:13px;flex:1.5">
+            </div>
+            <div class="row" style="gap:6px">
+              <button name="action" value="schedule" class="btn" style="min-height:34px;padding:0 12px;font-size:12.5px">✓ {% trans "Confirmer RDV" %}</button>
+              <a class="btn2" style="min-height:34px;padding:0 12px;font-size:12.5px" href="{% url 'vaccination_create' %}?farmer={{ a.farmer_id }}{% if a.animal_id %}&animal={{ a.animal_id }}{% endif %}{% if a.campaign_id %}&campaign={{ a.campaign_id }}{% endif %}&appointment={{ a.pk }}">💉 {% trans "Vacciner" %}</a>
+              <button name="action" value="complete" class="btn2" style="min-height:34px;padding:0 10px;font-size:12.5px">{% trans "Terminée" %}</button>
+            </div>
+          </form>
+          {% else %}
+          <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% trans "Aucune demande de rendez-vous trouvée." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+# Anicar microservices compose file
+# Start all services: docker compose up --build
+
+services:
+
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -dev -client=0.0.0.0 -ui
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    image: traefik:v3.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedbydefault=false
+      - --providers.consulcatalog.refreshInterval=5s
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "8000:80"
+      - "8081:8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_admin_pass
+      POSTGRES_DB: postgres
+    volumes:
+      - ./infra/postgres/init-multi-db.sh:/docker-entrypoint-initdb.d/init-multi-db.sh:ro
+      - pg_anicar_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  accounts:
+    build: ./services/accounts
+    volumes:
+      - ./services/accounts:/app
+    environment:
+      SERVICE_NAME: accounts
+      SERVICE_ADDRESS: accounts
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: accounts_db
+      DATABASE_USER: accounts_user
+      DATABASE_PASSWORD: accounts_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  vet:
+    build: ./services/vet
+    volumes:
+      - ./services/vet:/app
+    environment:
+      SERVICE_NAME: vet
+      SERVICE_ADDRESS: vet
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      EXPOSE_ROOT_ROUTE: "1"
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      REGISTRY_SERVICE_TOKEN: anicar-internal-service-token-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: vet_db
+      DATABASE_USER: vet_user
+      DATABASE_PASSWORD: vet_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  reports:
+    build: ./services/reports
+    volumes:
+      - ./services/reports:/app
+    environment:
+      SERVICE_NAME: reports
+      SERVICE_ADDRESS: reports
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      REGISTRY_SERVICE_TOKEN: anicar-internal-service-token-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  requests:
+    build: ./services/requests
+    volumes:
+      - ./services/requests:/app
+    environment:
+      SERVICE_NAME: requests
+      SERVICE_ADDRESS: requests
+      SERVICE_PORT: "8000"
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: requests_db
+      DATABASE_USER: requests_user
+      DATABASE_PASSWORD: requests_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  pg_anicar_data:

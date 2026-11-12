@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التقرير الرسمي لحملة التلقيح البيطري | Veterinary Vaccination Campaign Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 2.0cm 1.4cm 1.8cm 1.4cm;
+    @top-left   { content: "ANICAR | تتبع اللقاحات البيطرية"; font-size: 7.5pt; }
+    @top-right  { content: "تقرير حملة التلقيح / Campaign Report"; font-size: 7.5pt; }
+    @bottom-center { content: "Page " counter(page) " / " counter(pages); font-size: 8pt; }
+  }
+  body {
+    font-family: "Amiri", "Noto Naskh Arabic", "DejaVu Sans", Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    color: #000;
+    direction: rtl;
+  }
+  .republic-header {
+    text-align: center;
+    font-size: 9.5pt;
+    font-weight: bold;
+    margin-bottom: 4pt;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 4pt;
+  }
+  h1 { font-size: 13pt; text-align: center; margin: 4pt 0 2pt 0; text-transform: uppercase; }
+  .subtitle { text-align: center; font-size: 9pt; margin-bottom: 3pt; }
+  .notice { text-align: center; font-size: 7.5pt; margin-bottom: 8pt; }
+
+  /* Black and white friendly: borders + light grey, no colours */
+  h2 {
+    font-size: 9.5pt;
+    margin: 10pt 0 4pt 0;
+    padding: 2pt 5pt;
+    border: 1px solid #000;
+    background: #eee;
+    break-after: avoid;
+  }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 4pt; }
+  th, td { border: 1px solid #000; padding: 3pt 4pt; vertical-align: top; }
+  th { background: #eee; text-align: center; font-size: 8pt; }
+  td.num { text-align: center; direction: ltr; }
+  td.label { width: 35%; font-weight: bold; background: #f7f7f7; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .note { font-size: 7.5pt; margin: 2pt 0 4pt 0; }
+  .total td { font-weight: bold; background: #f7f7f7; }
+
+  table.batches { table-layout: fixed; font-size: 7.5pt; }
+  table.batches th { font-size: 6.5pt; padding: 2pt 2pt; }
+  table.batches td { padding: 2.5pt 3pt; }
+
+  .blank td { height: 20pt; }
+  .textbox { border: 1px solid #000; min-height: 55pt; padding: 4pt; white-space: pre-wrap; }
+  .checks p { margin: 2pt 0; }
+  .sign { margin-top: 10pt; break-inside: avoid; }
+  .sign td.stamp-box { height: 68pt; text-align: center; vertical-align: bottom; font-size: 7.5pt; color: #333; }
+  .page-break { page-break-before: always; break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="republic-header">
+  الجمهورية الجزائرية الديمقراطية الشعبية — وزارة الفلاحة والتنمية الريفية<br>
+  المصالح البيطرية — نظام أنيكار لتتبع اللقاحات (ANICAR)
+</div>
+
+<h1>التقرير الرسمي لحملة التلقيح البيطري<br><span style="font-size:10.5pt">Veterinary Vaccination Campaign Report</span></h1>
+<div class="subtitle">Main report for the competent veterinary service / التقرير الرئيسي للمصالح البيطرية المختصة</div>
+{% if template_notice %}<div class="notice">{{ template_notice }}</div>{% endif %}
+
+<h2>أ. تعريف الحملة / A. Campaign identification</h2>
+<table>
+  <tr><td class="label">الولاية / Wilaya</td><td>{{ campaign.wilaya|default_if_none:"" }}</td></tr>
+  <tr><td class="label">الدائرة والبلديات / Da&iuml;ra / commune(s)</td><td>{{ campaign.daira_communes|default_if_none:"" }}</td></tr>
+  <tr><td class="label">مرجع الحملة والهدف الصحي / Campaign reference</td><td>{{ campaign.reference_objective|default_if_none:"" }}</td></tr>
+  <tr><td class="label">فترة الحملة (من - إلى) / Start &ndash; end dates</td><td dir="ltr">{{ campaign.start_date|default_if_none:"" }} &ndash; {{ campaign.end_date|default_if_none:"" }}</td></tr>
+  <tr><td class="label">الطبيب البيطري المسؤول / Responsible veterinarian</td><td>{{ campaign.responsible|default_if_none:"" }}</td></tr>
+  <tr><td class="label">اللقاحات المستعملة / Vaccines used</td><td>{{ campaign.vaccines_used|default_if_none:"" }}</td></tr>
+</table>
+
+<h2>ب. النتائج الكمية حسب الفصيلة / B. Quantitative results by species</h2>
+<table>
+  <thead>
+    <tr>
+      <th>الفصيلة / Species</th>
+      <th>القطيع المستهدف / Target</th>
+      <th>الحيوانات المقدمة / Presented</th>
+      <th>الملقحة / Vaccinated</th>
+      <th>غير الملقحة / Not vaccinated</th>
+      <th>نسبة التغطية / Coverage (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in species_rows %}
+    <tr{% if r.species == "TOTAL" %} class="total"{% endif %}>
+      <td>{{ r.species_bilingual|default:r.species }}</td>
+      <td class="num">{{ r.target }}</td>
+      <td class="num">{{ r.presented }}</td>
+      <td class="num">{{ r.vaccinated }}</td>
+      <td class="num">{{ r.not_vaccinated }}</td>
+      <td class="num">{{ r.coverage }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="note">أساس حساب التغطية / Coverage denominator: {{ coverage_basis_text }}. Coverage = {{ coverage_formula }}.</p>
+
+<h2>ج. حصيلة دفعات اللقاحات والمرتجعات / C. Vaccine delivery, use and balance summary</h2>
+<table class="batches">
+  <thead>
+    <tr>
+      <th style="width:19%">اللقاح ورقم الدفعة<br>Vaccine / batch no.</th>
+      <th style="width:11%">تاريخ الصلاحية<br>Expiry</th>
+      <th>القوارير المستلمة<br>Vials received</th>
+      <th>جرعة / قارورة<br>Doses / vial</th>
+      <th>مجموع الجرعات<br>Total doses</th>
+      <th>الجرعات المستعملة<br>Doses used</th>
+      <th>قوارير مغلقة مرجعة<br>Sealed returned</th>
+      <th>قوارير فارغة مرجعة<br>Empty returned</th>
+      <th>قوارير مكسورة/ضائعة<br>Broken / lost</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in balance.lines %}
+    <tr>
+      <td>{{ b.vaccine }}<br>{{ b.batch_no }}</td>
+      <td class="num">{{ b.expiry }}</td>
+      <td class="num">{{ b.vials_received }}</td>
+      <td class="num">{{ b.doses_per_vial }}</td>
+      <td class="num">{{ b.total_received }}</td>
+      <td class="num">{{ b.doses_used }}</td>
+      <td class="num">{{ b.sealed_returned }}</td>
+      <td class="num">{{ b.empty_returned }}</td>
+      <td class="num">{{ b.broken_lost }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<table>
+  <tr><td class="label">الرصيد المحسوب للجرعات المتبقية / Calculated remaining doses</td><td class="num">{{ balance.expected_remaining|default_if_none:"" }}</td></tr>
+  <tr><td class="label">الرصيد المجرود فعلياً / Counted remaining doses</td><td class="num">{{ balance.counted_remaining|default_if_none:"" }}</td></tr>
+  <tr><td class="label">الفارق / Discrepancy (difference)</td><td class="num">{{ balance.discrepancy|default_if_none:"" }}</td></tr>
+  <tr><td class="label">التبرير أو الإجراء التصحيحي / Explanation</td><td>{{ balance_explanation|default_if_none:"" }}</td></tr>
+</table>
+<p class="note">يُحسب الرصيد آلياً من سجلات الدفعات والتلقيحات ولا يُعدّل يدوياً / Balance is calculated from batch and event records; never manually edited.</p>
+
+<h2>د. سير العمليات الميدانية / D. Operations carried out</h2>
+<table>
+  <tr><td class="label">المستثمرات والمربون المشمولون / Farms visited</td><td>{{ operations.farms_visited|default_if_none:"" }}</td></tr>
+  <tr><td class="label">الفرق والوسائل المسخرة / Sessions &amp; teams</td><td>{{ operations.sessions_teams|default_if_none:"" }}</td></tr>
+  <tr><td class="label">احترام سلسلة التبريد / Cold-chain measures</td><td>{{ operations.cold_chain|default_if_none:"" }}</td></tr>
+</table>
+
+<h2>هـ. الصعوبات المسجلة والتدابير المتخذة / E. Difficulties, discrepancies and measures</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:34%">الإشكال المسجل / Issue</th>
+      <th style="width:33%">التدبير المتخذ / Action taken</th>
+      <th>المكلف بالمتابعة / Responsible</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in issues %}
+    <tr class="blank"><td>{{ i.issue }}</td><td>{{ i.action }}</td><td>{{ i.responsible }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>و. الخلاصة والمرفقات والإمضاء والختم / F. Conclusion, annexes, signature and stamp</h2>
+<p style="margin:0 0 3pt 0"><strong>الخلاصة والتوصيات / Conclusion &amp; recommendations</strong></p>
+<div class="textbox">{{ conclusion|default_if_none:"" }}</div>
+
+<div class="checks" style="margin-top:6pt">
+  <p><strong>المرفقات / Annexes attached</strong></p>
+  <p>{% if annexes.annex1 %}&#9745;{% else %}&#9744;{% endif %} الملحق 1: قائمة المربين والحائزين / Annex 1: farmers / holdings list</p>
+  <p>{% if annexes.batch_record %}&#9745;{% else %}&#9744;{% endif %} محضر استلام واستعمال وإرجاع دفعات اللقاح / Detailed batch delivery/use/return record</p>
+  <p>{% if annexes.registers %}&#9745;{% else %}&#9744;{% endif %} سجلات التلقيح / Vaccination register(s)</p>
+</div>
+
+<div class="sign">
+  <table>
+    <tr><th colspan="2">حرر من طرف الطبيب البيطري (الاسم والصفة والتاريخ) / Prepared by veterinarian</th></tr>
+    <tr><td colspan="2" style="height:22pt">{{ prepared_by|default_if_none:"" }}</td></tr>
+    <tr>
+      <th style="width:50%">إمضاء الطبيب البيطري / Veterinarian Signature</th>
+      <th>الختم الرسمي للمصلحة / Official Stamp</th>
+    </tr>
+    <tr>
+      <td class="stamp-box">(مكان الإمضاء / Space for signature)</td>
+      <td class="stamp-box">(مكان الختم الرسمي / Space for official stamp)</td>
+    </tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<h2>الملحق 1: قائمة المربين والحائزين والحيوانات الملقحة / Annex 1: Farmers / Holdings List</h2>
+<p class="note">المرجع / Campaign: {{ campaign.reference_objective|default_if_none:"" }} &mdash; الولاية / Wilaya: {{ campaign.wilaya|default_if_none:"" }}</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%">اسم المربي / Holder Name</th>
+      <th style="width:12%">الولاية / Wilaya</th>
+      <th style="width:14%">الهاتف / Phone</th>
+      <th style="width:10%">المقدمة<br>Presented</th>
+      <th style="width:10%">الملقحة<br>Vaccinated</th>
+      <th style="width:14%">رقم الدفعة<br>Batch No.</th>
+      <th style="width:16%">إمضاء المربي<br>Holder Signature</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for h in holders %}
+    <tr class="blank">
+      <td>{{ h.farmer_name|default_if_none:"" }}</td>
+      <td>{{ h.wilaya|default_if_none:"" }}</td>
+      <td class="num">{{ h.phone|default_if_none:"" }}</td>
+      <td class="num">{{ h.presented_count|default_if_none:"" }}</td>
+      <td class="num">{{ h.vaccinated_count|default_if_none:"" }}</td>
+      <td class="num">{{ h.batch_numbers|default_if_none:"" }}</td>
+      <td></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="sign">
+  <table>
+    <tr>
+      <th style="width:50%">إمضاء الطبيب البيطري المكلف / Veterinarian Signature</th>
+      <th>ختم العيادة أو المصلحة البيطرية / Official Clinic Stamp</th>
+    </tr>
+    <tr>
+      <td class="stamp-box"></td>
+      <td class="stamp-box"></td>
+    </tr>
+  </table>
+</div>
+
+</body>
+</html>

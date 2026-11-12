@@ -1,0 +1,58 @@
+name: Anicar CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-services:
+    name: Test All 4 Anicar Microservices (accounts, vet, reports, requests)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/accounts/requirements.txt
+          pip install -r services/vet/requirements.txt
+          pip install -r services/requests/requirements.txt
+          pip install Django==5.1.3 djangorestframework==3.15.2
+
+      - name: Compile EN/AR translations (Vet Service)
+        working-directory: services/vet
+        run: python scripts/build_translations.py
+
+      - name: Check migrations & run tests — Accounts Service
+        working-directory: services/accounts
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py test -v 2
+
+      - name: Check migrations & run tests — Vet Service
+        working-directory: services/vet
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py test -v 2
+
+      - name: Check migrations & run tests — Reports Service
+        working-directory: services/reports
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py test -v 2
+
+      - name: Check migrations & run tests — Requests Service
+        working-directory: services/requests
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py test -v 2

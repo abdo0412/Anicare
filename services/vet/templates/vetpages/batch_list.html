@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Lots de vaccins" %}{% endblock %}
+{% block content %}
+{% if unavailable %}<div class="msg error" role="alert">{% trans "Le service de stock est indisponible. Les soldes ne peuvent pas être affichés." %}</div>{% else %}
+{% if alerts.low %}<div class="msg warning">{% blocktrans with n=alerts.low %}{{ n }} lot(s) en stock faible.{% endblocktrans %}</div>{% endif %}
+{% if alerts.expiring_soon %}<div class="msg warning">{% blocktrans with n=alerts.expiring_soon %}{{ n }} lot(s) expire(nt) dans moins de 30 jours.{% endblocktrans %}</div>{% endif %}
+{% if alerts.expired %}<div class="msg error">{% blocktrans with n=alerts.expired %}{{ n }} lot(s) expiré(s).{% endblocktrans %}</div>{% endif %}
+<div class="card"><form method="get" class="row">
+  <div class="field inline" style="flex:2"><label for="q">{% trans "Rechercher" %}</label><input id="q" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Vaccin ou n° de lot' %}"></div>
+  <div class="field inline"><label for="st">{% trans "État du stock" %}</label><select id="st" name="status"><option value="">{% trans "Tous" %}</option>
+    <option value="ok" {% if request.GET.status == "ok" %}selected{% endif %}>{% trans "Normal" %}</option><option value="low" {% if request.GET.status == "low" %}selected{% endif %}>{% trans "Stock faible" %}</option><option value="expired" {% if request.GET.status == "expired" %}selected{% endif %}>{% trans "Expiré" %}</option></select></div>
+  <div class="field inline"><label for="cp">{% trans "Campagne" %}</label><select id="cp" name="campaign"><option value="">{% trans "Toutes" %}</option>{% for c in campaigns %}<option value="{{ c.pk }}" {% if request.GET.campaign == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <button class="btn">{% trans "Filtrer" %}</button></form></div>
+<div class="card scroll">{% if batches %}
+<table><thead><tr><th>{% trans "Vaccin" %}</th><th>{% trans "N° de lot" %}</th><th>{% trans "Solde (doses)" %}</th><th>{% trans "Expiration" %}</th><th>{% trans "État du stock" %}</th><th>{% trans "Campagne" %}</th><th></th></tr></thead><tbody>
+{% for b in batches %}<tr><td>{{ b.vaccine_name }}</td><td>{{ b.lot_number }}</td><td>{{ b.balance_doses }}</td><td>{{ b.expiration_date }}{% if b.expiring_soon %} <span class="tag low">≤ 30j</span>{% endif %}</td>
+<td><span class="tag {{ b.status }}">{% if b.status == "ok" %}{% trans "Normal" %}{% elif b.status == "low" %}{% trans "Stock faible" %}{% else %}{% trans "Expiré" %}{% endif %}</span></td><td>{{ b.campaign_name|default:"—" }}</td>
+<td><a href="{% url 'batch_detail' b.id %}">{% trans "Détails" %}</a></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="empty">{% trans "Aucun lot trouvé." %}</p>{% endif %}</div>
+<p class="help">{% trans "Soldes fournis par le registre de stock (source de référence)." %}</p>
+{% endif %}
+{% endblock %}

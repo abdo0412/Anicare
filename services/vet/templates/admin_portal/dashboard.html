@@ -1,0 +1,114 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Tableau de bord Administrateur" %}{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ kpis.pending_registrations }}</b>{% trans "Inscriptions en attente" %}</div>
+  <div class="stat"><b>{{ kpis.clinics }}</b>{% trans "Cliniques" %}</div>
+  <div class="stat"><b>{{ kpis.vets }}</b>{% trans "Vétérinaires actifs" %}</div>
+  <div class="stat"><b>{{ kpis.farmers }}</b>{% trans "Agriculteurs" %}</div>
+  <div class="stat"><b>{{ kpis.active_campaigns }}</b>{% trans "Campagnes actives" %}</div>
+  <div class="stat"><b>{{ kpis.batches }}</b>{% trans "Lots de vaccins" %}</div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+  <div class="card scroll">
+    <div class="top" style="margin:0 0 10px">
+      <h2 style="margin:0">{% trans "Inscriptions en attente" %}</h2>
+      <a class="btn2" href="{% url 'admin_registrations' %}">{% trans "Voir tout" %}</a>
+    </div>
+    {% if pending_list %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Nom complet" %}</th>
+            <th>{% trans "Rôle" %}</th>
+            <th>{% trans "Wilaya" %}</th>
+            <th>{% trans "N° d'agrément vétérinaire" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in pending_list %}
+            <tr>
+              <td>{{ r.full_name }}</td>
+              <td>{{ r.get_role_display }}</td>
+              <td>{{ r.wilaya }}</td>
+              <td>{{ r.license_number|default:"—" }}</td>
+              <td>
+                <form method="post" action="{% url 'admin_registrations' %}" style="display:inline">{% csrf_token %}
+                  <input type="hidden" name="reg_id" value="{{ r.pk }}">
+                  <input type="hidden" name="action" value="approve">
+                  <button class="btn" style="padding:4px 10px;font-size:.82rem">{% trans "Approuver" %}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune inscription en attente." %}</p>
+    {% endif %}
+  </div>
+
+  <div class="card scroll">
+    <div class="top" style="margin:0 0 10px">
+      <h2 style="margin:0">{% trans "Activité récente" %}</h2>
+      <a class="btn2" href="{% url 'admin_platform_status' %}">{% trans "État de la plateforme" %}</a>
+    </div>
+    {% if recent_ops %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Utilisateur" %}</th>
+            <th>{% trans "Opération" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Date" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for op in recent_ops %}
+            <tr>
+              <td>{{ op.user.username }}</td>
+              <td>{{ op.kind }} · {{ op.summary }}</td>
+              <td><span class="tag {% if op.status == 'succeeded' %}ok{% else %}expired{% endif %}">{{ op.status }}</span></td>
+              <td>{{ op.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if wilaya_breakdown %}
+<div class="card scroll" style="margin-top:16px">
+  <h2 style="margin:0 0 10px">{% trans "Répartition par Wilaya" %}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{% trans "Wilaya" %}</th>
+        <th>{% trans "Cliniques" %}</th>
+        <th>{% trans "Vétérinaires" %}</th>
+        <th>{% trans "Agriculteurs" %}</th>
+        <th>{% trans "Animaux" %}</th>
+        <th>{% trans "Campagnes" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in wilaya_breakdown %}
+      <tr>
+        <td><strong>{{ row.wilaya }}</strong></td>
+        <td>{{ row.clinics }}</td>
+        <td>{{ row.vets }}</td>
+        <td>{{ row.farmers }}</td>
+        <td>{{ row.animals }}</td>
+        <td>{{ row.campaigns }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{% trans "Agriculteurs" %}{% endblock %}
+{% block content %}
+<div class="card"><form method="get" class="row">
+  <div class="field inline" style="flex:2"><label for="q">{% trans "Rechercher" %}</label><input id="q" name="q" value="{{ q }}" placeholder="{% trans 'Nom, téléphone, e-mail' %}"></div>
+  <div class="field inline"><label for="w">{% trans "Wilaya" %}</label><select id="w" name="wilaya"><option value="">{% trans "Toutes" %}</option>{% for w in wilayas %}<option value="{{ w }}" {% if w == wilaya %}selected{% endif %}>{{ w }}</option>{% endfor %}</select></div>
+  <div class="field inline"><label for="a">{% trans "Statut" %}</label><select id="a" name="active"><option value="">{% trans "Tous" %}</option><option value="1" {% if active == "1" %}selected{% endif %}>{% trans "Actif" %}</option><option value="0" {% if active == "0" %}selected{% endif %}>{% trans "Inactif" %}</option></select></div>
+  <div class="field inline"><label for="s">{% trans "Trier par" %}</label><select id="s" name="sort"><option value="name" {% if sort == "name" %}selected{% endif %}>{% trans "Nom A→Z" %}</option><option value="-name" {% if sort == "-name" %}selected{% endif %}>{% trans "Nom Z→A" %}</option><option value="recent" {% if sort == "recent" %}selected{% endif %}>{% trans "Plus récents" %}</option><option value="animals" {% if sort == "animals" %}selected{% endif %}>{% trans "Plus d'animaux" %}</option></select></div>
+  <button class="btn">{% trans "Filtrer" %}</button>
+  <a class="btn2" href="{% url 'vet_appointments' %}">📅 {% trans "Rendez-vous & Demandes" %}</a>
+</form></div>
+<div class="card scroll">
+{% if page.object_list %}
+<table><thead><tr><th>{% trans "Nom complet" %}</th><th>{% trans "Téléphone" %}</th><th>{% trans "Wilaya" %}</th><th>{% trans "Animaux" %}</th><th>{% trans "Inscrit le" %}</th><th>{% trans "Statut" %}</th></tr></thead><tbody>
+{% for f in page %}<tr><td><a href="{% url 'farmer_detail' f.pk %}">{{ f.full_name }}</a></td><td>{{ f.phone }}</td><td>{{ f.wilaya }}</td><td>{{ f.animal_count }}</td><td>{{ f.registered_at|date:"d/m/Y" }}</td>
+<td><span class="tag {% if f.is_active %}ok{% else %}expired{% endif %}">{% if f.is_active %}{% trans "Actif" %}{% else %}{% trans "Inactif" %}{% endif %}</span></td></tr>{% endfor %}
+</tbody></table>{% include "vetpages/_pager.html" %}
+{% else %}<p class="empty">{% trans "Aucun agriculteur trouvé." %}</p>{% endif %}</div>
+{% endblock %}

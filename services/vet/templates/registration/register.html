@@ -1,0 +1,79 @@
+{% extends "base.html" %}{% load i18n %}
+{% block body %}
+<div class="landing-wrap">
+  <header class="landing-header">
+    <a href="{% url 'home' %}" class="landing-brand">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--gl);font-size:18px">🐄</span>
+      <span>AniCare</span>
+    </a>
+    <div class="row" style="align-items:center;gap:10px">
+      <a class="btn2" href="{% url 'home' %}">← {% trans "Page d'accueil" %}</a>
+      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+      </form>
+    </div>
+  </header>
+
+  <div style="max-width:600px;width:100%;margin:4vh auto;padding:0 16px">
+    <div class="card">
+      <h1>{% trans "Demande d'inscription" %}</h1>
+      <p class="help">{% trans "Les nouveaux comptes restent en attente jusqu'à validation par l'administrateur." %}</p>
+      <form method="post" novalidate style="margin-top:14px">{% csrf_token %}
+        <div class="grid2">
+          <div class="field">
+            <label for="id_username">{% trans "Nom d'utilisateur" %}</label>
+            <input id="id_username" name="username" value="{{ data.username }}" required>
+            {% if errors.username %}<div class="errorlist">{{ errors.username }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_password">{% trans "Mot de passe" %}</label>
+            <input id="id_password" type="password" name="password" required>
+            {% if errors.password %}<div class="errorlist">{{ errors.password }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_full_name">{% trans "Nom complet" %}</label>
+            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" required>
+            {% if errors.full_name %}<div class="errorlist">{{ errors.full_name }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_role">{% trans "Rôle" %}</label>
+            <select id="id_role" name="role">
+              {% for val, label in roles %}
+                <option value="{{ val }}" {% if data.role == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="id_phone">{% trans "Téléphone" %}</label>
+            <input id="id_phone" name="phone" value="{{ data.phone }}" required>
+            {% if errors.phone %}<div class="errorlist">{{ errors.phone }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_email">{% trans "E-mail" %}</label>
+            <input id="id_email" type="email" name="email" value="{{ data.email }}">
+          </div>
+          <div class="field">
+            <label for="id_wilaya">{% trans "Wilaya" %}</label>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" required>
+            {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_clinic">{% trans "Clinique" %}</label>
+            <input id="id_clinic" name="clinic_name" value="{{ data.clinic_name }}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="id_license">{% trans "N° d'agrément vétérinaire" %}</label>
+          <input id="id_license" name="license_number" value="{{ data.license_number }}">
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn">{% trans "Envoyer la demande" %}</button>
+          <a class="btn2" href="{% url 'login' %}">{% trans "Annuler" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

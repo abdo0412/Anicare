@@ -1,0 +1,68 @@
+# Multi-Laptop Run (Laptop 2): joins Laptop 1's Consul & Gateway
+# Usage on Laptop 2:
+#   export LAPTOP1_IP=192.168.1.10
+#   export LAPTOP2_IP=192.168.1.20
+#   docker compose -f infra/multi-laptop/docker-compose.laptop2.yml up --build
+
+services:
+  postgres_laptop2:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_admin_pass
+      POSTGRES_DB: postgres
+    volumes:
+      - ../postgres/init-multi-db.sh:/docker-entrypoint-initdb.d/init-multi-db.sh:ro
+      - pg_laptop2_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  reports:
+    build: ../../services/reports
+    ports:
+      - "8003:8000"
+    environment:
+      SERVICE_NAME: reports
+      SERVICE_ADDRESS: ${LAPTOP2_IP:-host.docker.internal}
+      SERVICE_PORT: "8003"
+      CONSUL_HOST: ${LAPTOP1_IP:-localhost}
+      CONSUL_PORT: "8500"
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: postgres_laptop2
+      DATABASE_PORT: "5432"
+    depends_on:
+      postgres_laptop2:
+        condition: service_healthy
+    restart: on-failure
+
+  requests:
+    build: ../../services/requests
+    ports:
+      - "8004:8000"
+    environment:
+      SERVICE_NAME: requests
+      SERVICE_ADDRESS: ${LAPTOP2_IP:-host.docker.internal}
+      SERVICE_PORT: "8004"
+      CONSUL_HOST: ${LAPTOP1_IP:-localhost}
+      CONSUL_PORT: "8500"
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: requests_db
+      DATABASE_USER: requests_user
+      DATABASE_PASSWORD: requests_pass
+      DATABASE_HOST: postgres_laptop2
+      DATABASE_PORT: "5432"
+    depends_on:
+      postgres_laptop2:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  pg_laptop2_data:

@@ -1,0 +1,97 @@
+{% extends "base.html" %}{% load i18n %}
+{% block heading %}{{ farmer.full_name }}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="card"><h2>{% trans "Coordonnées" %}</h2>
+    <p>{{ farmer.phone }}<br>{{ farmer.email|default:"—" }}<br>{{ farmer.wilaya }}{% if farmer.address %} · {{ farmer.address }}{% endif %}</p>
+    <p class="help">{% trans "Clinique" %} : {{ farmer.clinic }} · ID {{ farmer.pk }} ·
+      {% if farmer.invitation_status == "active" %}
+        <span class="badge ok">{% trans "Compte lié" %} (#{{ farmer.accounts_user_id|default:farmer.user_id }})</span>
+      {% else %}
+        <span class="badge warn">{% trans "Agriculteur invité (sans compte)" %}</span>
+      {% endif %}
+    </p>
+    <div class="row"><a class="btn2" href="{% url 'farmer_edit' farmer.pk %}">{% trans "Modifier" %}</a>
+      <a class="btn" href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}">{% trans "Enregistrer une vaccination" %}</a></div>
+    {% if farmer.invitation_status == "invited" %}
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <form method="post" action="{% url 'farmer_invite_account' farmer.pk %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn">{% trans "Inviter via le service Accounts" %}</button>
+      </form>
+      <form method="post" action="{% url 'farmer_link_account' farmer.pk %}" style="margin:0;display:flex;gap:8px;align-items:center">
+        {% csrf_token %}
+        <input type="number" name="accounts_user_id" min="1" placeholder="{% trans 'ID Accounts existant' %}" required style="max-width:185px">
+        <button type="submit" class="btn2">{% trans "Lier au compte" %}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card scroll"><div class="top" style="margin:0 0 8px"><h2 style="margin:0">{% trans "Animaux" %}</h2><a class="btn2" href="{% url 'animal_create' farmer.pk %}">+ {% trans "Nouvel animal" %}</a></div>
+    {% if animals %}<table><thead><tr><th>{% trans "N° d'identification" %}</th><th>{% trans "Espèce" %}</th><th>{% trans "Race" %}</th><th></th></tr></thead><tbody>
+    {% for a in animals %}<tr><td>{{ a.tag_number }}</td><td>{{ a.species }}</td><td>{{ a.breed|default:"—" }}</td><td><a href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}&animal={{ a.pk }}">{% trans "Vacciner" %}</a></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">{% trans "Aucun animal enregistré." %}</p>{% endif %}</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>{% trans "Recensements (Census & Lignes)" %}</h2>
+  {% if censuses %}
+  <table>
+    <thead>
+      <tr>
+        <th>{% trans "Date" %}</th>
+        <th>{% trans "Campagne" %}</th>
+        <th>{% trans "Espèce / Catégorie" %}</th>
+        <th>{% trans "Effectif recensé (Target)" %}</th>
+        <th>{% trans "Présentés (Presented)" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in censuses %}
+        {% for line in c.lines.all %}
+        <tr>
+          <td>{{ c.census_date }}</td>
+          <td>{{ c.campaign.name|default:"—" }}</td>
+          <td>{{ line.species }}</td>
+          <td>{{ line.target_count }}</td>
+          <td>{{ line.presented_count }}</td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% trans "Aucun recensement enregistré pour cet agriculteur." %}</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'census_create' farmer.pk %}" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+    {% csrf_token %}
+    <div>
+      <label class="help">{% trans "Campagne" %}</label>
+      <select name="campaign_id">
+        <option value="">—</option>
+        {% for camp in campaigns %}
+        <option value="{{ camp.pk }}">{{ camp.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="help">{% trans "Espèce" %}</label>
+      <select name="species">
+        <option value="Bovin">Bovin</option>
+        <option value="Ovin">Ovin</option>
+        <option value="Caprin">Caprin</option>
+      </select>
+    </div>
+    <div>
+      <label class="help">{% trans "Recensés" %}</label>
+      <input type="number" name="target_count" min="1" value="10" required style="width:90px">
+    </div>
+    <div>
+      <label class="help">{% trans "Présentés" %}</label>
+      <input type="number" name="presented_count" min="0" value="8" required style="width:90px">
+    </div>
+    <button type="submit" class="btn2">+ {% trans "Ajouter recensement" %}</button>
+  </form>
+</div>
+{% endblock %}
