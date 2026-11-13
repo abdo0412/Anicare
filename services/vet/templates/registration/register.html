@@ -1,12 +1,587 @@
 {% extends "base.html" %}{% load i18n %}
+{% block extra_head %}
+<style>
+  /* ── Animated Background Mesh & Floating Orbs ── */
+  .reg-page {
+    position: relative;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 14% 18%, rgba(13, 148, 136, 0.22), transparent 38%),
+      radial-gradient(circle at 86% 22%, rgba(27, 107, 74, 0.24), transparent 42%),
+      radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.16), transparent 45%),
+      linear-gradient(145deg, #D2E8DC 0%, #E6F3EC 48%, #CBE3D6 100%);
+    min-height: 100vh;
+  }
+  .reg-bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(55px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    animation: orbFloat 14s ease-in-out infinite alternate;
+  }
+  .reg-bg-orb.orb-1 {
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.38), transparent 70%);
+    top: 8%; left: -80px;
+  }
+  .reg-bg-orb.orb-2 {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(13, 148, 136, 0.34), transparent 70%);
+    bottom: 4%; right: -100px;
+    animation-delay: -6s;
+  }
+  @keyframes orbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(28px, -24px) scale(1.08); }
+  }
+
+  .reg-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 22px 60px;
+  }
+
+  /* ── Hero Header ── */
+  .reg-hero {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reg-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 99px;
+    background: rgba(15, 61, 42, 0.10);
+    border: 1px solid rgba(27, 107, 74, 0.25);
+    color: #0F3D2A;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .reg-step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+    animation: pulseDot 2s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+  .reg-hero h1 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #0B291C;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .reg-hero p {
+    font-size: 16px;
+    color: #365345;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ── 3 Side-by-Side Interactive Role Cards ── */
+  .role-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    perspective: 1100px;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .role-card {
+    position: relative;
+    background: rgba(252, 255, 253, 0.92);
+    backdrop-filter: blur(14px);
+    border: 2px solid rgba(27, 107, 74, 0.16);
+    border-radius: 24px;
+    padding: 28px 24px 24px;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 14px 34px rgba(12, 48, 33, 0.08);
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease,
+      background 0.3s ease;
+    animation: cardEntrance 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .role-card:nth-child(1) { animation-delay: 0.06s; }
+  .role-card:nth-child(2) { animation-delay: 0.15s; }
+  .role-card:nth-child(3) { animation-delay: 0.24s; }
+
+  @keyframes cardEntrance {
+    from {
+      opacity: 0;
+      transform: translateY(32px) rotateX(8deg) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) rotateX(0) scale(1);
+    }
+  }
+
+  /* Top decorative accent bar on each card */
+  .role-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #1B6B4A, #10B981, #0D9488);
+    opacity: 0.45;
+    transition: height 0.3s ease, opacity 0.3s ease;
+  }
+  /* Subtle radial glow inside card on hover */
+  .role-card::after {
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    top: -80px; right: -80px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+    border-radius: 50%;
+    transition: transform 0.5s ease, opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .role-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: #1B6B4A;
+    box-shadow: 0 24px 48px rgba(15, 61, 42, 0.16);
+  }
+  .role-card:hover::before {
+    height: 8px;
+    opacity: 1;
+  }
+  .role-card:hover::after {
+    transform: scale(1.35);
+  }
+
+  /* Selected / Active Role Card State */
+  .role-card.is-selected {
+    background: linear-gradient(160deg, #0D3524 0%, #16593E 58%, #0F766E 100%);
+    border-color: #34D399;
+    color: #fff;
+    transform: translateY(-6px) scale(1.02);
+    box-shadow:
+      0 22px 48px rgba(13, 53, 36, 0.30),
+      0 0 0 4px rgba(52, 211, 153, 0.28);
+  }
+  .role-card.is-selected::before {
+    height: 7px;
+    opacity: 1;
+    background: linear-gradient(90deg, #34D399, #A7F3D0, #2DD4BF);
+  }
+  .role-cards-grid.has-selection .role-card:not(.is-selected) {
+    opacity: 0.78;
+    transform: scale(0.97);
+  }
+  .role-cards-grid.has-selection .role-card:not(.is-selected):hover {
+    opacity: 1;
+    transform: translateY(-5px) scale(1);
+  }
+
+  /* Click burst animation */
+  .role-card.burst-anim {
+    animation: cardSelectPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes cardSelectPulse {
+    0% { transform: scale(0.95); }
+    45% { transform: translateY(-10px) scale(1.045); }
+    100% { transform: translateY(-6px) scale(1.02); }
+  }
+
+  /* Icon Orb & Check Badge */
+  .role-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .role-orb {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #E2F4EB 0%, #C5E8D6 100%);
+    color: #0F3D2A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(27, 107, 74, 0.14);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  }
+  .role-card:hover .role-orb {
+    transform: scale(1.1) rotate(-5deg);
+  }
+  .role-card.is-selected .role-orb {
+    background: rgba(255, 255, 255, 0.18);
+    color: #A7F3D0;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+    transform: scale(1.08);
+  }
+  .role-check-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #C5D8CE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .role-card.is-selected .role-check-badge {
+    background: #10B981;
+    border-color: #A7F3D0;
+    color: #fff;
+    transform: scale(1.1) rotate(360deg);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);
+  }
+
+  .role-card-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #1B6B4A;
+    background: #E4F3EB;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .role-card.is-selected .role-card-tag {
+    background: rgba(167, 243, 208, 0.2);
+    color: #A7F3D0;
+  }
+
+  .role-card h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0D3524;
+    margin: 0 0 8px;
+  }
+  .role-card.is-selected h2 {
+    color: #fff;
+  }
+
+  .role-card-desc {
+    font-size: 13.8px;
+    color: #486356;
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+  .role-card.is-selected .role-card-desc {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .role-perks {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+    display: grid;
+    gap: 7px;
+  }
+  .role-perks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.8px;
+    font-weight: 600;
+    color: #264738;
+  }
+  .role-card.is-selected .role-perks li {
+    color: #E6F8F0;
+  }
+  .role-perk-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #DCFCE7;
+    color: #15803D;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .role-card.is-selected .role-perk-dot {
+    background: rgba(52, 211, 153, 0.25);
+    color: #A7F3D0;
+  }
+
+  .role-card-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: #EFF7F3;
+    color: #0F3D2A;
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+  }
+  .role-card:hover .role-card-cta {
+    background: #1B6B4A;
+    color: #fff;
+  }
+  .role-card.is-selected .role-card-cta {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+  .role-card-arrow {
+    transition: transform 0.25s ease;
+  }
+  .role-card:hover .role-card-arrow {
+    transform: translateX(5px);
+  }
+
+  /* Compact Docked Mode once a card is clicked */
+  .role-cards-grid.docked {
+    margin-bottom: 24px;
+  }
+  .role-cards-grid.docked .role-card {
+    padding: 18px 20px;
+  }
+  .role-cards-grid.docked .role-perks {
+    display: none;
+  }
+  .role-cards-grid.docked .role-orb {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .role-cards-grid.docked .role-card h2 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .role-cards-grid.docked .role-card-desc {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+
+  /* ── Step 2: Unfolding Registration Form Stage ── */
+  .form-stage {
+    display: none;
+    background: rgba(252, 255, 253, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(27, 107, 74, 0.22);
+    border-radius: 26px;
+    padding: 34px 36px;
+    box-shadow: 0 24px 60px rgba(11, 43, 29, 0.13);
+    transform-origin: top center;
+  }
+  .form-stage.is-open {
+    display: block;
+    animation: stageUnfold 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes stageUnfold {
+    0% {
+      opacity: 0;
+      transform: translateY(26px) scale(0.97);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .form-stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid #E3EFE8;
+  }
+  .selected-role-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .selected-role-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0F3D2A, #1B6B4A);
+    color: #A7F3D0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(27, 107, 74, 0.25);
+  }
+  .selected-role-banner h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0D3524;
+    margin: 0;
+  }
+  .selected-role-banner p {
+    font-size: 13px;
+    color: #4B6358;
+    margin: 2px 0 0;
+  }
+
+  .reg-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0F3D2A;
+    background: #E3F3EA;
+    padding: 6px 14px;
+    border-radius: 10px;
+    margin: 10px 0 16px;
+  }
+
+  /* ── Interactive File Upload Box ("Add File" Box) ── */
+  .file-upload-box {
+    position: relative;
+    border: 2.5px dashed #5B9A7D;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #F3FAF6 0%, #E7F4ED 100%);
+    padding: 28px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+  .file-upload-box:hover,
+  .file-upload-box.dragover {
+    border-color: #0F3D2A;
+    background: linear-gradient(180deg, #E9F7EF 0%, #D8EFE3 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(27, 107, 74, 0.14);
+  }
+  .file-upload-icon-ring {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #C6E2D3;
+    color: #1B6B4A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(27, 107, 74, 0.12);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .file-upload-box:hover .file-upload-icon-ring {
+    transform: translateY(-4px) scale(1.07);
+    background: #0F3D2A;
+    color: #A7F3D0;
+  }
+  .file-upload-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0D3524;
+    margin-bottom: 6px;
+  }
+  .file-upload-sub {
+    font-size: 13px;
+    color: #4B6358;
+    margin-bottom: 16px;
+  }
+  .file-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1B6B4A 0%, #0D9488 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(27, 107, 74, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .file-upload-box:hover .file-add-btn {
+    transform: scale(1.04);
+    box-shadow: 0 8px 22px rgba(15, 61, 42, 0.34);
+  }
+  .file-format-pills {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .file-format-pills span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #C5DDD0;
+    color: #2B5440;
+  }
+
+  /* Selected File Preview inside the Upload Box */
+  .file-selected-card {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid #10B981;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+    animation: stageUnfold 0.35s ease;
+  }
+  .file-selected-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 860px) {
+    .role-cards-grid { grid-template-columns: 1fr; }
+    .form-stage { padding: 22px 18px; }
+    .reg-hero h1 { font-size: 26px; }
+  }
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="landing-wrap auth-page">
-  <header class="landing-header">
+<div class="landing-wrap reg-page">
+  <div class="reg-bg-orb orb-1"></div>
+  <div class="reg-bg-orb orb-2"></div>
+
+  <header class="landing-header" style="position:relative;z-index:10;background:rgba(250,253,251,0.88);backdrop-filter:blur(12px)">
     <a href="{% url 'home' %}" class="landing-brand">
       <span class="auth-brand-icon" style="font-size:14px;font-weight:800">AC</span>
       <span>AniCare</span>
     </a>
     <div class="row" style="align-items:center;gap:10px">
+      <a class="btn2" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
       <a class="btn2" href="{% url 'home' %}">{% trans "Page d'accueil" %}</a>
       <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -16,34 +591,128 @@
     </div>
   </header>
 
-  <div style="max-width:740px;width:100%;margin:3.5vh auto;padding:0 18px">
-    <div class="card auth-card">
-      <h1 style="font-size:26px;margin:0 0 6px">{% trans "Demande d'inscription" %}</h1>
-      <p class="help" style="margin:0 0 18px">{% trans "Choisissez votre profil. Les champs s'adaptent automatiquement à votre rôle et seront vérifiés par l'administrateur." %}</p>
+  <div class="reg-container">
+    <!-- Hero Heading -->
+    <div class="reg-hero">
+      <div class="reg-step-pill">
+        <span class="reg-step-dot"></span>
+        <span id="step-indicator-text">{% trans "Étape 1 sur 2 · Choisissez votre profil" %}</span>
+      </div>
+      <h1 id="reg-main-title">{% trans "Qui êtes-vous sur AniCare ?" %}</h1>
+      <p id="reg-main-subtitle">{% trans "Sélectionnez votre carte ci-dessous. Votre formulaire personnalisé s'ouvrira automatiquement avec les champs adaptés." %}</p>
+    </div>
+
+    {% if errors.role %}<div class="msg error" style="margin-bottom:18px">{{ errors.role }}</div>{% endif %}
+
+    <!-- STEP 1: 3 Interactive Role Cards Side-by-Side -->
+    <div class="role-cards-grid" id="role-cards-grid" role="tablist" aria-label="{% trans 'Choisir votre profil' %}">
+
+      <!-- Card 1: FARMER / BREEDER -->
+      <div class="role-card" data-role="farmer" role="tab" tabindex="0" onclick="chooseRoleCard('farmer', true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRoleCard('farmer', true);}">
+        <div>
+          <div class="role-card-top">
+            <div class="role-orb" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <div class="role-check-badge">✓</div>
+          </div>
+          <span class="role-card-tag">{% trans "Élevage & Cheptel" %}</span>
+          <h2>{% trans "Agriculteur / Éleveur" %}</h2>
+          <p class="role-card-desc">{% trans "Gérez votre exploitation, suivez le carnet sanitaire de vos animaux et prenez rendez-vous avec votre vétérinaire." %}</p>
+          <ul class="role-perks">
+            <li><span class="role-perk-dot">✓</span> {% trans "Carnet de vaccination numérique" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Certificats PDF par animal" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Aucune licence requise" %}</li>
+          </ul>
+        </div>
+        <div class="role-card-cta">
+          <span class="cta-label">{% trans "Je suis Agriculteur" %}</span>
+          <span class="role-card-arrow">→</span>
+        </div>
+      </div>
+
+      <!-- Card 2: VETERINARY CLINIC -->
+      <div class="role-card" data-role="clinic" role="tab" tabindex="0" onclick="chooseRoleCard('clinic', true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRoleCard('clinic', true);}">
+        <div>
+          <div class="role-card-top">
+            <div class="role-orb" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                <path d="M12 8v8"></path>
+                <path d="M8 12h8"></path>
+              </svg>
+            </div>
+            <div class="role-check-badge">✓</div>
+          </div>
+          <span class="role-card-tag">{% trans "Cabinet & Structure" %}</span>
+          <h2>{% trans "Clinique Vétérinaire" %}</h2>
+          <p class="role-card-desc">{% trans "Inscrivez votre cabinet ou clinique vétérinaire pour coordonner les campagnes et rattacher les éleveurs de votre Wilaya." %}</p>
+          <ul class="role-perks">
+            <li><span class="role-perk-dot">✓</span> {% trans "Gestion des stocks & lots de vaccins" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Rattachement des éleveurs locaux" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Scan d'autorisation du cabinet requis" %}</li>
+          </ul>
+        </div>
+        <div class="role-card-cta">
+          <span class="cta-label">{% trans "Je représente une Clinique" %}</span>
+          <span class="role-card-arrow">→</span>
+        </div>
+      </div>
+
+      <!-- Card 3: VETERINARIAN -->
+      <div class="role-card" data-role="vet" role="tab" tabindex="0" onclick="chooseRoleCard('vet', true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRoleCard('vet', true);}">
+        <div>
+          <div class="role-card-top">
+            <div class="role-orb" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path>
+                <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path>
+                <circle cx="20" cy="10" r="2"></circle>
+              </svg>
+            </div>
+            <div class="role-check-badge">✓</div>
+          </div>
+          <span class="role-card-tag">{% trans "Praticien Agréé" %}</span>
+          <h2>{% trans "Vétérinaire" %}</h2>
+          <p class="role-card-desc">{% trans "Exercez sur le terrain, enregistrez les vaccinations de cheptel, gérez les recensements et générez les rapports officiels." %}</p>
+          <ul class="role-perks">
+            <li><span class="role-perk-dot">✓</span> {% trans "Campagnes & registre de vaccination" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Rapports officiels & Annexe 1 PDF" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% trans "Scan du certificat / diplôme requis" %}</li>
+          </ul>
+        </div>
+        <div class="role-card-cta">
+          <span class="cta-label">{% trans "Je suis Vétérinaire" %}</span>
+          <span class="role-card-arrow">→</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- STEP 2: Animated Unfolding Form Stage (Hidden until user clicks a card, or shown immediately if form had validation errors) -->
+    <div class="form-stage" id="form-stage">
+      <div class="form-stage-header">
+        <div class="selected-role-banner">
+          <div class="selected-role-badge" id="banner-icon">✓</div>
+          <div>
+            <h3 id="banner-title">{% trans "Inscription Vétérinaire" %}</h3>
+            <p id="banner-desc">{% trans "Complétez vos informations ci-dessous. Vous pouvez cliquer sur une autre carte ci-dessus pour changer de profil." %}</p>
+          </div>
+        </div>
+        <button type="button" class="btn2" onclick="resetToCardsView()">
+          ← {% trans "Voir les 3 cartes en grand" %}
+        </button>
+      </div>
 
       <form method="post" enctype="multipart/form-data" novalidate id="reg-form">
         {% csrf_token %}
         <input type="hidden" id="id_role" name="role" value="{{ data.role|default:'vet' }}">
 
-        <!-- Role Selector Tabs -->
-        <div class="role-tabs" role="tablist" aria-label="{% trans 'Rôle' %}">
-          <button type="button" class="role-tab" data-role="vet" onclick="selectRole('vet')">
-            <strong>{% trans "Vétérinaire" %}</strong>
-            <small>{% trans "Agrément & certificat requis" %}</small>
-          </button>
-          <button type="button" class="role-tab" data-role="farmer" onclick="selectRole('farmer')">
-            <strong>{% trans "Agriculteur / Éleveur" %}</strong>
-            <small>{% trans "Suivi du cheptel & carnet" %}</small>
-          </button>
-          <button type="button" class="role-tab" data-role="clinic" onclick="selectRole('clinic')">
-            <strong>{% trans "Clinique vétérinaire" %}</strong>
-            <small>{% trans "Cabinet & autorisation" %}</small>
-          </button>
-        </div>
-        {% if errors.role %}<div class="errorlist" style="margin-bottom:10px">{{ errors.role }}</div>{% endif %}
-
         <!-- Common Account & Contact Information -->
-        <div class="reg-section-title">{% trans "1. Informations du compte & coordonnées" %}</div>
+        <div class="reg-section-badge">{% trans "1. Identifiants du compte & coordonnées" %}</div>
         <div class="grid2">
           <div class="field">
             <label for="id_username">{% trans "Nom d'utilisateur" %} *</label>
@@ -57,21 +726,21 @@
           </div>
           <div class="field">
             <label for="id_full_name" id="lbl_full_name">{% trans "Nom complet" %} *</label>
-            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" required>
+            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" placeholder="{% trans 'Votre nom et prénom (ou nom du responsable)' %}" required>
             {% if errors.full_name %}<div class="errorlist">{{ errors.full_name }}</div>{% endif %}
           </div>
           <div class="field">
             <label for="id_wilaya">{% trans "Wilaya" %} *</label>
-            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="ex: Boumerdès, Blida, Alger..." required>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="ex: Boumerdès, Blida, Sétif, Alger..." required>
             {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
           </div>
           <div class="field">
             <label for="id_phone">{% trans "Téléphone" %} *</label>
-            <input id="id_phone" name="phone" value="{{ data.phone }}" placeholder="0550123456" required>
+            <input id="id_phone" name="phone" value="{{ data.phone }}" placeholder="0550 12 34 56" required>
             {% if errors.phone %}<div class="errorlist">{{ errors.phone }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_email">{% trans "E-mail" %}</label>
+            <label for="id_email">{% trans "Adresse e-mail" %}</label>
             <input id="id_email" type="email" name="email" value="{{ data.email }}" placeholder="contact@exemple.dz">
           </div>
         </div>
@@ -83,8 +752,8 @@
         </datalist>
 
         <!-- Role Section: VETERINARIAN & CLINIC -->
-        <div id="section-vet-clinic" class="role-panel">
-          <div class="reg-section-title" id="vet-panel-heading">{% trans "2. Dossier professionnel & certificat scanné" %}</div>
+        <div id="section-vet-clinic">
+          <div class="reg-section-badge" id="vet-panel-heading">{% trans "2. Dossier professionnel & ajout du certificat" %}</div>
           <div class="grid2">
             <div class="field">
               <label for="id_license" id="lbl_license">{% trans "N° d'agrément vétérinaire" %} *</label>
@@ -92,7 +761,7 @@
             </div>
             <div class="field">
               <label for="id_clinic_vet" id="lbl_clinic_vet">{% trans "Clinique d'exercice / Nom du cabinet" %}</label>
-              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="ex: Clinique Boumerdès">
+              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="ex: Clinique Vétérinaire Boumerdès">
             </div>
           </div>
 
@@ -101,29 +770,66 @@
             <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% trans 'ex: Pathologie des ruminants, Campagnes de vaccination, Mixte...' %}">
           </div>
 
-          <div class="field">
-            <label for="id_cert_file" id="lbl_cert_file">{% trans "Scan du certificat d'agrément ou diplôme vétérinaire (Image ou PDF)" %} *</label>
-            <div class="cert-dropzone" onclick="document.getElementById('id_cert_file').click()">
+          <!-- Dedicated "Add File" Box -->
+          <div class="field" style="margin-top:16px">
+            <label for="id_cert_file" id="lbl_cert_file" style="font-size:14px">{% trans "Scan du certificat d'agrément ou diplôme vétérinaire" %} *</label>
+            <div class="file-upload-box" id="file-upload-box"
+                 onclick="document.getElementById('id_cert_file').click()"
+                 ondragover="event.preventDefault();this.classList.add('dragover')"
+                 ondragleave="this.classList.remove('dragover')"
+                 ondrop="handleFileDrop(event)">
               <input id="id_cert_file" type="file" name="certificate_file" accept="image/*,.pdf,.svg" style="display:none" onchange="previewCert(this)">
-              <div id="cert-prompt">
-                <strong>{% trans "Cliquez pour sélectionner le scan de votre certificat" %}</strong>
-                <div class="help">{% trans "Formats acceptés : JPG, PNG, SVG ou PDF (max 5 Mo). Ce document sera examiné par l'administrateur." %}</div>
+
+              <div id="file-empty-state">
+                <div class="file-upload-icon-ring" aria-hidden="true">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                </div>
+                <div class="file-upload-title">{% trans "Ajoutez le scan de votre certificat" %}</div>
+                <div class="file-upload-sub">{% trans "Glissez-déposez votre fichier ici ou cliquez sur le bouton ci-dessous pour parcourir vos fichiers" %}</div>
+                <span class="file-add-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                  </svg>
+                  {% trans "+ Ajouter un fichier (Parcourir)" %}
+                </span>
+                <div class="file-format-pills">
+                  <span>JPG / PNG</span>
+                  <span>PDF</span>
+                  <span>SVG</span>
+                  <span>{% trans "Max 5 Mo · Vérifié par l'administrateur" %}</span>
+                </div>
               </div>
-              <div id="cert-preview-wrap" style="display:none;margin-top:10px">
-                <div id="cert-filename" style="font-weight:700;color:var(--gd);margin-bottom:6px"></div>
-                <img id="cert-preview-img" alt="Aperçu du certificat" style="max-height:170px;max-width:100%;border-radius:8px;border:1px solid var(--line);display:none;margin:0 auto">
+
+              <div class="file-selected-card" id="cert-preview-wrap" onclick="event.stopPropagation()">
+                <div class="file-selected-header">
+                  <div style="display:flex;align-items:center;gap:10px;text-align:left">
+                    <span class="tag ok">{% trans "Fichier ajouté ✓" %}</span>
+                    <strong id="cert-filename" style="color:#0D3524;font-size:14px"></strong>
+                  </div>
+                  <button type="button" class="btn2" style="min-height:34px;padding:0 12px;font-size:12.5px" onclick="document.getElementById('id_cert_file').click()">
+                    {% trans "Changer de fichier" %}
+                  </button>
+                </div>
+                <img id="cert-preview-img" alt="Aperçu du certificat" style="max-height:200px;max-width:100%;border-radius:10px;border:1px solid #C5DDD0;display:none;margin:12px auto 0">
               </div>
             </div>
-            {% if errors.certificate_file %}<div class="errorlist">{{ errors.certificate_file }}</div>{% endif %}
+            {% if errors.certificate_file %}<div class="errorlist" style="margin-top:6px">{{ errors.certificate_file }}</div>{% endif %}
           </div>
         </div>
 
         <!-- Role Section: FARMER -->
-        <div id="section-farmer" class="role-panel" style="display:none">
-          <div class="reg-section-title">{% trans "2. Informations sur l'exploitation agricole & le cheptel" %}</div>
+        <div id="section-farmer" style="display:none">
+          <div class="reg-section-badge">{% trans "2. Informations sur l'exploitation agricole & le cheptel" %}</div>
           <div class="grid2">
             <div class="field">
-              <label for="id_farm_address">{% trans "Adresse / Lieu-dit de l'exploitation" %}</label>
+              <label for="id_farm_address">{% trans "Adresse / Lieu-dit de l'exploitation" %} *</label>
               <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% trans 'ex: Zone agricole Zemouri, Boumerdès' %}">
             </div>
             <div class="field">
@@ -141,9 +847,11 @@
           </div>
         </div>
 
-        <div class="row" style="margin-top:18px;justify-content:space-between">
+        <div class="row" style="margin-top:24px;padding-top:18px;border-top:1px solid #E3EFE8;justify-content:space-between">
           <a class="btn2" href="{% url 'login' %}">{% trans "Retour à la connexion" %}</a>
-          <button class="btn" style="min-width:210px">{% trans "Envoyer la demande d'inscription" %}</button>
+          <button class="btn" style="min-width:240px;min-height:46px;font-size:15px">
+            {% trans "Envoyer ma demande d'inscription →" %}
+          </button>
         </div>
       </form>
     </div>
@@ -151,32 +859,97 @@
 </div>
 
 <script>
-function selectRole(role) {
+var ROLE_META = {
+  farmer: {
+    title: "{% trans 'Inscription Agriculteur / Éleveur' %}",
+    desc: "{% trans 'Accédez à votre carnet de vaccination numérique et au suivi sanitaire de votre troupeau.' %}"
+  },
+  clinic: {
+    title: "{% trans 'Inscription Clinique Vétérinaire' %}",
+    desc: "{% trans 'Enregistrez votre structure vétérinaire et joignez votre autorisation d\'ouverture.' %}"
+  },
+  vet: {
+    title: "{% trans 'Inscription Vétérinaire Praticien' %}",
+    desc: "{% trans 'Renseignez votre N° d\'agrément et ajoutez le scan de votre certificat pour validation par l\'administrateur.' %}"
+  }
+};
+
+function chooseRoleCard(role, animateOpen) {
   document.getElementById("id_role").value = role;
-  document.querySelectorAll(".role-tab").forEach(function(btn) {
-    btn.classList.toggle("active", btn.getAttribute("data-role") === role);
+
+  var grid = document.getElementById("role-cards-grid");
+  grid.classList.add("has-selection", "docked");
+
+  document.querySelectorAll(".role-card").forEach(function(card) {
+    var isMatch = card.getAttribute("data-role") === role;
+    card.classList.toggle("is-selected", isMatch);
+    if (isMatch && animateOpen) {
+      card.classList.remove("burst-anim");
+      void card.offsetWidth;
+      card.classList.add("burst-anim");
+    }
   });
+
+  // Update Step Pill & Header
+  var stepText = document.getElementById("step-indicator-text");
+  if (stepText) {
+    stepText.textContent = "{% trans 'Étape 2 sur 2 · Complétez votre dossier' %}";
+  }
+
+  // Update Role Sections
   var vetClinicSec = document.getElementById("section-vet-clinic");
   var farmerSec = document.getElementById("section-farmer");
   var specField = document.getElementById("field-specialty");
   var lblLicense = document.getElementById("lbl_license");
   var lblCert = document.getElementById("lbl_cert_file");
+  var lblFullName = document.getElementById("lbl_full_name");
 
   if (role === "farmer") {
     vetClinicSec.style.display = "none";
     farmerSec.style.display = "block";
+    lblFullName.textContent = "{% trans 'Nom complet de l\'éleveur' %} *";
   } else {
     vetClinicSec.style.display = "block";
     farmerSec.style.display = "none";
     specField.style.display = (role === "vet") ? "block" : "none";
     if (role === "clinic") {
+      lblFullName.textContent = "{% trans 'Nom du responsable de la clinique' %} *";
       lblLicense.textContent = "{% trans 'N° d\'autorisation du cabinet vétérinaire' %} *";
-      lblCert.textContent = "{% trans 'Scan de l\'agrément d\'ouverture du cabinet' %} *";
+      lblCert.textContent = "{% trans 'Scan de l\'agrément d\'ouverture de la clinique (Image ou PDF)' %} *";
     } else {
+      lblFullName.textContent = "{% trans 'Nom complet du Docteur Vétérinaire' %} *";
       lblLicense.textContent = "{% trans 'N° d\'agrément vétérinaire' %} *";
       lblCert.textContent = "{% trans 'Scan du certificat d\'agrément ou diplôme vétérinaire (Image ou PDF)' %} *";
     }
   }
+
+  // Update Banner
+  var meta = ROLE_META[role] || ROLE_META.vet;
+  document.getElementById("banner-title").textContent = meta.title;
+  document.getElementById("banner-desc").textContent = meta.desc;
+
+  // Reveal Form Stage with unfold animation
+  var stage = document.getElementById("form-stage");
+  stage.classList.remove("is-open");
+  void stage.offsetWidth;
+  stage.classList.add("is-open");
+
+  if (animateOpen) {
+    setTimeout(function() {
+      stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 120);
+  }
+}
+
+function resetToCardsView() {
+  var grid = document.getElementById("role-cards-grid");
+  grid.classList.remove("docked", "has-selection");
+  document.querySelectorAll(".role-card").forEach(function(card) {
+    card.classList.remove("is-selected", "burst-anim");
+  });
+  document.getElementById("form-stage").classList.remove("is-open");
+  document.getElementById("step-indicator-text").textContent = "{% trans 'Étape 1 sur 2 · Choisissez votre profil' %}";
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function previewCert(input) {
@@ -186,7 +959,7 @@ function previewCert(input) {
   if (input.files && input.files[0]) {
     var f = input.files[0];
     wrap.style.display = "block";
-    fname.textContent = f.name + " (" + Math.round(f.size / 1024) + " Ko)";
+    fname.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " Ko)";
     if (f.type.indexOf("image/") === 0) {
       var reader = new FileReader();
       reader.onload = function(e) {
@@ -200,6 +973,20 @@ function previewCert(input) {
   }
 }
 
-selectRole(document.getElementById("id_role").value || "vet");
+function handleFileDrop(e) {
+  e.preventDefault();
+  var box = document.getElementById("file-upload-box");
+  box.classList.remove("dragover");
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    var fileInput = document.getElementById("id_cert_file");
+    fileInput.files = e.dataTransfer.files;
+    previewCert(fileInput);
+  }
+}
+
+// If server returned validation errors, auto-open the form stage on the submitted role
+{% if errors %}
+  chooseRoleCard("{{ data.role|default:'vet' }}", false);
+{% endif %}
 </script>
 {% endblock %}
