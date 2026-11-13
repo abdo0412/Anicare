@@ -2,17 +2,17 @@
   --g: #1B6B4A;
   --gd: #0F3D2A;
   --gm: #25855A;
-  --gl: #E6F4ED;
+  --gl: #E2F2EA;
   --accent: #0D9488;
-  --bg: #F2F6F4;
-  --surface: #FFFFFF;
+  --bg: #E6EFEA;
+  --surface: #FAFDFB;
   --tx: #111827;
   --tx2: #4B5563;
-  --line: #DCE5E0;
+  --line: #CBDCD3;
   --warn: #D97706;
   --err: #DC2626;
-  --shadow-sm: 0 2px 6px rgba(15, 61, 42, 0.05);
-  --shadow-md: 0 8px 24px rgba(15, 61, 42, 0.08);
+  --shadow-sm: 0 4px 14px rgba(15, 61, 42, 0.06);
+  --shadow-md: 0 12px 30px rgba(15, 61, 42, 0.11);
   --radius: 14px;
 }
 
@@ -22,7 +22,14 @@ body {
   margin: 0;
   font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--tx);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(at 8% 12%, rgba(16, 185, 129, 0.16) 0px, transparent 48%),
+    radial-gradient(at 92% 15%, rgba(13, 148, 136, 0.15) 0px, transparent 46%),
+    radial-gradient(at 82% 88%, rgba(27, 107, 74, 0.16) 0px, transparent 52%),
+    radial-gradient(at 18% 85%, rgba(245, 158, 11, 0.08) 0px, transparent 45%),
+    linear-gradient(160deg, #E3EFE9 0%, #EDF5F0 50%, #DFECE5 100%);
+  background-attachment: fixed;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
@@ -502,9 +509,10 @@ tbody tr:hover {
 /* ── Modern Auth & Demo Switcher Styles ── */
 .auth-page {
   background:
-    radial-gradient(circle at 12% 18%, rgba(13, 148, 136, 0.10), transparent 38%),
-    radial-gradient(circle at 88% 82%, rgba(27, 107, 74, 0.12), transparent 42%),
-    var(--bg);
+    radial-gradient(circle at 12% 18%, rgba(13, 148, 136, 0.18), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(27, 107, 74, 0.22), transparent 46%),
+    radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.09), transparent 40%),
+    linear-gradient(155deg, #D9EAE1 0%, #E8F3EC 52%, #D4E7DD 100%);
 }
 .auth-brand-icon {
   display: inline-flex;
@@ -674,6 +682,96 @@ tbody tr:hover {
 }
 .badge.ok { background: #DCFCE7; color: #14532D; }
 .badge.warn { background: #FEF3C7; color: #92400E; }
+
+/* ── Role Selector Tabs & Certificate Dropzone / Modal ── */
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.role-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: #F4F9F6;
+  color: var(--tx);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+  transition: all 0.16s ease;
+}
+.role-tab strong {
+  font-size: 14px;
+  color: var(--gd);
+}
+.role-tab small {
+  font-size: 12px;
+  color: var(--tx2);
+}
+.role-tab:hover {
+  border-color: var(--gm);
+  background: var(--gl);
+}
+.role-tab.active {
+  border-color: var(--g);
+  background: linear-gradient(135deg, var(--gd) 0%, var(--g) 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(27, 107, 74, 0.22);
+}
+.role-tab.active strong {
+  color: #fff;
+}
+.role-tab.active small {
+  color: rgba(255, 255, 255, 0.84);
+}
+.reg-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--g);
+  margin: 14px 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.cert-dropzone {
+  border: 2px dashed #8BB8A2;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  background: #F1F8F4;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cert-dropzone:hover {
+  border-color: var(--g);
+  background: var(--gl);
+}
+.cert-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 38, 26, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.cert-modal-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 760px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
 
 @media (max-width: 860px) {
   .shell { flex-direction: column; }

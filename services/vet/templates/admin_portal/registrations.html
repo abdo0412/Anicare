@@ -30,13 +30,11 @@
     <table>
       <thead>
         <tr>
-          <th>{% trans "Nom d'utilisateur" %}</th>
-          <th>{% trans "Nom complet" %}</th>
+          <th>{% trans "Candidat" %}</th>
           <th>{% trans "Rôle" %}</th>
-          <th>{% trans "Téléphone" %}</th>
-          <th>{% trans "Wilaya" %}</th>
-          <th>{% trans "Clinique" %}</th>
-          <th>{% trans "N° d'agrément vétérinaire" %}</th>
+          <th>{% trans "Wilaya & Clinique" %}</th>
+          <th>{% trans "Dossier / Agrément / Exploitation" %}</th>
+          <th>{% trans "Certificat scanné" %}</th>
           <th>{% trans "Statut" %}</th>
           <th>{% trans "Actions" %}</th>
         </tr>
@@ -44,13 +42,38 @@
       <tbody>
         {% for r in registrations %}
           <tr>
-            <td>{{ r.username }}</td>
-            <td>{{ r.full_name }}</td>
-            <td>{{ r.get_role_display }}</td>
-            <td>{{ r.phone }}</td>
-            <td>{{ r.wilaya }}</td>
-            <td>{{ r.clinic_name|default:"—" }}</td>
-            <td>{{ r.license_number|default:"—" }}</td>
+            <td>
+              <strong>{{ r.full_name }}</strong>
+              <div class="muted"><code>{{ r.username }}</code> · {{ r.phone }}</div>
+              {% if r.email %}<div class="muted">{{ r.email }}</div>{% endif %}
+            </td>
+            <td><span class="tag active">{{ r.get_role_display }}</span></td>
+            <td>
+              <strong>{{ r.wilaya }}</strong>
+              <div class="muted">{{ r.clinic_name|default:"—" }}</div>
+            </td>
+            <td>
+              {% if r.role == "farmer" %}
+                <div><strong>{% trans "Espèces" %} :</strong> {{ r.livestock_species|default:"Bovin / Ovin" }}</div>
+                {% if r.herd_size %}<div class="muted">{% trans "Effectif" %} : ~{{ r.herd_size }} {% trans "têtes" %}</div>{% endif %}
+                {% if r.farm_address %}<div class="muted">{{ r.farm_address }}</div>{% endif %}
+              {% else %}
+                <div><strong>{% trans "Agrément" %} :</strong> <code>{{ r.license_number|default:"—" }}</code></div>
+                {% if r.specialty %}<div class="muted">{{ r.specialty }}</div>{% endif %}
+              {% endif %}
+            </td>
+            <td>
+              {% if r.certificate_data %}
+                <button type="button" class="btn2" style="min-height:32px;padding:0 10px;font-size:12.5px"
+                  onclick="openCertModal('{{ r.full_name|escapejs }}', '{{ r.license_number|default:''|escapejs }}', '{% url 'admin_registration_certificate' r.pk %}', '{{ r.certificate_mime|default:'image/svg+xml'|escapejs }}')">
+                  {% trans "Voir le certificat" %}
+                </button>
+              {% elif r.role == "farmer" %}
+                <span class="muted">{% trans "Non requis (Agriculteur)" %}</span>
+              {% else %}
+                <span class="tag low">{% trans "Aucun fichier joint" %}</span>
+              {% endif %}
+            </td>
             <td>
               <span class="tag {% if r.status == 'active' %}ok{% elif r.status == 'pending' %}low{% else %}expired{% endif %}">
                 {{ r.get_status_display }}
@@ -60,16 +83,16 @@
             <td>
               {% if r.status == "pending" %}
                 <div class="row" style="gap:6px">
-                  <form method="post">{% csrf_token %}
+                  <form method="post" style="margin:0">{% csrf_token %}
                     <input type="hidden" name="reg_id" value="{{ r.pk }}">
                     <input type="hidden" name="action" value="approve">
-                    <button class="btn" style="padding:4px 10px;font-size:.82rem">{% trans "Approuver" %}</button>
+                    <button class="btn" style="min-height:34px;padding:0 12px;font-size:.82rem">{% trans "Approuver" %}</button>
                   </form>
-                  <form method="post" class="row" style="gap:4px">{% csrf_token %}
+                  <form method="post" class="row" style="gap:4px;margin:0">{% csrf_token %}
                     <input type="hidden" name="reg_id" value="{{ r.pk }}">
                     <input type="hidden" name="action" value="reject">
-                    <input name="rejection_reason" placeholder="{% trans 'Motif du rejet' %}" style="width:130px;padding:4px 6px;font-size:.82rem">
-                    <button class="btn2" style="padding:4px 10px;font-size:.82rem">{% trans "Rejeter" %}</button>
+                    <input name="rejection_reason" placeholder="{% trans 'Motif du rejet' %}" style="width:125px;min-height:34px;padding:4px 8px;font-size:.82rem">
+                    <button class="btn2" style="min-height:34px;padding:0 10px;font-size:.82rem">{% trans "Rejeter" %}</button>
                   </form>
                 </div>
               {% elif r.reviewed_by %}
@@ -84,4 +107,39 @@
     <p class="empty">{% trans "Aucune inscription en attente." %}</p>
   {% endif %}
 </div>
+
+<!-- Certificate Preview Modal -->
+<div id="cert-modal" class="cert-modal-backdrop" style="display:none" onclick="if(event.target===this)closeCertModal()">
+  <div class="cert-modal-box">
+    <div class="top" style="margin:0 0 12px;padding-bottom:10px">
+      <div>
+        <h2 id="cert-modal-title" style="margin:0"></h2>
+        <div id="cert-modal-sub" class="muted"></div>
+      </div>
+      <div class="row" style="gap:8px">
+        <a id="cert-modal-link" class="btn2" href="#" target="_blank">{% trans "Ouvrir dans un nouvel onglet" %}</a>
+        <button type="button" class="btn" onclick="closeCertModal()">{% trans "Fermer" %}</button>
+      </div>
+    </div>
+    <div id="cert-modal-body" style="text-align:center;background:#F8FAF9;padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
+  </div>
+</div>
+
+<script>
+function openCertModal(name, license, url, mime) {
+  document.getElementById("cert-modal-title").textContent = name;
+  document.getElementById("cert-modal-sub").textContent = license ? ("N° d'agrément : " + license) : "";
+  document.getElementById("cert-modal-link").href = url;
+  var body = document.getElementById("cert-modal-body");
+  if (mime && mime.indexOf("pdf") !== -1) {
+    body.innerHTML = '<iframe src="' + url + '" style="width:100%;height:500px;border:0;border-radius:8px"></iframe>';
+  } else {
+    body.innerHTML = '<img src="' + url + '" alt="Certificat scanné" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.12)">';
+  }
+  document.getElementById("cert-modal").style.display = "flex";
+}
+function closeCertModal() {
+  document.getElementById("cert-modal").style.display = "none";
+}
+</script>
 {% endblock %}

@@ -1,3 +1,4 @@
+import base64
 import csv
 import json
 import urllib.request
@@ -76,7 +77,7 @@ def public_home(request):
 def register_request_view(request):
     """UC-AUTH-02: Public registration request form for Veterinarians, Farmers, and Clinics."""
     errors = {}
-    data = request.POST if request.method == "POST" else {}
+    data = request.POST if request.method == "POST" else {"role": request.GET.get("role", "vet")}
     if request.method == "POST":
         username = (data.get("username") or "").strip()
         full_name = (data.get("full_name") or "").strip()
@@ -86,7 +87,13 @@ def register_request_view(request):
         wilaya = (data.get("wilaya") or "").strip()
         clinic_name = (data.get("clinic_name") or "").strip()
         license_number = (data.get("license_number") or "").strip()
+        specialty = (data.get("specialty") or "").strip()
+        farm_address = (data.get("farm_address") or "").strip()
+        livestock_species = (data.get("livestock_species") or "").strip()
+        raw_herd_size = (data.get("herd_size") or "").strip()
+        herd_size = int(raw_herd_size) if raw_herd_size.isdigit() else None
         password = data.get("password") or ""
+        cert_file = request.FILES.get("certificate_file")
 
         if not username:
             errors["username"] = _("Ce champ est obligatoire.")
@@ -103,6 +110,17 @@ def register_request_view(request):
         if role not in dict(RegistrationRequest.Role.choices):
             errors["role"] = _("Rôle invalide.")
 
+        cert_filename = ""
+        cert_mime = ""
+        cert_b64 = ""
+        if cert_file:
+            if cert_file.size > 5 * 1024 * 1024:
+                errors["certificate_file"] = _("Le fichier ne doit pas dépasser 5 Mo.")
+            else:
+                cert_filename = cert_file.name
+                cert_mime = getattr(cert_file, "content_type", "") or "application/octet-stream"
+                cert_b64 = base64.b64encode(cert_file.read()).decode("ascii")
+
         if not errors:
             RegistrationRequest.objects.create(
                 username=username,
@@ -113,6 +131,13 @@ def register_request_view(request):
                 wilaya=wilaya,
                 clinic_name=clinic_name,
                 license_number=license_number,
+                specialty=specialty,
+                farm_address=farm_address,
+                livestock_species=livestock_species,
+                herd_size=herd_size,
+                certificate_filename=cert_filename,
+                certificate_mime=cert_mime,
+                certificate_data=cert_b64,
                 password_hash=make_password(password),
                 status=RegistrationRequest.Status.PENDING,
             )
@@ -125,8 +150,26 @@ def register_request_view(request):
     return render(
         request,
         "registration/register.html",
-        {"data": data, "errors": errors, "roles": RegistrationRequest.Role.choices},
+        {
+            "data": data,
+            "errors": errors,
+            "roles": RegistrationRequest.Role.choices,
+            "clinics": Clinic.objects.all(),
+        },
     )
+
+
+@admin_required
+def admin_registration_certificate(request, reg_id):
+    """Serve or preview the scanned certificate uploaded with a RegistrationRequest."""
+    reg = get_object_or_404(RegistrationRequest, pk=reg_id)
+    if not reg.certificate_data:
+        return HttpResponse(_("Aucun certificat scanné joint à cette demande."), status=404)
+    raw = base64.b64decode(reg.certificate_data)
+    mime = reg.certificate_mime or "image/svg+xml"
+    resp = HttpResponse(raw, content_type=mime)
+    resp["Content-Disposition"] = f'inline; filename="{reg.certificate_filename or "certificate"}"'
+    return resp
 
 
 @admin_required

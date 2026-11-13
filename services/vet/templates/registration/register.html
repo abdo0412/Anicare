@@ -1,13 +1,13 @@
 {% extends "base.html" %}{% load i18n %}
 {% block body %}
-<div class="landing-wrap">
+<div class="landing-wrap auth-page">
   <header class="landing-header">
     <a href="{% url 'home' %}" class="landing-brand">
-      <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--gl);font-size:18px">🐄</span>
+      <span class="auth-brand-icon" style="font-size:14px;font-weight:800">AC</span>
       <span>AniCare</span>
     </a>
     <div class="row" style="align-items:center;gap:10px">
-      <a class="btn2" href="{% url 'home' %}">← {% trans "Page d'accueil" %}</a>
+      <a class="btn2" href="{% url 'home' %}">{% trans "Page d'accueil" %}</a>
       <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
@@ -16,64 +16,190 @@
     </div>
   </header>
 
-  <div style="max-width:600px;width:100%;margin:4vh auto;padding:0 16px">
-    <div class="card">
-      <h1>{% trans "Demande d'inscription" %}</h1>
-      <p class="help">{% trans "Les nouveaux comptes restent en attente jusqu'à validation par l'administrateur." %}</p>
-      <form method="post" novalidate style="margin-top:14px">{% csrf_token %}
+  <div style="max-width:740px;width:100%;margin:3.5vh auto;padding:0 18px">
+    <div class="card auth-card">
+      <h1 style="font-size:26px;margin:0 0 6px">{% trans "Demande d'inscription" %}</h1>
+      <p class="help" style="margin:0 0 18px">{% trans "Choisissez votre profil. Les champs s'adaptent automatiquement à votre rôle et seront vérifiés par l'administrateur." %}</p>
+
+      <form method="post" enctype="multipart/form-data" novalidate id="reg-form">
+        {% csrf_token %}
+        <input type="hidden" id="id_role" name="role" value="{{ data.role|default:'vet' }}">
+
+        <!-- Role Selector Tabs -->
+        <div class="role-tabs" role="tablist" aria-label="{% trans 'Rôle' %}">
+          <button type="button" class="role-tab" data-role="vet" onclick="selectRole('vet')">
+            <strong>{% trans "Vétérinaire" %}</strong>
+            <small>{% trans "Agrément & certificat requis" %}</small>
+          </button>
+          <button type="button" class="role-tab" data-role="farmer" onclick="selectRole('farmer')">
+            <strong>{% trans "Agriculteur / Éleveur" %}</strong>
+            <small>{% trans "Suivi du cheptel & carnet" %}</small>
+          </button>
+          <button type="button" class="role-tab" data-role="clinic" onclick="selectRole('clinic')">
+            <strong>{% trans "Clinique vétérinaire" %}</strong>
+            <small>{% trans "Cabinet & autorisation" %}</small>
+          </button>
+        </div>
+        {% if errors.role %}<div class="errorlist" style="margin-bottom:10px">{{ errors.role }}</div>{% endif %}
+
+        <!-- Common Account & Contact Information -->
+        <div class="reg-section-title">{% trans "1. Informations du compte & coordonnées" %}</div>
         <div class="grid2">
           <div class="field">
-            <label for="id_username">{% trans "Nom d'utilisateur" %}</label>
-            <input id="id_username" name="username" value="{{ data.username }}" required>
+            <label for="id_username">{% trans "Nom d'utilisateur" %} *</label>
+            <input id="id_username" name="username" value="{{ data.username }}" placeholder="ex: dr_amine ou karim_farm" required>
             {% if errors.username %}<div class="errorlist">{{ errors.username }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_password">{% trans "Mot de passe" %}</label>
-            <input id="id_password" type="password" name="password" required>
+            <label for="id_password">{% trans "Mot de passe" %} *</label>
+            <input id="id_password" type="password" name="password" placeholder="6+ caractères" required>
             {% if errors.password %}<div class="errorlist">{{ errors.password }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_full_name">{% trans "Nom complet" %}</label>
+            <label for="id_full_name" id="lbl_full_name">{% trans "Nom complet" %} *</label>
             <input id="id_full_name" name="full_name" value="{{ data.full_name }}" required>
             {% if errors.full_name %}<div class="errorlist">{{ errors.full_name }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_role">{% trans "Rôle" %}</label>
-            <select id="id_role" name="role">
-              {% for val, label in roles %}
-                <option value="{{ val }}" {% if data.role == val %}selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
+            <label for="id_wilaya">{% trans "Wilaya" %} *</label>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="ex: Boumerdès, Blida, Alger..." required>
+            {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_phone">{% trans "Téléphone" %}</label>
-            <input id="id_phone" name="phone" value="{{ data.phone }}" required>
+            <label for="id_phone">{% trans "Téléphone" %} *</label>
+            <input id="id_phone" name="phone" value="{{ data.phone }}" placeholder="0550123456" required>
             {% if errors.phone %}<div class="errorlist">{{ errors.phone }}</div>{% endif %}
           </div>
           <div class="field">
             <label for="id_email">{% trans "E-mail" %}</label>
-            <input id="id_email" type="email" name="email" value="{{ data.email }}">
-          </div>
-          <div class="field">
-            <label for="id_wilaya">{% trans "Wilaya" %}</label>
-            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" required>
-            {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
-          </div>
-          <div class="field">
-            <label for="id_clinic">{% trans "Clinique" %}</label>
-            <input id="id_clinic" name="clinic_name" value="{{ data.clinic_name }}">
+            <input id="id_email" type="email" name="email" value="{{ data.email }}" placeholder="contact@exemple.dz">
           </div>
         </div>
-        <div class="field">
-          <label for="id_license">{% trans "N° d'agrément vétérinaire" %}</label>
-          <input id="id_license" name="license_number" value="{{ data.license_number }}">
+
+        <datalist id="clinics-list">
+          {% for cl in clinics %}
+            <option value="{{ cl.name }}">{{ cl.wilaya }}</option>
+          {% endfor %}
+        </datalist>
+
+        <!-- Role Section: VETERINARIAN & CLINIC -->
+        <div id="section-vet-clinic" class="role-panel">
+          <div class="reg-section-title" id="vet-panel-heading">{% trans "2. Dossier professionnel & certificat scanné" %}</div>
+          <div class="grid2">
+            <div class="field">
+              <label for="id_license" id="lbl_license">{% trans "N° d'agrément vétérinaire" %} *</label>
+              <input id="id_license" name="license_number" value="{{ data.license_number }}" placeholder="ex: DZ-VET-2025-142">
+            </div>
+            <div class="field">
+              <label for="id_clinic_vet" id="lbl_clinic_vet">{% trans "Clinique d'exercice / Nom du cabinet" %}</label>
+              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="ex: Clinique Boumerdès">
+            </div>
+          </div>
+
+          <div class="field" id="field-specialty">
+            <label for="id_specialty">{% trans "Spécialité / Domaine d'intervention" %}</label>
+            <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% trans 'ex: Pathologie des ruminants, Campagnes de vaccination, Mixte...' %}">
+          </div>
+
+          <div class="field">
+            <label for="id_cert_file" id="lbl_cert_file">{% trans "Scan du certificat d'agrément ou diplôme vétérinaire (Image ou PDF)" %} *</label>
+            <div class="cert-dropzone" onclick="document.getElementById('id_cert_file').click()">
+              <input id="id_cert_file" type="file" name="certificate_file" accept="image/*,.pdf,.svg" style="display:none" onchange="previewCert(this)">
+              <div id="cert-prompt">
+                <strong>{% trans "Cliquez pour sélectionner le scan de votre certificat" %}</strong>
+                <div class="help">{% trans "Formats acceptés : JPG, PNG, SVG ou PDF (max 5 Mo). Ce document sera examiné par l'administrateur." %}</div>
+              </div>
+              <div id="cert-preview-wrap" style="display:none;margin-top:10px">
+                <div id="cert-filename" style="font-weight:700;color:var(--gd);margin-bottom:6px"></div>
+                <img id="cert-preview-img" alt="Aperçu du certificat" style="max-height:170px;max-width:100%;border-radius:8px;border:1px solid var(--line);display:none;margin:0 auto">
+              </div>
+            </div>
+            {% if errors.certificate_file %}<div class="errorlist">{{ errors.certificate_file }}</div>{% endif %}
+          </div>
         </div>
-        <div class="row" style="margin-top:14px">
-          <button class="btn">{% trans "Envoyer la demande" %}</button>
-          <a class="btn2" href="{% url 'login' %}">{% trans "Annuler" %}</a>
+
+        <!-- Role Section: FARMER -->
+        <div id="section-farmer" class="role-panel" style="display:none">
+          <div class="reg-section-title">{% trans "2. Informations sur l'exploitation agricole & le cheptel" %}</div>
+          <div class="grid2">
+            <div class="field">
+              <label for="id_farm_address">{% trans "Adresse / Lieu-dit de l'exploitation" %}</label>
+              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% trans 'ex: Zone agricole Zemouri, Boumerdès' %}">
+            </div>
+            <div class="field">
+              <label for="id_clinic_farmer">{% trans "Clinique vétérinaire de rattachement" %}</label>
+              <input id="id_clinic_farmer" list="clinics-list" value="{{ data.clinic_name }}" placeholder="{% trans 'Choisissez votre clinique' %}" oninput="document.getElementById('id_clinic_vet').value=this.value">
+            </div>
+            <div class="field">
+              <label for="id_livestock_species">{% trans "Espèces principales élevées" %}</label>
+              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="ex: Bovin, Ovin, Caprin">
+            </div>
+            <div class="field">
+              <label for="id_herd_size">{% trans "Effectif approximatif du cheptel (têtes)" %}</label>
+              <input id="id_herd_size" type="number" min="1" name="herd_size" value="{{ data.herd_size }}" placeholder="ex: 35">
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:18px;justify-content:space-between">
+          <a class="btn2" href="{% url 'login' %}">{% trans "Retour à la connexion" %}</a>
+          <button class="btn" style="min-width:210px">{% trans "Envoyer la demande d'inscription" %}</button>
         </div>
       </form>
     </div>
   </div>
 </div>
+
+<script>
+function selectRole(role) {
+  document.getElementById("id_role").value = role;
+  document.querySelectorAll(".role-tab").forEach(function(btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-role") === role);
+  });
+  var vetClinicSec = document.getElementById("section-vet-clinic");
+  var farmerSec = document.getElementById("section-farmer");
+  var specField = document.getElementById("field-specialty");
+  var lblLicense = document.getElementById("lbl_license");
+  var lblCert = document.getElementById("lbl_cert_file");
+
+  if (role === "farmer") {
+    vetClinicSec.style.display = "none";
+    farmerSec.style.display = "block";
+  } else {
+    vetClinicSec.style.display = "block";
+    farmerSec.style.display = "none";
+    specField.style.display = (role === "vet") ? "block" : "none";
+    if (role === "clinic") {
+      lblLicense.textContent = "{% trans 'N° d\'autorisation du cabinet vétérinaire' %} *";
+      lblCert.textContent = "{% trans 'Scan de l\'agrément d\'ouverture du cabinet' %} *";
+    } else {
+      lblLicense.textContent = "{% trans 'N° d\'agrément vétérinaire' %} *";
+      lblCert.textContent = "{% trans 'Scan du certificat d\'agrément ou diplôme vétérinaire (Image ou PDF)' %} *";
+    }
+  }
+}
+
+function previewCert(input) {
+  var wrap = document.getElementById("cert-preview-wrap");
+  var fname = document.getElementById("cert-filename");
+  var img = document.getElementById("cert-preview-img");
+  if (input.files && input.files[0]) {
+    var f = input.files[0];
+    wrap.style.display = "block";
+    fname.textContent = f.name + " (" + Math.round(f.size / 1024) + " Ko)";
+    if (f.type.indexOf("image/") === 0) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(f);
+    } else {
+      img.style.display = "none";
+    }
+  }
+}
+
+selectRole(document.getElementById("id_role").value || "vet");
+</script>
 {% endblock %}

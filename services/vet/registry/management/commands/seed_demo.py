@@ -1,5 +1,6 @@
 """Development data: python manage.py seed_demo   (safe to run twice). DO NOT use in production."""
 from datetime import date, timedelta
+import base64
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
@@ -160,6 +161,34 @@ class Command(BaseCommand):
                 )
 
         # Seed pending registration requests for UC-ADMIN-01 (Validate registrations)
+        sample_vet_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="680" height="420" viewBox="0 0 680 420">'
+            '<rect width="680" height="420" fill="#FCFBF7" stroke="#1B6B4A" stroke-width="6" rx="12"/>'
+            '<rect x="18" y="18" width="644" height="384" fill="none" stroke="#B7D3C4" stroke-width="2" rx="8"/>'
+            '<text x="340" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="#0F3D2A">'
+            'REPUBLIQUE ALGERIENNE DEMOCRATIQUE ET POPULAIRE</text>'
+            '<text x="340" y="90" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#1B6B4A">'
+            'MINISTERE DE L\'AGRICULTURE — AUTORITE VETERINAIRE NATIONALE</text>'
+            '<line x1="80" y1="108" x2="600" y2="108" stroke="#1B6B4A" stroke-width="1.5"/>'
+            '<text x="340" y="148" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#111827">'
+            'CERTIFICAT D\'AGREMENT D\'EXERCICE VETERINAIRE</text>'
+            '<text x="70" y="196" font-family="Arial,sans-serif" font-size="14" fill="#1F2937">'
+            'Titulaire : Dr. Meriem Khelifi</text>'
+            '<text x="70" y="226" font-family="Arial,sans-serif" font-size="14" fill="#1F2937">'
+            'N° d\'agrement national : DZ-VET-2025-142</text>'
+            '<text x="70" y="256" font-family="Arial,sans-serif" font-size="14" fill="#1F2937">'
+            'Wilaya d\'exercice : Blida — Clinique Blida Centre</text>'
+            '<text x="70" y="286" font-family="Arial,sans-serif" font-size="14" fill="#1F2937">'
+            'Specialite : Pathologie des ruminants &amp; Prophylaxie sanitaire</text>'
+            '<circle cx="535" cy="315" r="46" fill="none" stroke="#1B6B4A" stroke-width="3" stroke-dasharray="6,3"/>'
+            '<text x="535" y="312" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#1B6B4A">CACHET OFFICIEL</text>'
+            '<text x="535" y="328" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#1B6B4A">D.S.V. ALGERIE</text>'
+            '<text x="70" y="355" font-family="Georgia,serif" font-size="13" font-style="italic" fill="#4B5563">'
+            'Document verifie et numerise pour validation d\'inscription Anicar</text>'
+            '</svg>'
+        )
+        sample_cert_b64 = base64.b64encode(sample_vet_svg.encode("utf-8")).decode("ascii")
+
         demo_registrations = [
             {
                 "username": "dr_meriem",
@@ -170,6 +199,10 @@ class Command(BaseCommand):
                 "wilaya": "Blida",
                 "clinic_name": "Clinique Blida Centre",
                 "license_number": "DZ-VET-2025-142",
+                "specialty": "Pathologie des ruminants & Prophylaxie",
+                "certificate_filename": "certificat_agrement_dr_meriem.svg",
+                "certificate_mime": "image/svg+xml",
+                "certificate_data": sample_cert_b64,
                 "status": RegistrationRequest.Status.PENDING,
             },
             {
@@ -181,6 +214,9 @@ class Command(BaseCommand):
                 "wilaya": "Boumerdès",
                 "clinic_name": "Clinique Boumerdès",
                 "license_number": "",
+                "farm_address": "Exploitation Mansouri, Route de Zemouri, Boumerdès",
+                "livestock_species": "Bovin, Ovin",
+                "herd_size": 45,
                 "status": RegistrationRequest.Status.PENDING,
             },
             {
@@ -192,14 +228,22 @@ class Command(BaseCommand):
                 "wilaya": "Sétif",
                 "clinic_name": "Cabinet Vétérinaire El Hidhab",
                 "license_number": "DZ-CAB-19-044",
+                "farm_address": "Cite El Hidhab, Sétif",
+                "certificate_filename": "autorisation_cabinet_setif.svg",
+                "certificate_mime": "image/svg+xml",
+                "certificate_data": sample_cert_b64,
                 "status": RegistrationRequest.Status.PENDING,
             },
         ]
         for item in demo_registrations:
-            RegistrationRequest.objects.get_or_create(
+            obj, created = RegistrationRequest.objects.get_or_create(
                 username=item["username"],
                 defaults={**item, "password_hash": make_password("demo12345")},
             )
+            if not created and not obj.certificate_data and item.get("certificate_data"):
+                for k, v in item.items():
+                    setattr(obj, k, v)
+                obj.save()
 
         if karim_farmer:
             first_animal = karim_farmer.animals.filter(tag_number="0143").first() or karim_farmer.animals.first()

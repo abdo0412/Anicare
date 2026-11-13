@@ -87,23 +87,45 @@
             <th>{% trans "Nom complet" %}</th>
             <th>{% trans "Rôle" %}</th>
             <th>{% trans "Wilaya" %}</th>
-            <th>{% trans "N° d'agrément vétérinaire" %}</th>
-            <th></th>
+            <th>{% trans "Dossier / Certificat" %}</th>
+            <th>{% trans "Actions" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for r in pending_list %}
             <tr>
-              <td>{{ r.full_name }}</td>
-              <td>{{ r.get_role_display }}</td>
-              <td>{{ r.wilaya }}</td>
-              <td>{{ r.license_number|default:"—" }}</td>
               <td>
-                <form method="post" action="{% url 'admin_registrations' %}" style="display:inline">{% csrf_token %}
-                  <input type="hidden" name="reg_id" value="{{ r.pk }}">
-                  <input type="hidden" name="action" value="approve">
-                  <button class="btn" style="padding:4px 10px;font-size:.82rem">{% trans "Approuver" %}</button>
-                </form>
+                <strong>{{ r.full_name }}</strong>
+                <div class="muted">{{ r.phone }}</div>
+              </td>
+              <td><span class="tag active">{{ r.get_role_display }}</span></td>
+              <td>{{ r.wilaya }}</td>
+              <td>
+                {% if r.role == "farmer" %}
+                  <span class="muted">{{ r.livestock_species|default:"Bovin / Ovin" }}{% if r.herd_size %} (~{{ r.herd_size }}){% endif %}</span>
+                {% else %}
+                  <div><code>{{ r.license_number|default:"—" }}</code></div>
+                  {% if r.certificate_data %}
+                    <button type="button" class="btn2" style="min-height:28px;padding:0 8px;font-size:12px;margin-top:4px"
+                      onclick="openDashCertModal('{{ r.full_name|escapejs }}', '{{ r.license_number|default:''|escapejs }}', '{% url 'admin_registration_certificate' r.pk %}', '{{ r.certificate_mime|default:'image/svg+xml'|escapejs }}')">
+                      {% trans "Voir certificat" %}
+                    </button>
+                  {% endif %}
+                {% endif %}
+              </td>
+              <td>
+                <div class="row" style="gap:6px">
+                  <form method="post" action="{% url 'admin_registrations' %}" style="display:inline;margin:0">{% csrf_token %}
+                    <input type="hidden" name="reg_id" value="{{ r.pk }}">
+                    <input type="hidden" name="action" value="approve">
+                    <button class="btn" style="min-height:32px;padding:0 10px;font-size:.8rem">{% trans "Approuver" %}</button>
+                  </form>
+                  <form method="post" action="{% url 'admin_registrations' %}" style="display:inline;margin:0">{% csrf_token %}
+                    <input type="hidden" name="reg_id" value="{{ r.pk }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button class="btn2" style="min-height:32px;padding:0 10px;font-size:.8rem">{% trans "Rejeter" %}</button>
+                  </form>
+                </div>
               </td>
             </tr>
           {% endfor %}
@@ -175,4 +197,35 @@
   </table>
 </div>
 {% endif %}
+
+<div id="dash-cert-modal" class="cert-modal-backdrop" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+  <div class="cert-modal-box">
+    <div class="top" style="margin:0 0 12px;padding-bottom:10px">
+      <div>
+        <h2 id="dash-cert-title" style="margin:0"></h2>
+        <div id="dash-cert-sub" class="muted"></div>
+      </div>
+      <div class="row" style="gap:8px">
+        <a id="dash-cert-link" class="btn2" href="#" target="_blank">{% trans "Ouvrir dans un nouvel onglet" %}</a>
+        <button type="button" class="btn" onclick="document.getElementById('dash-cert-modal').style.display='none'">{% trans "Fermer" %}</button>
+      </div>
+    </div>
+    <div id="dash-cert-body" style="text-align:center;background:#F8FAF9;padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
+  </div>
+</div>
+
+<script>
+function openDashCertModal(name, license, url, mime) {
+  document.getElementById("dash-cert-title").textContent = name;
+  document.getElementById("dash-cert-sub").textContent = license ? ("N° d'agrément : " + license) : "";
+  document.getElementById("dash-cert-link").href = url;
+  var body = document.getElementById("dash-cert-body");
+  if (mime && mime.indexOf("pdf") !== -1) {
+    body.innerHTML = '<iframe src="' + url + '" style="width:100%;height:500px;border:0;border-radius:8px"></iframe>';
+  } else {
+    body.innerHTML = '<img src="' + url + '" alt="Certificat scanné" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.12)">';
+  }
+  document.getElementById("dash-cert-modal").style.display = "flex";
+}
+</script>
 {% endblock %}

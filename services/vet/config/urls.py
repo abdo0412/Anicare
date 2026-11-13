@@ -73,6 +73,7 @@ urlpatterns = [
     path("admin-portal/export-csv/", admin_views.admin_export_csv, name="admin_export_csv"),
     path("admin-portal/seed-demo/", admin_views.admin_seed_demo, name="admin_seed_demo"),
     path("admin-portal/registrations/", admin_views.admin_registrations, name="admin_registrations"),
+    path("admin-portal/registrations/<int:reg_id>/certificate/", admin_views.admin_registration_certificate, name="admin_registration_certificate"),
     path("admin-portal/users/", admin_views.admin_users, name="admin_users"),
     path("admin-portal/clinics/", admin_views.admin_clinics, name="admin_clinics"),
     path("admin-portal/status/", admin_views.admin_platform_status, name="admin_platform_status"),
