@@ -1,5 +1,7 @@
+import csv
 import json
 import urllib.request
+from datetime import date, timedelta
 from functools import wraps
 
 from django.contrib import messages
@@ -7,8 +9,10 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
 from django.db import connection
-from django.db.models import Count
+from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -156,6 +160,16 @@ def admin_dashboard(request):
         entry["animals"] += f.animal_count
     wilaya_breakdown = sorted(wilaya_map.values(), key=lambda x: x["wilaya"])
 
+    q = (request.GET.get("q") or "").strip()
+    search_results = None
+    if q:
+        search_results = {
+            "farmers": list(Farmer.objects.select_related("clinic").filter(Q(full_name__icontains=q) | Q(phone__icontains=q) | Q(wilaya__icontains=q))[:10]),
+            "clinics": list(Clinic.objects.filter(Q(name__icontains=q) | Q(wilaya__icontains=q))[:10]),
+            "campaigns": list(Campaign.objects.select_related("clinic").filter(Q(name__icontains=q) | Q(location__icontains=q) | Q(target_species__icontains=q))[:10]),
+            "users": list(User.objects.filter(Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q))[:10]),
+        }
+
     return render(
         request,
         "admin_portal/dashboard.html",
@@ -165,8 +179,36 @@ def admin_dashboard(request):
             "recent_ops": recent_ops,
             "recent_reviews": recent_reviews,
             "wilaya_breakdown": wilaya_breakdown,
+            "q": q,
+            "search_results": search_results,
         },
     )
+
+
+@admin_required
+def admin_export_csv(request):
+    """Export platform Wilaya & Clinic summary as UTF-8 CSV."""
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="anicar-platform-summary.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response)
+    writer.writerow(["Type", "ID", "Name", "Wilaya", "Clinic / Role", "Phone / Species", "Status / Count"])
+    for c in Clinic.objects.annotate(farmer_count=Count("farmers", distinct=True)):
+        writer.writerow(["Clinic", c.pk, c.name, c.wilaya, "—", c.phone, f"{c.farmer_count} farmers"])
+    for f in Farmer.objects.select_related("clinic").annotate(animal_count=Count("animals", distinct=True)):
+        writer.writerow(["Farmer", f.pk, f.full_name, f.wilaya, f.clinic.name if f.clinic else "—", f.phone, f"{f.animal_count} animals"])
+    for camp in Campaign.objects.select_related("clinic"):
+        writer.writerow(["Campaign", camp.pk, camp.name, camp.location or "—", camp.clinic.name if camp.clinic else "—", camp.target_species, camp.status])
+    return response
+
+
+@admin_required
+@require_http_methods(["POST"])
+def admin_seed_demo(request):
+    """Re-seed or synchronize demo data from the Admin Portal."""
+    call_command("seed_demo")
+    messages.success(request, _("Données de démonstration synchronisées avec succès."))
+    return redirect("admin_dashboard")
 
 
 @admin_required
@@ -446,14 +488,27 @@ def farmer_booklet(request):
             entry["vaccinated"] += 1
 
     censuses = list(farmer.censuses.select_related("campaign").prefetch_related("lines").all())
+    total_animals = len(animals)
+    vaccinated_count = len(vaccinated_animal_keys)
+    coverage_pct = round((vaccinated_count * 100) / total_animals) if total_animals else 0
+
+    today = date.today()
+    soon_cutoff = today + timedelta(days=30)
+    booster_alerts = [
+        v for v in vaccinations
+        if v.get("next_due_date") and v["next_due_date"] <= soon_cutoff
+    ]
+
     context = {
         "farmer": farmer,
         "animals": animals,
         "censuses": censuses,
         "vaccinations": vaccinations,
         "species_summary": list(species_summary.values()),
-        "total_animals": len(animals),
-        "vaccinated_animals_count": len(vaccinated_animal_keys),
+        "total_animals": total_animals,
+        "vaccinated_animals_count": vaccinated_count,
+        "coverage_pct": coverage_pct,
+        "booster_alerts": booster_alerts,
         "total_doses": sum(v["doses_administered"] for v in vaccinations),
         "notifications": list(farmer.appointments.filter(farmer_notified=True).select_related("clinic", "animal")[:5]),
         "upcoming_appointments": list(
@@ -463,6 +518,49 @@ def farmer_booklet(request):
     if request.GET.get("format") == "pdf":
         return render_pdf(request, "farmer_portal/booklet.html", context, filename=f"booklet-farmer-{farmer.pk}.pdf")
     return render(request, "farmer_portal/booklet.html", context)
+
+
+@login_required
+def farmer_animal_certificate(request, animal_pk):
+    """Downloadable / printable individual Animal Vaccination Certificate (HTML or PDF)."""
+    farmer = farmer_for_user(request.user)
+    if is_vet_or_admin(request.user):
+        animal = get_object_or_404(Animal.objects.select_related("farmer__clinic"), pk=animal_pk)
+        farmer = animal.farmer
+    else:
+        if not farmer:
+            raise PermissionDenied
+        animal = get_object_or_404(Animal.objects.select_related("farmer__clinic"), pk=animal_pk, farmer=farmer)
+
+    campaigns_by_id = {c.pk: c for c in Campaign.objects.all()}
+    records = []
+    for v in MockVaccination.objects.filter(farmer_id=farmer.pk, animal_id=animal.pk).select_related("batch").order_by("-vaccination_date"):
+        camp = campaigns_by_id.get(v.campaign_id)
+        records.append({
+            "date": v.vaccination_date,
+            "vaccine": v.batch.vaccine_name,
+            "lot": v.batch.lot_number,
+            "campaign": camp.name if camp else "—",
+            "doses": v.doses_administered,
+            "next_due_date": v.next_due_date,
+            "status": v.status,
+        })
+
+    context = {
+        "farmer": farmer,
+        "animal": animal,
+        "records": records,
+        "issued_date": date.today(),
+        "certificate_code": f"CERT-DZ-{farmer.pk:03d}-{animal.pk:04d}",
+    }
+    if request.GET.get("format", "pdf") == "pdf":
+        return render_pdf(
+            request,
+            "farmer_portal/certificate.html",
+            context,
+            filename=f"certificate-animal-{animal.tag_number}.pdf",
+        )
+    return render(request, "farmer_portal/certificate.html", context)
 
 
 @login_required

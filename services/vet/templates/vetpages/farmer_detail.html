@@ -28,8 +28,48 @@
     {% endif %}
   </div>
   <div class="card scroll"><div class="top" style="margin:0 0 8px"><h2 style="margin:0">{% trans "Animaux" %}</h2><a class="btn2" href="{% url 'animal_create' farmer.pk %}">+ {% trans "Nouvel animal" %}</a></div>
-    {% if animals %}<table><thead><tr><th>{% trans "N° d'identification" %}</th><th>{% trans "Espèce" %}</th><th>{% trans "Race" %}</th><th></th></tr></thead><tbody>
-    {% for a in animals %}<tr><td>{{ a.tag_number }}</td><td>{{ a.species }}</td><td>{{ a.breed|default:"—" }}</td><td><a href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}&animal={{ a.pk }}">{% trans "Vacciner" %}</a></td></tr>{% endfor %}</tbody></table>
+    {% if animals %}
+    <form method="post" action="{% url 'farmer_batch_vaccinate' farmer.pk %}">
+      {% csrf_token %}
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px"><input type="checkbox" onclick="document.querySelectorAll('.anim-cb').forEach(c=>c.checked=this.checked)" title="{% trans 'Tout sélectionner' %}"></th>
+            <th>{% trans "N° d'identification" %}</th>
+            <th>{% trans "Espèce" %}</th>
+            <th>{% trans "Race" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for a in animals %}
+          <tr>
+            <td><input type="checkbox" class="anim-cb" name="animal_ids" value="{{ a.pk }}"></td>
+            <td>#{{ a.tag_number }}</td>
+            <td>{{ a.species }}</td>
+            <td>{{ a.breed|default:"—" }}</td>
+            <td>
+              <a href="{% url 'vaccination_create' %}?farmer={{ farmer.pk }}&animal={{ a.pk }}">{% trans "Vacciner" %}</a>
+              · <a href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if stock_batches %}
+      <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);align-items:flex-end">
+        <div class="field inline">
+          <label class="help">{% trans "Lot de vaccins (vaccination groupée)" %}</label>
+          <select name="batch_id" required>
+            {% for sb in stock_batches %}
+              <option value="{{ sb.pk }}">{{ sb.batch_number }} ({{ sb.doses_remaining }} {% trans "doses restantes" %} · Campagne #{{ sb.campaign.campaign_id }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn">{% trans "Vacciner la sélection" %}</button>
+      </div>
+      {% endif %}
+    </form>
     {% else %}<p class="empty">{% trans "Aucun animal enregistré." %}</p>{% endif %}</div>
 </div>
 

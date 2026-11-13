@@ -38,7 +38,7 @@
   </div>
   <div>
     <div class="muted">{% trans "Animaux vaccinés" %}</div>
-    <div class="n">{{ vaccinated_animals_count }}</div>
+    <div class="n">{{ vaccinated_animals_count }} ({{ coverage_pct }}%)</div>
   </div>
   <div>
     <div class="muted">{% trans "Doses administrées" %}</div>
@@ -49,6 +49,17 @@
     <div class="n">{{ upcoming_appointments|length }}</div>
   </div>
 </div>
+
+{% if booster_alerts %}
+<div class="msg warning">
+  <strong>{% trans "Rappels de vaccination à prévoir (dans les 30 jours) :" %}</strong>
+  {% for b in booster_alerts %}
+    <div style="margin-top:4px">
+      • {% trans "Animal" %} <strong>#{{ b.animal_tag }}</strong> ({{ b.vaccine_name }}) — {% trans "échéance :" %} <strong>{{ b.next_due_date|date:"Y-m-d" }}</strong>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
 
 <div class="grid2">
   <div class="card">
@@ -150,6 +161,7 @@
         <th>{% trans "Espèce" %}</th>
         <th>{% trans "Race" %}</th>
         <th>{% trans "Date de naissance" %}</th>
+        <th>{% trans "Certificat" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -159,6 +171,7 @@
         <td>{{ a.species }}</td>
         <td>{{ a.breed|default:"—" }}</td>
         <td>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</td>
+        <td><a href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
       </tr>
       {% endfor %}
     </tbody>

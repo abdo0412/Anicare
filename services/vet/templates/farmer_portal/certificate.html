@@ -1,0 +1,78 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% trans "Certificat sanitaire animal" %} #{{ animal.tag_number }}</title>
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; color: #111827; margin: 28px; font-size: 13px; }
+    .header { border-bottom: 2px solid #1B6B4A; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; }
+    h1 { margin: 0 0 4px; font-size: 20px; color: #0F3D2A; }
+    h2 { font-size: 14px; color: #0F3D2A; margin: 18px 0 8px; border-bottom: 1px solid #DCE5E0; padding-bottom: 4px; }
+    .meta-table, .vacc-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .meta-table td { padding: 6px 8px; border: 1px solid #DCE5E0; }
+    .vacc-table th, .vacc-table td { padding: 8px; border: 1px solid #111827; text-align: left; }
+    .vacc-table th { background: #F2F6F4; font-weight: bold; }
+    .sign-grid { margin-top: 28px; width: 100%; border-collapse: collapse; }
+    .sign-grid td { width: 50%; border: 1px dashed #4B5563; height: 80px; vertical-align: top; padding: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>{% trans "Certificat individuel de vaccination animale" %}</h1>
+      <div>{% trans "Référence" %} : <strong>{{ certificate_code }}</strong> · {% trans "Date d'émission" %} : {{ issued_date|date:"Y-m-d" }}</div>
+    </div>
+  </div>
+
+  <h2>1. {% trans "Identification de l'animal & de l'exploitation" %}</h2>
+  <table class="meta-table">
+    <tr>
+      <td><strong>{% trans "N° d'identification" %} :</strong> #{{ animal.tag_number }}</td>
+      <td><strong>{% trans "Espèce" %} :</strong> {{ animal.species }}</td>
+      <td><strong>{% trans "Race" %} :</strong> {{ animal.breed|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td><strong>{% trans "Éleveur" %} :</strong> {{ farmer.full_name }}</td>
+      <td><strong>{% trans "Wilaya / Téléphone" %} :</strong> {{ farmer.wilaya }} ({{ farmer.phone }})</td>
+      <td><strong>{% trans "Clinique vétérinaire" %} :</strong> {{ farmer.clinic.name }}</td>
+    </tr>
+  </table>
+
+  <h2>2. {% trans "Vaccinations enregistrées" %}</h2>
+  {% if records %}
+  <table class="vacc-table">
+    <thead>
+      <tr>
+        <th>{% trans "Date" %}</th>
+        <th>{% trans "Vaccin" %}</th>
+        <th>{% trans "N° de lot" %}</th>
+        <th>{% trans "Campagne" %}</th>
+        <th>{% trans "Doses" %}</th>
+        <th>{% trans "Prochain rappel" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.date|date:"Y-m-d" }}</td>
+        <td>{{ r.vaccine }}</td>
+        <td>{{ r.lot }}</td>
+        <td>{{ r.campaign }}</td>
+        <td>{{ r.doses }}</td>
+        <td>{{ r.next_due_date|date:"Y-m-d"|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>{% trans "Aucune vaccination enregistrée pour cet animal." %}</p>
+  {% endif %}
+
+  <table class="sign-grid">
+    <tr>
+      <td><strong>{% trans "Signature du vétérinaire" %} :</strong></td>
+      <td><strong>{% trans "Cachet de la clinique" %} :</strong></td>
+    </tr>
+  </table>
+</body>
+</html>

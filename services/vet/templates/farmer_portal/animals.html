@@ -47,6 +47,7 @@
           <th>{% trans "Espèce" %}</th>
           <th>{% trans "Race" %}</th>
           <th>{% trans "Date de naissance" %}</th>
+          <th>{% trans "Certificat" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -56,6 +57,7 @@
           <td><span class="tag ok">{{ a.species }}</span></td>
           <td>{{ a.breed|default:"—" }}</td>
           <td>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</td>
+          <td><a href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
         </tr>
         {% endfor %}
       </tbody>

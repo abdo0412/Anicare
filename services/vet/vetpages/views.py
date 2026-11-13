@@ -1,6 +1,8 @@
+import csv
 import json
 import urllib.request
 import uuid
+from datetime import date, timedelta
 from functools import wraps
 
 from django.contrib import messages
@@ -8,7 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
@@ -20,7 +22,12 @@ from registry.models import Campaign, Census, CensusLine, VetAppointment
 from registry.permissions import is_admin, is_farmer, is_vet_or_admin, vet_clinic
 from registry.scope import animals_for, campaigns_for, can_edit_campaign, farmers_for
 from vaccination.models import CampaignStock, VaccineBatch, VialReturn
-from vaccination.services import ValidationError as VaccinationValidationError, close_campaign, ensure_campaign_open
+from vaccination.services import (
+    ValidationError as VaccinationValidationError,
+    close_campaign,
+    ensure_campaign_open,
+    record_vaccination,
+)
 
 from . import forms, ops, reports
 from .vetapi import VetAPIError, VetAPIUnavailable, get_client
@@ -58,6 +65,25 @@ def farmer_list(request):
     sorts = {"name": "full_name", "-name": "-full_name", "recent": "-registered_at", "animals": "-animal_count"}
     sort = request.GET.get("sort", "name")
     qs = qs.order_by(sorts.get(sort, "full_name"))
+    if request.GET.get("download") == "csv":
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="farmers-export.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response)
+        writer.writerow(["ID", "Full Name", "Phone", "Email", "Wilaya", "Clinic", "Animals", "Account Status", "Active"])
+        for f in qs.select_related("clinic"):
+            writer.writerow([
+                f.pk,
+                f.full_name,
+                f.phone,
+                f.email or "",
+                f.wilaya,
+                f.clinic.name if f.clinic else "",
+                f.animal_count,
+                f.invitation_status,
+                "yes" if f.is_active else "no",
+            ])
+        return response
     page, qstring = paginate(request, qs)
     wilayas = farmers_for(request.user).order_by("wilaya").values_list("wilaya", flat=True).distinct()
     return render(request, "vetpages/farmer_list.html", {
@@ -69,6 +95,7 @@ def farmer_detail(request, pk):
     farmer = get_object_or_404(farmers_for(request.user), pk=pk)
     censuses = farmer.censuses.select_related("campaign").prefetch_related("lines").all()
     campaigns = campaigns_for(request.user)
+    stock_batches = list(VaccineBatch.objects.select_related("campaign").filter(campaign__status="open"))
     return render(
         request,
         "vetpages/farmer_detail.html",
@@ -77,8 +104,62 @@ def farmer_detail(request, pk):
             "animals": farmer.animals.all(),
             "censuses": censuses,
             "campaigns": campaigns,
+            "stock_batches": stock_batches,
         },
     )
+
+
+@vet_required
+@require_http_methods(["POST"])
+def farmer_batch_vaccinate(request, pk):
+    """Vaccinate multiple selected animals of a farmer in one submission."""
+    farmer = get_object_or_404(farmers_for(request.user), pk=pk)
+    animal_ids = request.POST.getlist("animal_ids")
+    batch_id = request.POST.get("batch_id")
+    if not animal_ids or not batch_id or not str(batch_id).isdigit():
+        messages.error(request, _("Veuillez sélectionner au moins un animal et un lot de vaccins."))
+        return redirect("farmer_detail", pk=farmer.pk)
+
+    batch = get_object_or_404(VaccineBatch.objects.select_related("campaign"), pk=int(batch_id))
+    from mock_vet_api.models import MockBatch
+    mock_b = MockBatch.objects.filter(lot_number=batch.batch_number).first()
+    today = date.today()
+    succeeded, errors = 0, []
+
+    for aid in animal_ids:
+        animal = farmer.animals.filter(pk=aid).first() if str(aid).isdigit() else None
+        if not animal:
+            continue
+        try:
+            record_vaccination(batch_id=batch.pk, farmer_id=farmer.pk, animal_id=str(animal.pk))
+            if mock_b:
+                MockVaccination.objects.get_or_create(
+                    idempotency_key=f"batch-vacc-{batch.campaign.campaign_id}-{farmer.pk}-{animal.pk}",
+                    defaults={
+                        "farmer_id": farmer.pk,
+                        "animal_id": animal.pk,
+                        "campaign_id": batch.campaign.campaign_id,
+                        "batch": mock_b,
+                        "vaccination_date": today,
+                        "doses_administered": 1,
+                        "next_due_date": today + timedelta(days=180),
+                        "veterinarian_id": request.user.pk,
+                        "notes": "Batch herd vaccination",
+                    },
+                )
+            succeeded += 1
+        except VaccinationValidationError as exc:
+            errors.append(f"#{animal.tag_number}: {exc}")
+
+    if succeeded:
+        messages.success(
+            request,
+            _("%(n)s animal(aux) vacciné(s) avec succès (solde restant du lot : %(rem)s doses).")
+            % {"n": succeeded, "rem": batch.doses_remaining},
+        )
+    for err in errors:
+        messages.warning(request, err)
+    return redirect("farmer_detail", pk=farmer.pk)
 
 
 @vet_required

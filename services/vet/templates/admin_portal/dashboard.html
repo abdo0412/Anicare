@@ -1,6 +1,70 @@
 {% extends "base.html" %}{% load i18n %}
 {% block heading %}{% trans "Tableau de bord Administrateur" %}{% endblock %}
 {% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <form method="get" class="row" style="flex:1;margin:0">
+      <div class="field inline" style="flex:2">
+        <label for="admin-q">{% trans "Recherche globale (agriculteurs, cliniques, campagnes, utilisateurs)" %}</label>
+        <input id="admin-q" name="q" value="{{ q }}" placeholder="{% trans 'Rechercher par nom, wilaya, téléphone...' %}">
+      </div>
+      <button class="btn">{% trans "Rechercher" %}</button>
+      {% if q %}<a class="btn2" href="{% url 'admin_dashboard' %}">{% trans "Effacer" %}</a>{% endif %}
+    </form>
+    <div class="row" style="gap:8px">
+      <a class="btn2" href="{% url 'admin_export_csv' %}">{% trans "Exporter bilan CSV" %}</a>
+      <form method="post" action="{% url 'admin_seed_demo' %}" style="margin:0">
+        {% csrf_token %}
+        <button type="submit" class="btn2">{% trans "Synchroniser données démo" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if search_results %}
+<div class="card">
+  <h2>{% trans "Résultats de recherche pour" %} « {{ q }} »</h2>
+  <div class="grid2">
+    <div>
+      <strong>{% trans "Agriculteurs" %} ({{ search_results.farmers|length }})</strong>
+      <ul>
+        {% for f in search_results.farmers %}
+          <li><a href="{% url 'farmer_detail' f.pk %}">{{ f.full_name }}</a> — {{ f.wilaya }} ({{ f.phone }})</li>
+        {% empty %}
+          <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+      <strong>{% trans "Cliniques" %} ({{ search_results.clinics|length }})</strong>
+      <ul>
+        {% for c in search_results.clinics %}
+          <li>{{ c.name }} ({{ c.wilaya }})</li>
+        {% empty %}
+          <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <strong>{% trans "Campagnes" %} ({{ search_results.campaigns|length }})</strong>
+      <ul>
+        {% for c in search_results.campaigns %}
+          <li><a href="{% url 'campaign_detail' c.pk %}">{{ c.name }}</a> ({{ c.status }})</li>
+        {% empty %}
+          <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+      <strong>{% trans "Utilisateurs" %} ({{ search_results.users|length }})</strong>
+      <ul>
+        {% for u in search_results.users %}
+          <li>{{ u.username }} ({{ u.email|default:"—" }})</li>
+        {% empty %}
+          <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <div class="stats">
   <div class="stat"><b>{{ kpis.pending_registrations }}</b>{% trans "Inscriptions en attente" %}</div>
   <div class="stat"><b>{{ kpis.clinics }}</b>{% trans "Cliniques" %}</div>
