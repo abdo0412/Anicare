@@ -107,7 +107,7 @@
     border: 2px solid rgba(27, 107, 74, 0.16);
     border-radius: 24px;
     padding: 28px 24px 24px;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     overflow: hidden;
     display: flex;
@@ -136,7 +136,6 @@
     }
   }
 
-  /* Top decorative accent bar on each card */
   .role-card::before {
     content: "";
     position: absolute;
@@ -146,7 +145,6 @@
     opacity: 0.45;
     transition: height 0.3s ease, opacity 0.3s ease;
   }
-  /* Subtle radial glow inside card on hover */
   .role-card::after {
     content: "";
     position: absolute;
@@ -171,7 +169,6 @@
     transform: scale(1.35);
   }
 
-  /* Selected / Active Role Card State */
   .role-card.is-selected {
     background: linear-gradient(160deg, #0D3524 0%, #16593E 58%, #0F766E 100%);
     border-color: #34D399;
@@ -195,7 +192,6 @@
     transform: translateY(-5px) scale(1);
   }
 
-  /* Click burst animation */
   .role-card.burst-anim {
     animation: cardSelectPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -205,7 +201,6 @@
     100% { transform: translateY(-6px) scale(1.02); }
   }
 
-  /* Icon Orb & Check Badge */
   .role-card-top {
     display: flex;
     align-items: center;
@@ -352,7 +347,6 @@
     transform: translateX(5px);
   }
 
-  /* Compact Docked Mode once a card is clicked */
   .role-cards-grid.docked {
     margin-bottom: 24px;
   }
@@ -538,7 +532,6 @@
     color: #2B5440;
   }
 
-  /* Selected File Preview inside the Upload Box */
   .file-selected-card {
     display: none;
     margin-top: 16px;
@@ -581,9 +574,9 @@
       <span>AniCare</span>
     </a>
     <div class="row" style="align-items:center;gap:10px">
-      <a class="btn2" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
-      <a class="btn2" href="{% url 'home' %}">{% trans "Page d'accueil" %}</a>
-      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+      <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}تسجيل الدخول{% else %}Sign in{% endif %}</a>
+      <a class="btn2" href="{% url 'home' %}">{% if LANG == 'ar' %}الصفحة الرئيسية{% else %}Home Page{% endif %}</a>
+      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="Language">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
         <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
@@ -596,16 +589,22 @@
     <div class="reg-hero">
       <div class="reg-step-pill">
         <span class="reg-step-dot"></span>
-        <span id="step-indicator-text">{% trans "Étape 1 sur 2 · Choisissez votre profil" %}</span>
+        <span id="step-indicator-text">
+          {% if LANG == 'ar' %}الخطوة 1 من 2 · اختر صفتك{% else %}Step 1 of 2 · Choose Your Role{% endif %}
+        </span>
       </div>
-      <h1 id="reg-main-title">{% trans "Qui êtes-vous sur AniCare ?" %}</h1>
-      <p id="reg-main-subtitle">{% trans "Sélectionnez votre carte ci-dessous. Votre formulaire personnalisé s'ouvrira automatiquement avec les champs adaptés." %}</p>
+      <h1 id="reg-main-title">
+        {% if LANG == 'ar' %}اختر حسابك في AniCare{% else %}Who are you registering as?{% endif %}
+      </h1>
+      <p id="reg-main-subtitle">
+        {% if LANG == 'ar' %}انقر على البطاقة المناسبة لك أدناه ليفتح نموذج التسجيل المخصص لك تلقائياً.{% else %}Pick your card below. Your tailored registration form will animate open with the exact fields for your role.{% endif %}
+      </p>
     </div>
 
     {% if errors.role %}<div class="msg error" style="margin-bottom:18px">{{ errors.role }}</div>{% endif %}
 
     <!-- STEP 1: 3 Interactive Role Cards Side-by-Side -->
-    <div class="role-cards-grid" id="role-cards-grid" role="tablist" aria-label="{% trans 'Choisir votre profil' %}">
+    <div class="role-cards-grid" id="role-cards-grid" role="tablist" aria-label="Choose your role">
 
       <!-- Card 1: FARMER / BREEDER -->
       <div class="role-card" data-role="farmer" role="tab" tabindex="0" onclick="chooseRoleCard('farmer', true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseRoleCard('farmer', true);}">
@@ -619,17 +618,19 @@
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% trans "Élevage & Cheptel" %}</span>
-          <h2>{% trans "Agriculteur / Éleveur" %}</h2>
-          <p class="role-card-desc">{% trans "Gérez votre exploitation, suivez le carnet sanitaire de vos animaux et prenez rendez-vous avec votre vétérinaire." %}</p>
+          <span class="role-card-tag">{% if LANG == 'ar' %}مزرعة ومواشي{% else %}Livestock & Farm{% endif %}</span>
+          <h2>{% if LANG == 'ar' %}فلاح / مربي مواشي{% else %}Farmer / Breeder{% endif %}</h2>
+          <p class="role-card-desc">
+            {% if LANG == 'ar' %}تابع دفتر التلقيح الرقمي لقطيعك، واستخرج شهادات الحيوانات، واحجز مواعيد مع الطبيب البيطري.{% else %}Manage your farm herd, track your digital vaccination booklet, download animal health certificates, and book vet visits.{% endif %}
+          </p>
           <ul class="role-perks">
-            <li><span class="role-perk-dot">✓</span> {% trans "Carnet de vaccination numérique" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Certificats PDF par animal" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Aucune licence requise" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}دفتر تلقيح رقمي للقطيع{% else %}Digital herd vaccination booklet{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}شهادات صحية PDF لكل حيوان{% else %}Individual animal PDF certificates{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}لا يتطلب رخصة مهنية{% else %}No professional license required{% endif %}</li>
           </ul>
         </div>
         <div class="role-card-cta">
-          <span class="cta-label">{% trans "Je suis Agriculteur" %}</span>
+          <span class="cta-label">{% if LANG == 'ar' %}أنا فلاح / مربي{% else %}Choose Farmer{% endif %}</span>
           <span class="role-card-arrow">→</span>
         </div>
       </div>
@@ -647,17 +648,19 @@
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% trans "Cabinet & Structure" %}</span>
-          <h2>{% trans "Clinique Vétérinaire" %}</h2>
-          <p class="role-card-desc">{% trans "Inscrivez votre cabinet ou clinique vétérinaire pour coordonner les campagnes et rattacher les éleveurs de votre Wilaya." %}</p>
+          <span class="role-card-tag">{% if LANG == 'ar' %}عيادة ومؤسسة{% else %}Cabinet & Facility{% endif %}</span>
+          <h2>{% if LANG == 'ar' %}عيادة بيطرية{% else %}Veterinary Clinic{% endif %}</h2>
+          <p class="role-card-desc">
+            {% if LANG == 'ar' %}سجل عيادتك البيطرية لتنسيق حملات التلقيح وإدارة مخزون اللقاحات وربط الفلاحين في ولايتك.{% else %}Register your veterinary clinic or cabinet to coordinate regional campaigns, vaccine stock lots, and local farmers.{% endif %}
+          </p>
           <ul class="role-perks">
-            <li><span class="role-perk-dot">✓</span> {% trans "Gestion des stocks & lots de vaccins" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Rattachement des éleveurs locaux" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Scan d'autorisation du cabinet requis" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}إدارة مخزون وحصص اللقاحات{% else %}Vaccine batch & stock management{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}ربط الفلاحين بالعيادة{% else %}Local farmer clinic affiliation{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}يتطلب رفع شهادة اعتماد العيادة{% else %}Requires clinic authorization scan{% endif %}</li>
           </ul>
         </div>
         <div class="role-card-cta">
-          <span class="cta-label">{% trans "Je représente une Clinique" %}</span>
+          <span class="cta-label">{% if LANG == 'ar' %}تسجيل عيادة بيطرية{% else %}Choose Clinic{% endif %}</span>
           <span class="role-card-arrow">→</span>
         </div>
       </div>
@@ -675,35 +678,37 @@
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% trans "Praticien Agréé" %}</span>
-          <h2>{% trans "Vétérinaire" %}</h2>
-          <p class="role-card-desc">{% trans "Exercez sur le terrain, enregistrez les vaccinations de cheptel, gérez les recensements et générez les rapports officiels." %}</p>
+          <span class="role-card-tag">{% if LANG == 'ar' %}ممارس معتمد{% else %}Licensed Practitioner{% endif %}</span>
+          <h2>{% if LANG == 'ar' %}طبيب بيطري{% else %}Veterinarian{% endif %}</h2>
+          <p class="role-card-desc">
+            {% if LANG == 'ar' %}سجل عمليات التلقيح الميدانية، وأجرِ الإحصاء، واستخرج التقارير الرسمية (الملحق 1 و FP6).{% else %}Run field vaccination campaigns, record herd censuses, manage vaccine doses, and generate official FP6 & Annex 1 reports.{% endif %}
+          </p>
           <ul class="role-perks">
-            <li><span class="role-perk-dot">✓</span> {% trans "Campagnes & registre de vaccination" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Rapports officiels & Annexe 1 PDF" %}</li>
-            <li><span class="role-perk-dot">✓</span> {% trans "Scan du certificat / diplôme requis" %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}سجل التلقيح والحملات الميدانية{% else %}Campaigns & batch vaccination ledger{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}تقارير رسمية PDF و CSV{% else %}Official PDF & CSV sanitary reports{% endif %}</li>
+            <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}يتطلب رفع نسخة من الشهادة البيطرية{% else %}Requires veterinary certificate scan{% endif %}</li>
           </ul>
         </div>
         <div class="role-card-cta">
-          <span class="cta-label">{% trans "Je suis Vétérinaire" %}</span>
+          <span class="cta-label">{% if LANG == 'ar' %}أنا طبيب بيطري{% else %}Choose Veterinarian{% endif %}</span>
           <span class="role-card-arrow">→</span>
         </div>
       </div>
 
     </div>
 
-    <!-- STEP 2: Animated Unfolding Form Stage (Hidden until user clicks a card, or shown immediately if form had validation errors) -->
+    <!-- STEP 2: Animated Unfolding Form Stage -->
     <div class="form-stage" id="form-stage">
       <div class="form-stage-header">
         <div class="selected-role-banner">
           <div class="selected-role-badge" id="banner-icon">✓</div>
           <div>
-            <h3 id="banner-title">{% trans "Inscription Vétérinaire" %}</h3>
-            <p id="banner-desc">{% trans "Complétez vos informations ci-dessous. Vous pouvez cliquer sur une autre carte ci-dessus pour changer de profil." %}</p>
+            <h3 id="banner-title">{% if LANG == 'ar' %}تسجيل طبيب بيطري{% else %}Veterinarian Registration{% endif %}</h3>
+            <p id="banner-desc">{% if LANG == 'ar' %}أكمل بياناتك أدناه. يمكنك النقر على أي بطاقة في الأعلى لتغيير صفتك.{% else %}Complete your details below. You can click another card above at any time to switch roles.{% endif %}</p>
           </div>
         </div>
         <button type="button" class="btn2" onclick="resetToCardsView()">
-          ← {% trans "Voir les 3 cartes en grand" %}
+          ← {% if LANG == 'ar' %}عرض البطاقات الثلاث بحجم كبير{% else %}Back to Full Role Cards{% endif %}
         </button>
       </div>
 
@@ -712,36 +717,38 @@
         <input type="hidden" id="id_role" name="role" value="{{ data.role|default:'vet' }}">
 
         <!-- Common Account & Contact Information -->
-        <div class="reg-section-badge">{% trans "1. Identifiants du compte & coordonnées" %}</div>
+        <div class="reg-section-badge">
+          {% if LANG == 'ar' %}1. معلومات الحساب والاتصال{% else %}1. Account Credentials & Contact Details{% endif %}
+        </div>
         <div class="grid2">
           <div class="field">
-            <label for="id_username">{% trans "Nom d'utilisateur" %} *</label>
-            <input id="id_username" name="username" value="{{ data.username }}" placeholder="ex: dr_amine ou karim_farm" required>
+            <label for="id_username">{% if LANG == 'ar' %}اسم المستخدم{% else %}Username{% endif %} *</label>
+            <input id="id_username" name="username" value="{{ data.username }}" placeholder="e.g. dr_amine or karim_farm" required>
             {% if errors.username %}<div class="errorlist">{{ errors.username }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_password">{% trans "Mot de passe" %} *</label>
-            <input id="id_password" type="password" name="password" placeholder="6+ caractères" required>
+            <label for="id_password">{% if LANG == 'ar' %}كلمة المرور{% else %}Password{% endif %} *</label>
+            <input id="id_password" type="password" name="password" placeholder="6+ characters" required>
             {% if errors.password %}<div class="errorlist">{{ errors.password }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_full_name" id="lbl_full_name">{% trans "Nom complet" %} *</label>
-            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" placeholder="{% trans 'Votre nom et prénom (ou nom du responsable)' %}" required>
+            <label for="id_full_name" id="lbl_full_name">{% if LANG == 'ar' %}الاسم الكامل{% else %}Full Name{% endif %} *</label>
+            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" placeholder="{% if LANG == 'ar' %}الاسم واللقب{% else %}Enter your full name{% endif %}" required>
             {% if errors.full_name %}<div class="errorlist">{{ errors.full_name }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_wilaya">{% trans "Wilaya" %} *</label>
-            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="ex: Boumerdès, Blida, Sétif, Alger..." required>
+            <label for="id_wilaya">{% if LANG == 'ar' %}الولاية{% else %}Wilaya / Province{% endif %} *</label>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="e.g. Boumerdès, Blida, Sétif, Algiers..." required>
             {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_phone">{% trans "Téléphone" %} *</label>
+            <label for="id_phone">{% if LANG == 'ar' %}رقم الهاتف{% else %}Phone Number{% endif %} *</label>
             <input id="id_phone" name="phone" value="{{ data.phone }}" placeholder="0550 12 34 56" required>
             {% if errors.phone %}<div class="errorlist">{{ errors.phone }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_email">{% trans "Adresse e-mail" %}</label>
-            <input id="id_email" type="email" name="email" value="{{ data.email }}" placeholder="contact@exemple.dz">
+            <label for="id_email">{% if LANG == 'ar' %}البريد الإلكتروني{% else %}Email Address{% endif %}</label>
+            <input id="id_email" type="email" name="email" value="{{ data.email }}" placeholder="contact@example.dz">
           </div>
         </div>
 
@@ -753,26 +760,30 @@
 
         <!-- Role Section: VETERINARIAN & CLINIC -->
         <div id="section-vet-clinic">
-          <div class="reg-section-badge" id="vet-panel-heading">{% trans "2. Dossier professionnel & ajout du certificat" %}</div>
+          <div class="reg-section-badge" id="vet-panel-heading">
+            {% if LANG == 'ar' %}2. الملف المهني ورفع الشهادة الممسوحة{% else %}2. Professional Credentials & Certificate Scan{% endif %}
+          </div>
           <div class="grid2">
             <div class="field">
-              <label for="id_license" id="lbl_license">{% trans "N° d'agrément vétérinaire" %} *</label>
-              <input id="id_license" name="license_number" value="{{ data.license_number }}" placeholder="ex: DZ-VET-2025-142">
+              <label for="id_license" id="lbl_license">{% if LANG == 'ar' %}رقم الاعتماد البيطري{% else %}Veterinary License Number{% endif %} *</label>
+              <input id="id_license" name="license_number" value="{{ data.license_number }}" placeholder="e.g. DZ-VET-2025-142">
             </div>
             <div class="field">
-              <label for="id_clinic_vet" id="lbl_clinic_vet">{% trans "Clinique d'exercice / Nom du cabinet" %}</label>
-              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="ex: Clinique Vétérinaire Boumerdès">
+              <label for="id_clinic_vet" id="lbl_clinic_vet">{% if LANG == 'ar' %}العيادة البيطرية{% else %}Practice Clinic / Cabinet Name{% endif %}</label>
+              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="e.g. Clinique Vétérinaire Boumerdès">
             </div>
           </div>
 
           <div class="field" id="field-specialty">
-            <label for="id_specialty">{% trans "Spécialité / Domaine d'intervention" %}</label>
-            <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% trans 'ex: Pathologie des ruminants, Campagnes de vaccination, Mixte...' %}">
+            <label for="id_specialty">{% if LANG == 'ar' %}التخصص البيطري{% else %}Veterinary Specialty / Field of Practice{% endif %}</label>
+            <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% if LANG == 'ar' %}مثال: طب المجترات، حملات التلقيح...{% else %}e.g. Ruminant Pathology, Sanitary Campaigns, Mixed Rural Practice...{% endif %}">
           </div>
 
           <!-- Dedicated "Add File" Box -->
           <div class="field" style="margin-top:16px">
-            <label for="id_cert_file" id="lbl_cert_file" style="font-size:14px">{% trans "Scan du certificat d'agrément ou diplôme vétérinaire" %} *</label>
+            <label for="id_cert_file" id="lbl_cert_file" style="font-size:14px">
+              {% if LANG == 'ar' %}نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري{% else %}Scanned Veterinary Certificate or Diploma (Image / PDF){% endif %} *
+            </label>
             <div class="file-upload-box" id="file-upload-box"
                  onclick="document.getElementById('id_cert_file').click()"
                  ondragover="event.preventDefault();this.classList.add('dragover')"
@@ -788,8 +799,12 @@
                     <line x1="12" y1="3" x2="12" y2="15"></line>
                   </svg>
                 </div>
-                <div class="file-upload-title">{% trans "Ajoutez le scan de votre certificat" %}</div>
-                <div class="file-upload-sub">{% trans "Glissez-déposez votre fichier ici ou cliquez sur le bouton ci-dessous pour parcourir vos fichiers" %}</div>
+                <div class="file-upload-title">
+                  {% if LANG == 'ar' %}أضف ملف الشهادة الممسوحة ضوئياً{% else %}Upload Your Scanned Certificate{% endif %}
+                </div>
+                <div class="file-upload-sub">
+                  {% if LANG == 'ar' %}اسحب الملف إلى هنا أو انقر على الزر أدناه لاختيار ملف من جهازك{% else %}Drag & drop your scan here, or click the button below to browse your files{% endif %}
+                </div>
                 <span class="file-add-btn">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -797,27 +812,27 @@
                     <line x1="12" y1="18" x2="12" y2="12"></line>
                     <line x1="9" y1="15" x2="15" y2="15"></line>
                   </svg>
-                  {% trans "+ Ajouter un fichier (Parcourir)" %}
+                  {% if LANG == 'ar' %}+ إضافة ملف (تصفح الملفات){% else %}+ Add File (Browse Computer){% endif %}
                 </span>
                 <div class="file-format-pills">
                   <span>JPG / PNG</span>
                   <span>PDF</span>
                   <span>SVG</span>
-                  <span>{% trans "Max 5 Mo · Vérifié par l'administrateur" %}</span>
+                  <span>{% if LANG == 'ar' %}الحد الأقصى 5 ميغابايت · يظهر للمدير للموافقة{% else %}Max 5 MB · Reviewed by Admin in Dashboard{% endif %}</span>
                 </div>
               </div>
 
               <div class="file-selected-card" id="cert-preview-wrap" onclick="event.stopPropagation()">
                 <div class="file-selected-header">
-                  <div style="display:flex;align-items:center;gap:10px;text-align:left">
-                    <span class="tag ok">{% trans "Fichier ajouté ✓" %}</span>
+                  <div style="display:flex;align-items:center;gap:10px;text-align:start">
+                    <span class="tag ok">{% if LANG == 'ar' %}تم إرفاق الملف ✓{% else %}File Attached ✓{% endif %}</span>
                     <strong id="cert-filename" style="color:#0D3524;font-size:14px"></strong>
                   </div>
                   <button type="button" class="btn2" style="min-height:34px;padding:0 12px;font-size:12.5px" onclick="document.getElementById('id_cert_file').click()">
-                    {% trans "Changer de fichier" %}
+                    {% if LANG == 'ar' %}تغيير الملف{% else %}Change File{% endif %}
                   </button>
                 </div>
-                <img id="cert-preview-img" alt="Aperçu du certificat" style="max-height:200px;max-width:100%;border-radius:10px;border:1px solid #C5DDD0;display:none;margin:12px auto 0">
+                <img id="cert-preview-img" alt="Certificate preview" style="max-height:200px;max-width:100%;border-radius:10px;border:1px solid #C5DDD0;display:none;margin:12px auto 0">
               </div>
             </div>
             {% if errors.certificate_file %}<div class="errorlist" style="margin-top:6px">{{ errors.certificate_file }}</div>{% endif %}
@@ -826,31 +841,33 @@
 
         <!-- Role Section: FARMER -->
         <div id="section-farmer" style="display:none">
-          <div class="reg-section-badge">{% trans "2. Informations sur l'exploitation agricole & le cheptel" %}</div>
+          <div class="reg-section-badge">
+            {% if LANG == 'ar' %}2. معلومات المزرعة والقطيع{% else %}2. Farm & Livestock Information{% endif %}
+          </div>
           <div class="grid2">
             <div class="field">
-              <label for="id_farm_address">{% trans "Adresse / Lieu-dit de l'exploitation" %} *</label>
-              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% trans 'ex: Zone agricole Zemouri, Boumerdès' %}">
+              <label for="id_farm_address">{% if LANG == 'ar' %}عنوان المزرعة / المستثمرة{% else %}Farm / Holding Address{% endif %} *</label>
+              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% if LANG == 'ar' %}مثال: المنطقة الفلاحية زموري، بومرداس{% else %}e.g. Agricultural Zone Zemouri, Boumerdès{% endif %}">
             </div>
             <div class="field">
-              <label for="id_clinic_farmer">{% trans "Clinique vétérinaire de rattachement" %}</label>
-              <input id="id_clinic_farmer" list="clinics-list" value="{{ data.clinic_name }}" placeholder="{% trans 'Choisissez votre clinique' %}" oninput="document.getElementById('id_clinic_vet').value=this.value">
+              <label for="id_clinic_farmer">{% if LANG == 'ar' %}العيادة البيطرية المعتمدة{% else %}Preferred Veterinary Clinic{% endif %}</label>
+              <input id="id_clinic_farmer" list="clinics-list" value="{{ data.clinic_name }}" placeholder="{% if LANG == 'ar' %}اختر عيادتك{% else %}Select your local clinic{% endif %}" oninput="document.getElementById('id_clinic_vet').value=this.value">
             </div>
             <div class="field">
-              <label for="id_livestock_species">{% trans "Espèces principales élevées" %}</label>
-              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="ex: Bovin, Ovin, Caprin">
+              <label for="id_livestock_species">{% if LANG == 'ar' %}أنواع المواشي الرئيسية{% else %}Main Livestock Species Raised{% endif %}</label>
+              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="{% if LANG == 'ar' %}أبقار، أغنام، ماعز{% else %}e.g. Cattle (Bovin), Sheep (Ovin), Goats (Caprin){% endif %}">
             </div>
             <div class="field">
-              <label for="id_herd_size">{% trans "Effectif approximatif du cheptel (têtes)" %}</label>
-              <input id="id_herd_size" type="number" min="1" name="herd_size" value="{{ data.herd_size }}" placeholder="ex: 35">
+              <label for="id_herd_size">{% if LANG == 'ar' %}عدد الرؤوس التقريبي{% else %}Approximate Herd Size (Head Count){% endif %}</label>
+              <input id="id_herd_size" type="number" min="1" name="herd_size" value="{{ data.herd_size }}" placeholder="e.g. 35">
             </div>
           </div>
         </div>
 
         <div class="row" style="margin-top:24px;padding-top:18px;border-top:1px solid #E3EFE8;justify-content:space-between">
-          <a class="btn2" href="{% url 'login' %}">{% trans "Retour à la connexion" %}</a>
+          <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}العودة لتسجيل الدخول{% else %}Back to Sign In{% endif %}</a>
           <button class="btn" style="min-width:240px;min-height:46px;font-size:15px">
-            {% trans "Envoyer ma demande d'inscription →" %}
+            {% if LANG == 'ar' %}إرسال طلب التسجيل →{% else %}Submit Registration Request →{% endif %}
           </button>
         </div>
       </form>
@@ -859,18 +876,19 @@
 </div>
 
 <script>
+var IS_AR = "{{ LANG }}" === "ar";
 var ROLE_META = {
   farmer: {
-    title: "{% trans 'Inscription Agriculteur / Éleveur' %}",
-    desc: "{% trans 'Accédez à votre carnet de vaccination numérique et au suivi sanitaire de votre troupeau.' %}"
+    title: IS_AR ? "تسجيل فلاح / مربي مواشي" : "Farmer / Breeder Registration",
+    desc: IS_AR ? "احصل على دفتر التلقيح الرقمي لقطيعك وتابع صحة حيواناتك." : "Access your digital herd vaccination booklet, animal health certificates, and vet appointment requests."
   },
   clinic: {
-    title: "{% trans 'Inscription Clinique Vétérinaire' %}",
-    desc: "{% trans 'Enregistrez votre structure vétérinaire et joignez votre autorisation d\'ouverture.' %}"
+    title: IS_AR ? "تسجيل عيادة بيطرية" : "Veterinary Clinic Registration",
+    desc: IS_AR ? "سجل عيادتك البيطرية وأرفق وثيقة الاعتماد للموافقة عليها." : "Register your veterinary clinic facility and upload your cabinet authorization scan."
   },
   vet: {
-    title: "{% trans 'Inscription Vétérinaire Praticien' %}",
-    desc: "{% trans 'Renseignez votre N° d\'agrément et ajoutez le scan de votre certificat pour validation par l\'administrateur.' %}"
+    title: IS_AR ? "تسجيل طبيب بيطري ممارس" : "Veterinarian Registration",
+    desc: IS_AR ? "أدخل رقم الاعتماد وأضف نسخة من شهادتك البيطرية ليراجعها المدير في لوحة التحكم." : "Provide your license number and upload your scanned certificate for Administrator review."
   }
 };
 
@@ -890,13 +908,11 @@ function chooseRoleCard(role, animateOpen) {
     }
   });
 
-  // Update Step Pill & Header
   var stepText = document.getElementById("step-indicator-text");
   if (stepText) {
-    stepText.textContent = "{% trans 'Étape 2 sur 2 · Complétez votre dossier' %}";
+    stepText.textContent = IS_AR ? "الخطوة 2 من 2 · أكمل معلوماتك" : "Step 2 of 2 · Complete Your Profile";
   }
 
-  // Update Role Sections
   var vetClinicSec = document.getElementById("section-vet-clinic");
   var farmerSec = document.getElementById("section-farmer");
   var specField = document.getElementById("field-specialty");
@@ -907,28 +923,26 @@ function chooseRoleCard(role, animateOpen) {
   if (role === "farmer") {
     vetClinicSec.style.display = "none";
     farmerSec.style.display = "block";
-    lblFullName.textContent = "{% trans 'Nom complet de l\'éleveur' %} *";
+    lblFullName.textContent = IS_AR ? "الاسم الكامل للفلاح *" : "Farmer Full Name *";
   } else {
     vetClinicSec.style.display = "block";
     farmerSec.style.display = "none";
     specField.style.display = (role === "vet") ? "block" : "none";
     if (role === "clinic") {
-      lblFullName.textContent = "{% trans 'Nom du responsable de la clinique' %} *";
-      lblLicense.textContent = "{% trans 'N° d\'autorisation du cabinet vétérinaire' %} *";
-      lblCert.textContent = "{% trans 'Scan de l\'agrément d\'ouverture de la clinique (Image ou PDF)' %} *";
+      lblFullName.textContent = IS_AR ? "اسم مسؤول العيادة *" : "Clinic Director Full Name *";
+      lblLicense.textContent = IS_AR ? "رقم ترخيص العيادة البيطرية *" : "Clinic Authorization Number *";
+      lblCert.textContent = IS_AR ? "نسخة من ترخيص فتح العيادة (صورة أو PDF) *" : "Scanned Clinic Authorization Certificate (Image or PDF) *";
     } else {
-      lblFullName.textContent = "{% trans 'Nom complet du Docteur Vétérinaire' %} *";
-      lblLicense.textContent = "{% trans 'N° d\'agrément vétérinaire' %} *";
-      lblCert.textContent = "{% trans 'Scan du certificat d\'agrément ou diplôme vétérinaire (Image ou PDF)' %} *";
+      lblFullName.textContent = IS_AR ? "الاسم الكامل للطبيب البيطري *" : "Doctor of Veterinary Medicine Full Name *";
+      lblLicense.textContent = IS_AR ? "رقم الاعتماد البيطري *" : "Veterinary License Number *";
+      lblCert.textContent = IS_AR ? "نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري *" : "Scanned Veterinary Certificate or Diploma (Image or PDF) *";
     }
   }
 
-  // Update Banner
   var meta = ROLE_META[role] || ROLE_META.vet;
   document.getElementById("banner-title").textContent = meta.title;
   document.getElementById("banner-desc").textContent = meta.desc;
 
-  // Reveal Form Stage with unfold animation
   var stage = document.getElementById("form-stage");
   stage.classList.remove("is-open");
   void stage.offsetWidth;
@@ -948,7 +962,7 @@ function resetToCardsView() {
     card.classList.remove("is-selected", "burst-anim");
   });
   document.getElementById("form-stage").classList.remove("is-open");
-  document.getElementById("step-indicator-text").textContent = "{% trans 'Étape 1 sur 2 · Choisissez votre profil' %}";
+  document.getElementById("step-indicator-text").textContent = IS_AR ? "الخطوة 1 من 2 · اختر صفتك" : "Step 1 of 2 · Choose Your Role";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -959,7 +973,7 @@ function previewCert(input) {
   if (input.files && input.files[0]) {
     var f = input.files[0];
     wrap.style.display = "block";
-    fname.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " Ko)";
+    fname.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)";
     if (f.type.indexOf("image/") === 0) {
       var reader = new FileReader();
       reader.onload = function(e) {
@@ -984,7 +998,6 @@ function handleFileDrop(e) {
   }
 }
 
-// If server returned validation errors, auto-open the form stage on the submitted role
 {% if errors %}
   chooseRoleCard("{{ data.role|default:'vet' }}", false);
 {% endif %}

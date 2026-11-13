@@ -5,17 +5,17 @@
   <div class="row" style="justify-content:space-between;align-items:flex-end">
     <form method="get" class="row" style="flex:1;margin:0">
       <div class="field inline" style="flex:2">
-        <label for="admin-q">{% trans "Recherche globale (agriculteurs, cliniques, campagnes, utilisateurs)" %}</label>
-        <input id="admin-q" name="q" value="{{ q }}" placeholder="{% trans 'Rechercher par nom, wilaya, téléphone...' %}">
+        <label for="admin-q">{% if LANG == 'ar' %}بحث شامل (فلاحين، عيادات، حملات، مستخدمين){% else %}Global Search (farmers, clinics, campaigns, users){% endif %}</label>
+        <input id="admin-q" name="q" value="{{ q }}" placeholder="{% if LANG == 'ar' %}ابحث بالاسم أو الولاية أو الهاتف...{% else %}Search by name, wilaya, phone...{% endif %}">
       </div>
-      <button class="btn">{% trans "Rechercher" %}</button>
-      {% if q %}<a class="btn2" href="{% url 'admin_dashboard' %}">{% trans "Effacer" %}</a>{% endif %}
+      <button class="btn">{% if LANG == 'ar' %}بحث{% else %}Search{% endif %}</button>
+      {% if q %}<a class="btn2" href="{% url 'admin_dashboard' %}">{% if LANG == 'ar' %}مسح{% else %}Clear{% endif %}</a>{% endif %}
     </form>
     <div class="row" style="gap:8px">
-      <a class="btn2" href="{% url 'admin_export_csv' %}">{% trans "Exporter bilan CSV" %}</a>
+      <a class="btn2" href="{% url 'admin_export_csv' %}">{% if LANG == 'ar' %}تصدير الملخص CSV{% else %}Export Summary CSV{% endif %}</a>
       <form method="post" action="{% url 'admin_seed_demo' %}" style="margin:0">
         {% csrf_token %}
-        <button type="submit" class="btn2">{% trans "Synchroniser données démo" %}</button>
+        <button type="submit" class="btn2">{% if LANG == 'ar' %}مزامنة بيانات التجربة{% else %}Sync Demo Data{% endif %}</button>
       </form>
     </div>
   </div>
@@ -87,7 +87,7 @@
             <th>{% trans "Nom complet" %}</th>
             <th>{% trans "Rôle" %}</th>
             <th>{% trans "Wilaya" %}</th>
-            <th>{% trans "Dossier / Certificat" %}</th>
+            <th>{% if LANG == 'ar' %}الملف / الشهادة{% else %}Credentials / Certificate{% endif %}</th>
             <th>{% trans "Actions" %}</th>
           </tr>
         </thead>
@@ -102,13 +102,13 @@
               <td>{{ r.wilaya }}</td>
               <td>
                 {% if r.role == "farmer" %}
-                  <span class="muted">{{ r.livestock_species|default:"Bovin / Ovin" }}{% if r.herd_size %} (~{{ r.herd_size }}){% endif %}</span>
+                  <span class="muted">{{ r.livestock_species|default:"Cattle / Sheep" }}{% if r.herd_size %} (~{{ r.herd_size }}){% endif %}</span>
                 {% else %}
                   <div><code>{{ r.license_number|default:"—" }}</code></div>
                   {% if r.certificate_data %}
                     <button type="button" class="btn2" style="min-height:28px;padding:0 8px;font-size:12px;margin-top:4px"
                       onclick="openDashCertModal('{{ r.full_name|escapejs }}', '{{ r.license_number|default:''|escapejs }}', '{% url 'admin_registration_certificate' r.pk %}', '{{ r.certificate_mime|default:'image/svg+xml'|escapejs }}')">
-                      {% trans "Voir certificat" %}
+                      {% if LANG == 'ar' %}عرض الشهادة{% else %}View Certificate{% endif %}
                     </button>
                   {% endif %}
                 {% endif %}
@@ -206,8 +206,8 @@
         <div id="dash-cert-sub" class="muted"></div>
       </div>
       <div class="row" style="gap:8px">
-        <a id="dash-cert-link" class="btn2" href="#" target="_blank">{% trans "Ouvrir dans un nouvel onglet" %}</a>
-        <button type="button" class="btn" onclick="document.getElementById('dash-cert-modal').style.display='none'">{% trans "Fermer" %}</button>
+        <a id="dash-cert-link" class="btn2" href="#" target="_blank">{% if LANG == 'ar' %}فتح في نافذة جديدة{% else %}Open in New Tab{% endif %}</a>
+        <button type="button" class="btn" onclick="document.getElementById('dash-cert-modal').style.display='none'">{% if LANG == 'ar' %}إغلاق{% else %}Close{% endif %}</button>
       </div>
     </div>
     <div id="dash-cert-body" style="text-align:center;background:#F8FAF9;padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
@@ -217,7 +217,7 @@
 <script>
 function openDashCertModal(name, license, url, mime) {
   document.getElementById("dash-cert-title").textContent = name;
-  document.getElementById("dash-cert-sub").textContent = license ? ("N° d'agrément : " + license) : "";
+  document.getElementById("dash-cert-sub").textContent = license ? ("License: " + license) : "";
   document.getElementById("dash-cert-link").href = url;
   var body = document.getElementById("dash-cert-body");
   if (mime && mime.indexOf("pdf") !== -1) {

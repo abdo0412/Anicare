@@ -33,8 +33,8 @@
           <th>{% trans "Candidat" %}</th>
           <th>{% trans "Rôle" %}</th>
           <th>{% trans "Wilaya & Clinique" %}</th>
-          <th>{% trans "Dossier / Agrément / Exploitation" %}</th>
-          <th>{% trans "Certificat scanné" %}</th>
+          <th>{% if LANG == 'ar' %}الملف / الاعتماد / المزرعة{% else %}Credentials / Farm Details{% endif %}</th>
+          <th>{% if LANG == 'ar' %}الشهادة الممسوحة{% else %}Scanned Certificate{% endif %}</th>
           <th>{% trans "Statut" %}</th>
           <th>{% trans "Actions" %}</th>
         </tr>
@@ -54,11 +54,11 @@
             </td>
             <td>
               {% if r.role == "farmer" %}
-                <div><strong>{% trans "Espèces" %} :</strong> {{ r.livestock_species|default:"Bovin / Ovin" }}</div>
-                {% if r.herd_size %}<div class="muted">{% trans "Effectif" %} : ~{{ r.herd_size }} {% trans "têtes" %}</div>{% endif %}
+                <div><strong>{% if LANG == 'ar' %}المواشي{% else %}Species{% endif %}:</strong> {{ r.livestock_species|default:"Cattle / Sheep" }}</div>
+                {% if r.herd_size %}<div class="muted">{% if LANG == 'ar' %}القطيع{% else %}Herd size{% endif %}: ~{{ r.herd_size }}</div>{% endif %}
                 {% if r.farm_address %}<div class="muted">{{ r.farm_address }}</div>{% endif %}
               {% else %}
-                <div><strong>{% trans "Agrément" %} :</strong> <code>{{ r.license_number|default:"—" }}</code></div>
+                <div><strong>{% if LANG == 'ar' %}الاعتماد{% else %}License{% endif %}:</strong> <code>{{ r.license_number|default:"—" }}</code></div>
                 {% if r.specialty %}<div class="muted">{{ r.specialty }}</div>{% endif %}
               {% endif %}
             </td>
@@ -66,12 +66,12 @@
               {% if r.certificate_data %}
                 <button type="button" class="btn2" style="min-height:32px;padding:0 10px;font-size:12.5px"
                   onclick="openCertModal('{{ r.full_name|escapejs }}', '{{ r.license_number|default:''|escapejs }}', '{% url 'admin_registration_certificate' r.pk %}', '{{ r.certificate_mime|default:'image/svg+xml'|escapejs }}')">
-                  {% trans "Voir le certificat" %}
+                  {% if LANG == 'ar' %}عرض الشهادة{% else %}View Certificate{% endif %}
                 </button>
               {% elif r.role == "farmer" %}
-                <span class="muted">{% trans "Non requis (Agriculteur)" %}</span>
+                <span class="muted">{% if LANG == 'ar' %}غير مطلوب (فلاح){% else %}Not required (Farmer){% endif %}</span>
               {% else %}
-                <span class="tag low">{% trans "Aucun fichier joint" %}</span>
+                <span class="tag low">{% if LANG == 'ar' %}لا يوجد ملف{% else %}No file attached{% endif %}</span>
               {% endif %}
             </td>
             <td>
@@ -117,8 +117,8 @@
         <div id="cert-modal-sub" class="muted"></div>
       </div>
       <div class="row" style="gap:8px">
-        <a id="cert-modal-link" class="btn2" href="#" target="_blank">{% trans "Ouvrir dans un nouvel onglet" %}</a>
-        <button type="button" class="btn" onclick="closeCertModal()">{% trans "Fermer" %}</button>
+        <a id="cert-modal-link" class="btn2" href="#" target="_blank">{% if LANG == 'ar' %}فتح في نافذة جديدة{% else %}Open in New Tab{% endif %}</a>
+        <button type="button" class="btn" onclick="closeCertModal()">{% if LANG == 'ar' %}إغلاق{% else %}Close{% endif %}</button>
       </div>
     </div>
     <div id="cert-modal-body" style="text-align:center;background:#F8FAF9;padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
@@ -128,7 +128,7 @@
 <script>
 function openCertModal(name, license, url, mime) {
   document.getElementById("cert-modal-title").textContent = name;
-  document.getElementById("cert-modal-sub").textContent = license ? ("N° d'agrément : " + license) : "";
+  document.getElementById("cert-modal-sub").textContent = license ? ("License: " + license) : "";
   document.getElementById("cert-modal-link").href = url;
   var body = document.getElementById("cert-modal-body");
   if (mime && mime.indexOf("pdf") !== -1) {
