@@ -4,7 +4,7 @@
 <title>{% block title %}AniCare{% endblock %}</title>
 <link rel="manifest" href="{% static 'manifest.json' %}">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/vetpages.css' %}?v=20261113v3">
+<link rel="stylesheet" href="{% static 'css/vetpages.css' %}?v=20261114">
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <script src="{% static 'js/offline-queue.js' %}" defer></script>
 {% block extra_head %}{% endblock %}</head>
@@ -14,41 +14,41 @@
 <div class="shell">
   <aside class="side">
     <a href="{% url 'home' %}" class="logo">
-      <span class="logo-badge">AC</span>
+      <span class="logo-badge">🐄</span>
       <span>AniCare</span>
     </a>
     <nav class="nav" aria-label="{% trans 'Navigation' %}">
       {% if request.user.is_staff or request.user.is_superuser %}
         <div class="nav-section">{% trans "Espace Administrateur" %}</div>
-        <a href="{% url 'admin_dashboard' %}" class="{% if n == 'admin_dashboard' %}on{% endif %}">{% trans "Tableau de bord" %}</a>
-        <a href="{% url 'admin_registrations' %}" class="{% if n == 'admin_registrations' %}on{% endif %}">{% trans "Inscriptions en attente" %}</a>
-        <a href="{% url 'admin_users' %}" class="{% if n == 'admin_users' %}on{% endif %}">{% trans "Utilisateurs" %}</a>
-        <a href="{% url 'admin_clinics' %}" class="{% if n == 'admin_clinics' %}on{% endif %}">{% trans "Cliniques" %}</a>
-        <a href="{% url 'admin_platform_status' %}" class="{% if n == 'admin_platform_status' %}on{% endif %}">{% trans "État de la plateforme" %}</a>
+        <a href="{% url 'admin_dashboard' %}" class="{% if n == 'admin_dashboard' %}on{% endif %}">📊 {% trans "Tableau de bord" %}</a>
+        <a href="{% url 'admin_registrations' %}" class="{% if n == 'admin_registrations' %}on{% endif %}">📝 {% trans "Inscriptions en attente" %}</a>
+        <a href="{% url 'admin_users' %}" class="{% if n == 'admin_users' %}on{% endif %}">👥 {% trans "Utilisateurs" %}</a>
+        <a href="{% url 'admin_clinics' %}" class="{% if n == 'admin_clinics' %}on{% endif %}">🏥 {% trans "Cliniques" %}</a>
+        <a href="{% url 'admin_platform_status' %}" class="{% if n == 'admin_platform_status' %}on{% endif %}">🛡️ {% trans "État de la plateforme" %}</a>
         <div class="nav-section">{% trans "Opérations vétérinaires" %}</div>
-        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">{% trans "Rendez-vous & Demandes" %}</a>
-        <a href="{% url 'farmer_list' %}" class="{% if 'farmer_list' in n or 'farmer_detail' in n or 'farmer_create' in n or 'farmer_edit' in n or n == 'animal_create' %}on{% endif %}">{% trans "Agriculteurs" %}</a>
-        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">{% trans "Campagnes" %}</a>
-        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">{% trans "Vaccination" %}</a>
-        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">{% trans "Lots de vaccins" %}</a>
-        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">{% trans "Rapports" %}</a>
+        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">📅 {% trans "Rendez-vous & Demandes" %}</a>
+        <a href="{% url 'farmer_list' %}" class="{% if 'farmer_list' in n or 'farmer_detail' in n or 'farmer_create' in n or 'farmer_edit' in n or n == 'animal_create' %}on{% endif %}">🌾 {% trans "Agriculteurs" %}</a>
+        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">📢 {% trans "Campagnes" %}</a>
+        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">💉 {% trans "Vaccination" %}</a>
+        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">🧪 {% trans "Lots de vaccins" %}</a>
+        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">📄 {% trans "Rapports" %}</a>
       {% elif request.user.farmer_profile %}
         <div class="nav-section">{% trans "Espace Agriculteur" %}</div>
-        <a href="{% url 'farmer_booklet' %}" class="{% if n == 'farmer_booklet' or n == 'farmer_home' %}on{% endif %}">{% trans "Mon carnet de vaccination" %}</a>
-        <a href="{% url 'farmer_appointments' %}" class="{% if n == 'farmer_appointments' %}on{% endif %}">{% trans "Demander un vétérinaire" %}</a>
-        <a href="{% url 'farmer_animals' %}" class="{% if n == 'farmer_animals' %}on{% endif %}">{% trans "Mon cheptel (Animaux)" %}</a>
-        <a href="{% url 'farmer_profile' %}" class="{% if n == 'farmer_profile' %}on{% endif %}">{% trans "Mon profil" %}</a>
+        <a href="{% url 'farmer_booklet' %}" class="{% if n == 'farmer_booklet' or n == 'farmer_home' %}on{% endif %}">📖 {% trans "Mon carnet de vaccination" %}</a>
+        <a href="{% url 'farmer_appointments' %}" class="{% if n == 'farmer_appointments' %}on{% endif %}">🩺 {% trans "Demander un vétérinaire" %}</a>
+        <a href="{% url 'farmer_animals' %}" class="{% if n == 'farmer_animals' %}on{% endif %}">🐑 {% trans "Mon cheptel (Animaux)" %}</a>
+        <a href="{% url 'farmer_profile' %}" class="{% if n == 'farmer_profile' %}on{% endif %}">🏡 {% trans "Mon profil" %}</a>
       {% else %}
         <div class="nav-section">{% trans "Espace Vétérinaire" %}</div>
-        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">{% trans "Rendez-vous & Demandes" %}</a>
-        <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">{% trans "Agriculteurs" %}</a>
-        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">{% trans "Campagnes" %}</a>
-        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">{% trans "Vaccination" %}</a>
-        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">{% trans "Lots de vaccins" %}</a>
-        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">{% trans "Rapports" %}</a>
+        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">📅 {% trans "Rendez-vous & Demandes" %}</a>
+        <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">🌾 {% trans "Agriculteurs" %}</a>
+        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">📢 {% trans "Campagnes" %}</a>
+        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">💉 {% trans "Vaccination" %}</a>
+        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">🧪 {% trans "Lots de vaccins" %}</a>
+        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">📄 {% trans "Rapports" %}</a>
       {% endif %}
-      <a href="{% url 'home' %}" style="margin-top:8px;opacity:.85">{% trans "Page d'accueil" %}</a>
-      <form action="{% url 'logout' %}" method="post" style="margin-top:6px">{% csrf_token %}<button>{% trans "Déconnexion" %}</button></form>
+      <a href="{% url 'home' %}" style="margin-top:8px;opacity:.85">🌐 {% trans "Page d'accueil" %}</a>
+      <form action="{% url 'logout' %}" method="post" style="margin-top:6px">{% csrf_token %}<button>🚪 {% trans "Déconnexion" %}</button></form>
     </nav>
   </aside>
   <main class="main">

@@ -3,6 +3,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 
+msgid "%(n)s animal(aux) vacciné(s) avec succès (solde restant du lot : %(rem)s doses)."
+msgstr "%(n)s animal(s) vaccinated successfully (remaining batch balance: %(rem)s doses)."
+
 msgid "%(n)s lot(s) en stock faible."
 msgstr "%(n)s batch(es) low in stock."
 
@@ -36,20 +39,35 @@ msgstr "Administrator"
 msgid "Adresse"
 msgstr "Address"
 
+msgid "Adresse de l'exploitation"
+msgstr "Farm address"
+
 msgid "Agriculteur"
 msgstr "Farmer"
 
 msgid "Agriculteur enregistré."
 msgstr "Farmer saved."
 
+msgid "Agriculteur invité (sans compte)"
+msgstr "Invited Farmer (no account yet)"
+
+msgid "Agriculteur lié au compte utilisateur #%(uid)s."
+msgstr "Farmer linked to Accounts user #%(uid)s."
+
 msgid "Agriculteurs"
 msgstr "Farmers"
+
+msgid "Ajouter recensement"
+msgstr "Add census"
 
 msgid "Ajouter un animal"
 msgstr "Add Animal"
 
 msgid "Ajouter un animal à mon exploitation"
 msgstr "Add an Animal to My Holding"
+
+msgid "Ajouter un lot à la campagne"
+msgstr "Add batch to campaign stock"
 
 msgid "Ajustement (doses, + ou −)"
 msgstr "Adjustment (doses, + or −)"
@@ -78,8 +96,14 @@ msgstr "Animals"
 msgid "Animaux de l'exploitation"
 msgstr "Holding Animals"
 
+msgid "Animaux enregistrés"
+msgstr "Registered animals"
+
 msgid "Animaux identifiés"
 msgstr "Tagged Animals"
+
+msgid "Animaux présentés"
+msgstr "Presented animals"
 
 msgid "Animaux vaccinés"
 msgstr "Vaccinated animals"
@@ -108,11 +132,29 @@ msgstr "No farmers found."
 msgid "Aucun animal enregistré."
 msgstr "No animals registered."
 
+msgid "Aucun certificat scanné joint à cette demande."
+msgstr "No scanned certificate attached to this request."
+
+msgid "Aucun dossier distant trouvé."
+msgstr "No remote cases found."
+
+msgid "Aucun lot enregistré dans le registre de stock pour cette campagne."
+msgstr "No vaccine batch recorded in the campaign stock ledger yet."
+
 msgid "Aucun lot trouvé."
 msgstr "No vaccine batches found."
 
+msgid "Aucun rapport archivé pour le moment."
+msgstr "No archived reports yet."
+
+msgid "Aucun recensement enregistré pour cet agriculteur."
+msgstr "No census recorded for this farmer yet."
+
 msgid "Aucun rendez-vous en cours."
 msgstr "No active appointments."
+
+msgid "Aucun stock enregistré pour cette campagne."
+msgstr "No stock recorded for this campaign."
 
 msgid "Aucune campagne trouvée."
 msgstr "No campaigns found."
@@ -132,6 +174,9 @@ msgstr "No pending registrations."
 msgid "Aucune opération récente enregistrée."
 msgstr "No recent operations recorded."
 
+msgid "Aucune vaccination enregistrée pour cet animal."
+msgstr "No vaccination recorded for this animal yet."
+
 msgid "Aucune vaccination enregistrée pour cette campagne."
 msgstr "No vaccinations recorded for this campaign."
 
@@ -144,11 +189,20 @@ msgstr "Isolated service database"
 msgid "Bilingue arabe / anglais"
 msgstr "Bilingual Arabic / English"
 
+msgid "Cachet de la clinique"
+msgstr "Clinic Stamp"
+
 msgid "Campagne"
 msgstr "Campaign"
 
 msgid "Campagne (optionnel)"
 msgstr "Campaign (optional)"
+
+msgid "Campagne clôturée"
+msgstr "Campaign closed"
+
+msgid "Campagne clôturée avec rapprochement des flacons retournés."
+msgstr "Campaign closed with vial return reconciliation."
 
 msgid "Campagne enregistrée."
 msgstr "Campaign saved."
@@ -161,6 +215,9 @@ msgstr "Active campaigns"
 
 msgid "Campagnes de vaccination en cours"
 msgstr "Active Vaccination Campaigns"
+
+msgid "Candidat"
+msgstr "Applicant"
 
 msgid "Carnet de vaccination numérique"
 msgstr "Digital Vaccination Booklet"
@@ -182,6 +239,18 @@ msgstr "This username is already taken."
 
 msgid "Ce numéro existe déjà pour cet agriculteur."
 msgstr "This tag number already exists for this farmer."
+
+msgid "Certificat"
+msgstr "Certificate"
+
+msgid "Certificat PDF"
+msgstr "PDF Certificate"
+
+msgid "Certificat individuel de vaccination animale"
+msgstr "Individual Animal Vaccination Certificate"
+
+msgid "Certificat sanitaire animal"
+msgstr "Animal Health Certificate"
 
 msgid "Cet animal n'appartient pas à cet agriculteur."
 msgstr "This animal does not belong to this farmer."
@@ -234,17 +303,29 @@ msgstr "Veterinary clinics"
 msgid "Cliniques vétérinaires agréées"
 msgstr "Licensed Veterinary Clinics"
 
+msgid "Cliquez sur un compte pour remplir le formulaire :"
+msgstr "Click any demo account below to auto-fill the form:"
+
+msgid "Clôturer la campagne avec ces retours de flacons"
+msgstr "Close campaign with these vial returns"
+
 msgid "Comment fonctionne AniCare pour l'éleveur ?"
 msgstr "How Does AniCare Work for Farmers?"
 
 msgid "Comment ça marche"
 msgstr "How it works"
 
+msgid "Compte lié"
+msgstr "Linked account"
+
 msgid "Compte réactivé."
 msgstr "Account reactivated."
 
 msgid "Compte suspendu."
 msgstr "Account suspended."
+
+msgid "Comptes de test"
+msgstr "Demo Accounts"
 
 msgid "Comptes validés par l'administration"
 msgstr "Accounts verified by administrators"
@@ -288,11 +369,17 @@ msgstr "Date"
 msgid "Date confirmée"
 msgstr "Confirmed Date"
 
+msgid "Date d'émission"
+msgstr "Issue Date"
+
 msgid "Date de naissance"
 msgstr "Birth date"
 
 msgid "Date de vaccination"
 msgstr "Vaccination date"
+
+msgid "Date du recensement"
+msgstr "Census date"
 
 msgid "Date souhaitée"
 msgstr "Preferred Date"
@@ -327,17 +414,29 @@ msgstr "Submit a registration request (Veterinarian / Farmer)"
 msgid "Demandez une visite vétérinaire"
 msgstr "Request a Veterinary Visit"
 
+msgid "Données de démonstration synchronisées avec succès."
+msgstr "Demo data synchronized successfully."
+
 msgid "Dose enregistrée"
 msgstr "Dose recorded"
 
 msgid "Doses"
 msgstr "Doses"
 
+msgid "Doses / flacon"
+msgstr "Doses / vial"
+
 msgid "Doses administrées"
 msgstr "Doses administered"
 
 msgid "Doses par flacon"
 msgstr "Doses per vial"
+
+msgid "Doses présentées"
+msgstr "Total doses"
+
+msgid "Dossiers en cours (service requests)"
+msgstr "Active Cases (requests service)"
 
 msgid "Du"
 msgstr "From"
@@ -354,11 +453,23 @@ msgstr "Describe your request (e.g., FMD vaccination, observed symptoms, headcou
 msgid "Détails"
 msgstr "Details"
 
+msgid "Détails de la campagne"
+msgstr "Campaign details"
+
 msgid "E-mail"
 msgstr "Email"
 
+msgid "Effectif approximatif"
+msgstr "Approximate herd size"
+
 msgid "Effectif recensé"
 msgstr "Registered count"
+
+msgid "Effectif recensé (Target)"
+msgstr "Counted headcount (Target)"
+
+msgid "Effectif total (cible)"
+msgstr "Total target headcount"
 
 msgid "En 3 étapes"
 msgstr "In 3 steps"
@@ -414,8 +525,14 @@ msgstr "Veterinarian Workspace"
 msgid "Espèce"
 msgstr "Species"
 
+msgid "Espèce / Catégorie"
+msgstr "Species / Category"
+
 msgid "Espèce ciblée"
 msgstr "Target species"
+
+msgid "Espèces élevées"
+msgstr "Livestock species raised"
 
 msgid "Expiration"
 msgstr "Expiration"
@@ -426,6 +543,12 @@ msgstr "Expired"
 msgid "Exploitations inscrites"
 msgstr "Registered Holdings"
 
+msgid "Exporter CSV"
+msgstr "Export CSV"
+
+msgid "Fichier certificat"
+msgstr "Certificate file"
+
 msgid "File de rendez-vous des éleveurs"
 msgstr "Farmer appointment queue"
 
@@ -435,11 +558,26 @@ msgstr "Filter"
 msgid "Fin"
 msgstr "End date"
 
+msgid "Flacons cassés"
+msgstr "Broken vials"
+
+msgid "Flacons non utilisés"
+msgstr "Unused vials"
+
+msgid "Flacons perdus"
+msgstr "Lost vials"
+
 msgid "Flacons restants (est.)"
 msgstr "Estimated vials remaining"
 
 msgid "Flacons retournés"
 msgstr "Returned vials"
+
+msgid "Flacons reçus"
+msgstr "Vials received"
+
+msgid "Flacons vides"
+msgstr "Empty vials"
 
 msgid "Fonctionnalités"
 msgstr "Features"
@@ -449,6 +587,9 @@ msgstr "Works offline in the field"
 
 msgid "Générer"
 msgstr "Generate"
+
+msgid "Générer rapport #1"
+msgstr "Generate Report #1"
 
 msgid "Gérer mon cheptel"
 msgstr "Manage My Herd"
@@ -471,6 +612,9 @@ msgstr "Vaccination History"
 msgid "Hors ligne (file locale)"
 msgstr "Offline (Local Queue)"
 
+msgid "ID Accounts existant"
+msgstr "Existing Accounts User ID"
+
 msgid "ID agriculteur"
 msgstr "Farmer ID"
 
@@ -479,6 +623,15 @@ msgstr "Animal ID"
 
 msgid "ID campagne"
 msgstr "Campaign ID"
+
+msgid "ID utilisateur Accounts"
+msgstr "Accounts user ID"
+
+msgid "Identifiant utilisateur Accounts invalide."
+msgstr "Invalid Accounts user ID."
+
+msgid "Identification de l'animal & de l'exploitation"
+msgstr "Animal & Holding Identification"
 
 msgid "Impossible de suspendre un compte super-administrateur."
 msgstr "Cannot suspend a super-administrator account."
@@ -498,6 +651,9 @@ msgstr "Holding Information"
 msgid "Informations incomplètes ou non vérifiées."
 msgstr "Incomplete or unverified information."
 
+msgid "Inscription"
+msgstr "Registration"
+
 msgid "Inscription approuvée et compte activé."
 msgstr "Registration approved and account activated."
 
@@ -512,6 +668,12 @@ msgstr "Registered on"
 
 msgid "Interface complète en arabe (RTL) et en anglais, en un seul clic."
 msgstr "Full interface in Arabic (RTL) and English, one click away."
+
+msgid "Invitation créée dans le service Accounts et liée à l'agriculteur (ID #%(uid)s)."
+msgstr "Invitation created in Accounts service and linked to farmer (ID #%(uid)s)."
+
+msgid "Inviter via le service Accounts"
+msgstr "Invite via Accounts service"
 
 msgid "Je suis Vétérinaire"
 msgstr "I'm a Veterinarian"
@@ -537,11 +699,20 @@ msgstr "Date cannot be in the future."
 msgid "La prochaine vaccination doit suivre la date de vaccination."
 msgstr "Next due date must be after the vaccination date."
 
+msgid "Langue"
+msgstr "Language"
+
+msgid "Le fichier ne doit pas dépasser 5 Mo."
+msgstr "File size must not exceed 5 MB."
+
 msgid "Le mot de passe doit contenir au moins 6 caractères."
 msgstr "Password must be at least 6 characters."
 
 msgid "Le nom de la clinique est obligatoire."
 msgstr "Clinic name is required."
+
+msgid "Le nombre présenté doit être positif et inférieur ou égal à l'effectif recensé."
+msgstr "Presented count must be positive and less than or equal to target count."
 
 msgid "Le service de stock a refusé l'opération."
 msgstr "The stock service rejected the operation."
@@ -579,8 +750,14 @@ msgstr "Balances and adjustments are managed exclusively by the stock ledger."
 msgid "Les vaccinations saisies sans réseau sont synchronisées dès le retour de la connexion."
 msgstr "Vaccinations entered without network sync as soon as the connection returns."
 
+msgid "Lier au compte"
+msgstr "Link to account"
+
 msgid "Lieu"
 msgstr "Location"
+
+msgid "Lieu / Wilaya"
+msgstr "Location / Wilaya"
 
 msgid "Lot"
 msgstr "Batch"
@@ -590,6 +767,12 @@ msgstr "Vaccine batch"
 
 msgid "Lot de vaccins"
 msgstr "Vaccine batch"
+
+msgid "Lot de vaccins (vaccination groupée)"
+msgstr "Vaccine Batch (Batch Herd Vaccination)"
+
+msgid "Lot de vaccins ajouté au stock de la campagne."
+msgstr "Vaccine batch added to campaign stock."
 
 msgid "Lots de vaccins"
 msgstr "Vaccine batches"
@@ -663,6 +846,9 @@ msgstr "Username"
 msgid "Nom, téléphone, e-mail"
 msgstr "Name, phone, email"
 
+msgid "Nombre de flacons"
+msgstr "Number of vials"
+
 msgid "Normal"
 msgstr "Normal"
 
@@ -674,6 +860,9 @@ msgstr "Notes"
 
 msgid "Notifications marquées comme lues."
 msgstr "Notifications marked as read."
+
+msgid "Nouveau n° de lot"
+msgstr "New batch number"
 
 msgid "Nouvel agriculteur"
 msgstr "New farmer"
@@ -738,6 +927,9 @@ msgstr "Endpoint"
 msgid "Pour qui ?"
 msgstr "Who is it for?"
 
+msgid "Priorité"
+msgstr "Priority"
+
 msgid "Prochain rappel"
 msgstr "Next booster due"
 
@@ -762,14 +954,32 @@ msgstr "Protect Your Livestock & Book Your Veterinarian in Clicks"
 msgid "Protégez votre cheptel,"
 msgstr "Protect Your Livestock,"
 
+msgid "Présentés"
+msgstr "Presented"
+
+msgid "Présentés (Presented)"
+msgstr "Presented animals"
+
 msgid "Prêt à protéger votre cheptel ?"
 msgstr "Ready to protect your herd?"
+
+msgid "Période"
+msgstr "Period"
 
 msgid "Race"
 msgstr "Breed"
 
+msgid "Rappels de vaccination à prévoir (dans les 30 jours) :"
+msgstr "Upcoming vaccination boosters due (within 30 days):"
+
 msgid "Rapport"
 msgstr "Report"
+
+msgid "Rapport PDF (AR)"
+msgstr "PDF Report (AR)"
+
+msgid "Rapport PDF (EN)"
+msgstr "PDF Report (EN)"
 
 msgid "Rapport officiel FP6"
 msgstr "Official FP6 report"
@@ -777,11 +987,26 @@ msgstr "Official FP6 report"
 msgid "Rapports"
 msgstr "Reports"
 
+msgid "Rapports archivés (service reports)"
+msgstr "Archived Reports (reports service)"
+
 msgid "Rapports de vaccination"
 msgstr "Vaccination reports"
 
+msgid "Recensement ajouté pour l'agriculteur."
+msgstr "Census recorded for the farmer."
+
 msgid "Recensement du cheptel par espèce"
 msgstr "Livestock Census by Species"
+
+msgid "Recensements (Census & Lignes)"
+msgstr "Livestock Censuses (Census & Lines)"
+
+msgid "Recensements officiels (Census & Lignes)"
+msgstr "Official Livestock Censuses (Census & Lines)"
+
+msgid "Recensés"
+msgstr "Counted (Target)"
 
 msgid "Recevez les demandes des éleveurs, planifiez les visites et enregistrez chaque dose administrée."
 msgstr "Receive farmer requests, schedule visits and record every dose administered."
@@ -834,6 +1059,9 @@ msgstr "Reactivate"
 msgid "Réf."
 msgstr "Ref."
 
+msgid "Référence"
+msgstr "Reference"
+
 msgid "Répartition par Wilaya"
 msgstr "Breakdown by Wilaya"
 
@@ -855,6 +1083,9 @@ msgstr "Book an appointment for a vaccination campaign, health checkup, or anima
 msgid "Réservez une intervention auprès de votre clinique vétérinaire pour une vaccination, un contrôle sanitaire ou une urgence."
 msgstr "Book a visit with your veterinary clinic for a vaccination, health checkup, or emergency."
 
+msgid "Résultats de recherche pour"
+msgstr "Search results for"
+
 msgid "Rôle"
 msgstr "Role"
 
@@ -863,6 +1094,9 @@ msgstr "Invalid role."
 
 msgid "Santé Animale & Traçabilité Vétérinaire"
 msgstr "Livestock Health & Veterinary Traceability"
+
+msgid "Scan du certificat"
+msgstr "Certificate scan"
 
 msgid "Se connecter"
 msgstr "Sign in"
@@ -873,8 +1107,17 @@ msgstr "Service"
 msgid "Service Comptes & Authentification"
 msgstr "Accounts & Authentication Service"
 
+msgid "Service Demandes & Suivi des Dossiers (Case / CaseUpdate)"
+msgstr "Requests & Case Tracking Service (Case / CaseUpdate)"
+
+msgid "Service Rapports PDF & Archives (Arabe/Anglais)"
+msgstr "PDF Reports & Archives Service (Arabic/English)"
+
 msgid "Service Vétérinaire, Registre & Stock"
 msgstr "Veterinary, Registry & Stock Service"
+
+msgid "Signature du vétérinaire"
+msgstr "Veterinarian Signature"
 
 msgid "Solde (doses)"
 msgstr "Balance (doses)"
@@ -882,11 +1125,17 @@ msgstr "Balance (doses)"
 msgid "Solde du lot après l'opération : %(n)s doses."
 msgstr "Batch balance after operation: %(n)s doses."
 
+msgid "Solde restant"
+msgstr "Remaining balance"
+
 msgid "Soldes fournis par le registre de stock (source de référence)."
 msgstr "Balances provided by the stock ledger (authoritative source)."
 
 msgid "Souhaitée"
 msgstr "Preferred"
+
+msgid "Spécialité"
+msgstr "Specialty"
 
 msgid "Statut"
 msgstr "Status"
@@ -897,6 +1146,9 @@ msgstr "Status & Response"
 msgid "Statut de vaccination"
 msgstr "Vaccination status"
 
+msgid "Stock de campagne & retours de flacons"
+msgstr "Campaign Stock & Vial Returns"
+
 msgid "Stock et rapport FP6"
 msgstr "Stock & FP6 report"
 
@@ -905,6 +1157,9 @@ msgstr "Low stock"
 
 msgid "Stock insuffisant dans ce lot (solde actuel : %(n)s doses)."
 msgstr "Insufficient stock in this batch (current balance: %(n)s doses)."
+
+msgid "Stock ouvert"
+msgstr "Stock open"
 
 msgid "Suivi par wilaya"
 msgstr "Wilaya-level monitoring"
@@ -924,11 +1179,17 @@ msgstr "Suspended"
 msgid "Synchroniser maintenant"
 msgstr "Sync Now"
 
+msgid "Sélection rapide"
+msgstr "Quick Demo Switcher"
+
 msgid "Tableau de bord"
 msgstr "Dashboard"
 
 msgid "Tableau de bord Administrateur"
 msgstr "Administrator Dashboard"
+
+msgid "Taille"
+msgstr "Size"
 
 msgid "Terminée"
 msgstr "Completed"
@@ -945,17 +1206,26 @@ msgstr "Everything you need for a healthy herd"
 msgid "Tout le cheptel"
 msgstr "Entire Herd"
 
+msgid "Tout sélectionner"
+msgstr "Select all"
+
 msgid "Toutes"
 msgstr "All"
 
 msgid "Trier par"
 msgstr "Sort by"
 
+msgid "Type"
+msgstr "Type"
+
 msgid "Type de demande"
 msgstr "Request Type"
 
 msgid "Type de demande invalide."
 msgstr "Invalid request type."
+
+msgid "Télécharger"
+msgstr "Download"
 
 msgid "Télécharger (CSV)"
 msgstr "Download (CSV)"
@@ -1008,11 +1278,20 @@ msgstr "Vaccinations"
 msgid "Vaccinations certifiées"
 msgstr "Certified Vaccinations"
 
+msgid "Vaccinations enregistrées"
+msgstr "Recorded Vaccinations"
+
 msgid "Vacciner"
 msgstr "Vaccinate"
 
+msgid "Vacciner la sélection"
+msgstr "Vaccinate selected animals"
+
 msgid "Validation des inscriptions"
 msgstr "Validate registrations"
+
+msgid "Veuillez sélectionner au moins un animal et un lot de vaccins."
+msgstr "Please select at least one animal and a vaccine batch."
 
 msgid "Visite marquée comme terminée."
 msgstr "Visit marked as completed."
@@ -1050,6 +1329,15 @@ msgstr "Active veterinarians"
 msgid "Wilaya"
 msgstr "Wilaya"
 
+msgid "Wilaya & Clinique"
+msgstr "Wilaya & Clinic"
+
+msgid "Wilaya / Téléphone"
+msgstr "Wilaya / Phone"
+
+msgid "doses restantes"
+msgstr "doses remaining"
+
 msgid "réservez votre vétérinaire en un clic."
 msgstr "book your vet in one click."
 
@@ -1073,6 +1361,9 @@ msgstr "Batch status"
 
 msgid "État du stock"
 msgstr "Stock status"
+
+msgid "échéance :"
+msgstr "due:"
 
 msgid "— Aucune campagne —"
 msgstr "— No campaign —"
