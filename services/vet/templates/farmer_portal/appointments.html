@@ -4,14 +4,14 @@
 {% block heading %}{% trans "Demander un vétérinaire & Rendez-vous" %}{% endblock %}
 {% block content %}
 {% if notifications %}
-<div class="msg info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div class="msg info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
   <div>
-    <strong>🔔 {% trans "Vous avez reçu une réponse de votre clinique vétérinaire :" %}</strong>
+    <strong>{% trans "Vous avez reçu une réponse de votre clinique vétérinaire :" %}</strong>
     {% for n in notifications %}
       <div style="margin-top:4px">
         • <strong>{{ n.get_request_type_display }}</strong> → <span class="tag {{ n.status }}">{{ n.get_status_display }}</span>
         {% if n.scheduled_date %} ({% trans "Date confirmée" %}: <strong>{{ n.scheduled_date|date:"Y-m-d" }}</strong>){% endif %}
-        {% if n.vet_notes %} — <em>{{ n.vet_notes }}</em>{% endif %}
+        {% if n.vet_notes %} — {{ n.vet_notes }}{% endif %}
       </div>
     {% endfor %}
   </div>
@@ -24,7 +24,7 @@
 
 <div class="grid2">
   <div class="card">
-    <h2>🩺 {% trans "Nouvelle demande de visite vétérinaire" %}</h2>
+    <h2>{% trans "Nouvelle demande de visite vétérinaire" %}</h2>
     <p class="help">{% trans "Réservez une intervention auprès de votre clinique vétérinaire pour une vaccination, un contrôle sanitaire ou une urgence." %}</p>
     <form method="post" novalidate style="margin-top:14px">{% csrf_token %}
       <input type="hidden" name="action" value="create">
@@ -85,7 +85,7 @@
   </div>
 
   <div class="card scroll">
-    <h2>📅 {% trans "Mes demandes & suivi des rendez-vous" %}</h2>
+    <h2>{% trans "Mes demandes & suivi des rendez-vous" %}</h2>
     {% if appointments %}
     <table>
       <thead>
@@ -102,7 +102,7 @@
         <tr>
           <td>
             <strong>{{ appt.get_request_type_display }}</strong>
-            {% if appt.animal %}<div class="muted">{% trans "Animal" %}: #{{ appt.animal.tag_number }} ({{ appt.animal.species }})</div>{% else %}<div class="muted">{% trans "Tout le cheptel" %}</div>{% endif %}
+            {% if appt.animal %}<div class="muted">{% trans "Animal" %}: <span class="stamp">#{{ appt.animal.tag_number }}</span> ({{ appt.animal.species }})</div>{% else %}<div class="muted">{% trans "Tout le cheptel" %}</div>{% endif %}
             <div style="font-size:13px;margin-top:3px">{{ appt.reason }}</div>
           </td>
           <td>{{ appt.clinic.name }}</td>
@@ -112,7 +112,7 @@
           </td>
           <td>
             <span class="tag {{ appt.status }}">{{ appt.get_status_display }}</span>
-            {% if appt.vet_notes %}<div style="font-size:12.5px;margin-top:4px;color:var(--gd)">💬 {{ appt.vet_notes }}</div>{% endif %}
+            {% if appt.vet_notes %}<div style="font-size:12.5px;margin-top:4px;color:var(--gd)">{{ appt.vet_notes }}</div>{% endif %}
           </td>
           <td>
             {% if appt.status == "pending" or appt.status == "scheduled" %}

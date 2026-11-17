@@ -1,287 +1,199 @@
 {% extends "base.html" %}{% load i18n %}
 {% block extra_head %}
 <style>
-  /* ── Animated Background Mesh & Floating Orbs ── */
+  /* ── Unslopped Registration Showcase (Warm Paper & Deep Ledger Ramp) ── */
   .reg-page {
-    position: relative;
-    overflow-x: hidden;
-    background:
-      radial-gradient(circle at 14% 18%, rgba(13, 148, 136, 0.22), transparent 38%),
-      radial-gradient(circle at 86% 22%, rgba(27, 107, 74, 0.24), transparent 42%),
-      radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.16), transparent 45%),
-      linear-gradient(145deg, #D2E8DC 0%, #E6F3EC 48%, #CBE3D6 100%);
+    background: var(--bg);
     min-height: 100vh;
-  }
-  .reg-bg-orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(55px);
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.55;
-    animation: orbFloat 14s ease-in-out infinite alternate;
-  }
-  .reg-bg-orb.orb-1 {
-    width: 360px; height: 360px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.38), transparent 70%);
-    top: 8%; left: -80px;
-  }
-  .reg-bg-orb.orb-2 {
-    width: 420px; height: 420px;
-    background: radial-gradient(circle, rgba(13, 148, 136, 0.34), transparent 70%);
-    bottom: 4%; right: -100px;
-    animation-delay: -6s;
-  }
-  @keyframes orbFloat {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(28px, -24px) scale(1.08); }
   }
 
   .reg-container {
-    position: relative;
-    z-index: 2;
-    max-width: 1060px;
+    max-width: 1040px;
     width: 100%;
     margin: 0 auto;
-    padding: 28px 22px 60px;
+    padding: 32px 24px 64px;
   }
 
   /* ── Hero Header ── */
   .reg-hero {
-    text-align: center;
-    margin-bottom: 28px;
-    animation: fadeSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    max-width: 640px;
+    margin: 0 0 28px;
   }
+
   .reg-step-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 16px;
-    border-radius: 99px;
-    background: rgba(15, 61, 42, 0.10);
-    border: 1px solid rgba(27, 107, 74, 0.25);
-    color: #0F3D2A;
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    color: var(--tx2);
+    font-size: 12px;
+    font-weight: 500;
     margin-bottom: 12px;
   }
+
   .reg-step-dot {
-    width: 8px; height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: #10B981;
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
-    animation: pulseDot 2s infinite;
+    background: var(--g);
   }
-  @keyframes pulseDot {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.3); opacity: 0.7; }
-  }
+
   .reg-hero h1 {
-    font-size: 34px;
-    font-weight: 800;
-    color: #0B291C;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--tx);
     margin: 0 0 8px;
     letter-spacing: -0.02em;
+    line-height: 1.15;
   }
+
   .reg-hero p {
-    font-size: 16px;
-    color: #365345;
-    max-width: 600px;
-    margin: 0 auto;
+    font-size: 15px;
+    color: var(--tx2);
+    margin: 0;
+    line-height: 1.6;
   }
 
   /* ── 3 Side-by-Side Interactive Role Cards ── */
   .role-cards-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-    perspective: 1100px;
-    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    gap: 20px;
+    transition: margin-bottom 280ms var(--ease);
   }
+
   .role-card {
     position: relative;
-    background: rgba(252, 255, 253, 0.92);
-    backdrop-filter: blur(14px);
-    border: 2px solid rgba(27, 107, 74, 0.16);
-    border-radius: 24px;
-    padding: 28px 24px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 24px;
     text-align: start;
     cursor: pointer;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 14px 34px rgba(12, 48, 33, 0.08);
+    box-shadow: var(--shadow-sm);
     transition:
-      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.3s ease,
-      background 0.3s ease;
-    animation: cardEntrance 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-  .role-card:nth-child(1) { animation-delay: 0.06s; }
-  .role-card:nth-child(2) { animation-delay: 0.15s; }
-  .role-card:nth-child(3) { animation-delay: 0.24s; }
-
-  @keyframes cardEntrance {
-    from {
-      opacity: 0;
-      transform: translateY(32px) rotateX(8deg) scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) rotateX(0) scale(1);
-    }
-  }
-
-  .role-card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 6px;
-    background: linear-gradient(90deg, #1B6B4A, #10B981, #0D9488);
-    opacity: 0.45;
-    transition: height 0.3s ease, opacity 0.3s ease;
-  }
-  .role-card::after {
-    content: "";
-    position: absolute;
-    width: 220px; height: 220px;
-    top: -80px; right: -80px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
-    border-radius: 50%;
-    transition: transform 0.5s ease, opacity 0.4s ease;
-    pointer-events: none;
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease),
+      color 180ms var(--ease),
+      transform 180ms var(--ease),
+      opacity 180ms var(--ease);
   }
 
   .role-card:hover {
-    transform: translateY(-10px) scale(1.02);
-    border-color: #1B6B4A;
-    box-shadow: 0 24px 48px rgba(15, 61, 42, 0.16);
-  }
-  .role-card:hover::before {
-    height: 8px;
-    opacity: 1;
-  }
-  .role-card:hover::after {
-    transform: scale(1.35);
+    border-color: var(--tx);
+    transform: translateY(-2px);
   }
 
+  .role-card:active {
+    transform: scale(0.99);
+  }
+
+  /* Selected / Active Role Card State (Deep Warm Graphite Surface Step) */
   .role-card.is-selected {
-    background: linear-gradient(160deg, #0D3524 0%, #16593E 58%, #0F766E 100%);
-    border-color: #34D399;
-    color: #fff;
-    transform: translateY(-6px) scale(1.02);
-    box-shadow:
-      0 22px 48px rgba(13, 53, 36, 0.30),
-      0 0 0 4px rgba(52, 211, 153, 0.28);
+    background: #12110F;
+    border-color: #12110F;
+    color: #EFE9DE;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--shadow-md);
   }
-  .role-card.is-selected::before {
-    height: 7px;
-    opacity: 1;
-    background: linear-gradient(90deg, #34D399, #A7F3D0, #2DD4BF);
-  }
+
   .role-cards-grid.has-selection .role-card:not(.is-selected) {
-    opacity: 0.78;
-    transform: scale(0.97);
+    opacity: 0.72;
   }
+
   .role-cards-grid.has-selection .role-card:not(.is-selected):hover {
     opacity: 1;
-    transform: translateY(-5px) scale(1);
-  }
-
-  .role-card.burst-anim {
-    animation: cardSelectPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes cardSelectPulse {
-    0% { transform: scale(0.95); }
-    45% { transform: translateY(-10px) scale(1.045); }
-    100% { transform: translateY(-6px) scale(1.02); }
   }
 
   .role-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
+
   .role-orb {
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #E2F4EB 0%, #C5E8D6 100%);
-    color: #0F3D2A;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    color: var(--tx);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 20px rgba(27, 107, 74, 0.14);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
   }
-  .role-card:hover .role-orb {
-    transform: scale(1.1) rotate(-5deg);
-  }
+
   .role-card.is-selected .role-orb {
-    background: rgba(255, 255, 255, 0.18);
-    color: #A7F3D0;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-    transform: scale(1.08);
+    background: #262421;
+    border-color: rgba(239, 233, 222, 0.12);
+    color: #EFE9DE;
   }
+
   .role-check-badge {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 2px solid #C5D8CE;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-size: 12px;
     color: transparent;
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
   }
+
   .role-card.is-selected .role-check-badge {
-    background: #10B981;
-    border-color: #A7F3D0;
-    color: #fff;
-    transform: scale(1.1) rotate(360deg);
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);
+    background: #14532D;
+    border-color: #4CC38A;
+    color: #FFFFFF;
   }
 
   .role-card-tag {
     display: inline-block;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: #1B6B4A;
-    background: #E4F3EB;
-    padding: 4px 10px;
-    border-radius: 99px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--muted);
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 4px;
     margin-bottom: 8px;
   }
+
   .role-card.is-selected .role-card-tag {
-    background: rgba(167, 243, 208, 0.2);
-    color: #A7F3D0;
+    background: #262421;
+    border-color: rgba(239, 233, 222, 0.12);
+    color: #AAA398;
   }
 
   .role-card h2 {
-    font-size: 22px;
-    font-weight: 800;
-    color: #0D3524;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--tx);
     margin: 0 0 8px;
   }
+
   .role-card.is-selected h2 {
-    color: #fff;
+    color: #EFE9DE;
   }
 
   .role-card-desc {
-    font-size: 13.8px;
-    color: #486356;
-    line-height: 1.5;
+    font-size: 13.5px;
+    color: var(--tx2);
+    line-height: 1.55;
     margin: 0 0 16px;
   }
+
   .role-card.is-selected .role-card-desc {
-    color: rgba(255, 255, 255, 0.86);
+    color: #AAA398;
   }
 
   .role-perks {
@@ -289,110 +201,130 @@
     padding: 0;
     margin: 0 0 20px;
     display: grid;
-    gap: 7px;
+    gap: 8px;
   }
+
   .role-perks li {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12.8px;
-    font-weight: 600;
-    color: #264738;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--tx);
   }
+
   .role-card.is-selected .role-perks li {
-    color: #E6F8F0;
+    color: #EFE9DE;
   }
+
   .role-perk-dot {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #DCFCE7;
-    color: #15803D;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--gl);
+    color: var(--g);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
-    font-weight: 900;
+    font-size: 10px;
     flex-shrink: 0;
   }
+
   .role-card.is-selected .role-perk-dot {
-    background: rgba(52, 211, 153, 0.25);
-    color: #A7F3D0;
+    background: rgba(76, 195, 138, 0.16);
+    color: #4CC38A;
   }
 
   .role-card-cta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 16px;
-    border-radius: 14px;
-    background: #EFF7F3;
-    color: #0F3D2A;
-    font-size: 13.5px;
-    font-weight: 700;
-    transition: all 0.25s ease;
-  }
-  .role-card:hover .role-card-cta {
-    background: #1B6B4A;
-    color: #fff;
-  }
-  .role-card.is-selected .role-card-cta {
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-  }
-  .role-card-arrow {
-    transition: transform 0.25s ease;
-  }
-  .role-card:hover .role-card-arrow {
-    transform: translateX(5px);
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--tx);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
   }
 
+  .role-card:hover .role-card-cta {
+    background: var(--g);
+    color: #FFFFFF;
+  }
+
+  .role-card.is-selected .role-card-cta {
+    background: #262421;
+    color: #EFE9DE;
+  }
+
+  .role-card-arrow {
+    transition: transform 150ms var(--ease);
+  }
+
+  [dir="rtl"] .role-card-arrow {
+    transform: scaleX(-1);
+  }
+
+  .role-card:hover .role-card-arrow {
+    transform: translateX(3px);
+  }
+
+  [dir="rtl"] .role-card:hover .role-card-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
+
+  /* Compact Docked Mode once a card is clicked */
   .role-cards-grid.docked {
     margin-bottom: 24px;
   }
+
   .role-cards-grid.docked .role-card {
-    padding: 18px 20px;
+    padding: 16px 20px;
   }
+
   .role-cards-grid.docked .role-perks {
     display: none;
   }
+
   .role-cards-grid.docked .role-orb {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 36px;
+    height: 36px;
   }
+
   .role-cards-grid.docked .role-card h2 {
-    font-size: 18px;
+    font-size: 16px;
     margin-bottom: 4px;
   }
+
   .role-cards-grid.docked .role-card-desc {
     font-size: 12.5px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   /* ── Step 2: Unfolding Registration Form Stage ── */
   .form-stage {
     display: none;
-    background: rgba(252, 255, 253, 0.95);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(27, 107, 74, 0.22);
-    border-radius: 26px;
-    padding: 34px 36px;
-    box-shadow: 0 24px 60px rgba(11, 43, 29, 0.13);
-    transform-origin: top center;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow-md);
   }
+
   .form-stage.is-open {
     display: block;
-    animation: stageUnfold 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: stageUnfold 320ms var(--ease) forwards;
   }
+
   @keyframes stageUnfold {
     0% {
       opacity: 0;
-      transform: translateY(26px) scale(0.97);
+      transform: translateY(10px);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   }
 
@@ -402,35 +334,39 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    padding-bottom: 18px;
-    margin-bottom: 22px;
-    border-bottom: 2px solid #E3EFE8;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
   }
+
   .selected-role-banner {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
   }
+
   .selected-role-badge {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #0F3D2A, #1B6B4A);
-    color: #A7F3D0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--g);
+    color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 16px rgba(27, 107, 74, 0.25);
+    font-size: 14px;
   }
+
   .selected-role-banner h3 {
-    font-size: 20px;
-    font-weight: 800;
-    color: #0D3524;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--tx);
     margin: 0;
   }
+
   .selected-role-banner p {
     font-size: 13px;
-    color: #4B6358;
+    color: var(--tx2);
     margin: 2px 0 0;
   }
 
@@ -438,110 +374,100 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #0F3D2A;
-    background: #E3F3EA;
-    padding: 6px 14px;
-    border-radius: 10px;
-    margin: 10px 0 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--tx);
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin: 8px 0 16px;
   }
 
   /* ── Interactive File Upload Box ("Add File" Box) ── */
   .file-upload-box {
     position: relative;
-    border: 2.5px dashed #5B9A7D;
-    border-radius: 20px;
-    background: linear-gradient(180deg, #F3FAF6 0%, #E7F4ED 100%);
-    padding: 28px 24px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface-warm);
+    padding: 24px;
     text-align: center;
     cursor: pointer;
-    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    overflow: hidden;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
   }
+
   .file-upload-box:hover,
   .file-upload-box.dragover {
-    border-color: #0F3D2A;
-    background: linear-gradient(180deg, #E9F7EF 0%, #D8EFE3 100%);
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(27, 107, 74, 0.14);
+    border-color: var(--g);
+    background: var(--raised);
   }
+
   .file-upload-icon-ring {
-    width: 68px;
-    height: 68px;
-    margin: 0 auto 14px;
-    border-radius: 20px;
-    background: #fff;
-    border: 1px solid #C6E2D3;
-    color: #1B6B4A;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--tx);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 20px rgba(27, 107, 74, 0.12);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .file-upload-box:hover .file-upload-icon-ring {
-    transform: translateY(-4px) scale(1.07);
-    background: #0F3D2A;
-    color: #A7F3D0;
-  }
+
   .file-upload-title {
-    font-size: 16px;
-    font-weight: 800;
-    color: #0D3524;
-    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--tx);
+    margin-bottom: 4px;
   }
+
   .file-upload-sub {
     font-size: 13px;
-    color: #4B6358;
+    color: var(--tx2);
     margin-bottom: 16px;
   }
+
   .file-add-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 22px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #1B6B4A 0%, #0D9488 100%);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    box-shadow: 0 6px 16px rgba(27, 107, 74, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--g);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
   }
-  .file-upload-box:hover .file-add-btn {
-    transform: scale(1.04);
-    box-shadow: 0 8px 22px rgba(15, 61, 42, 0.34);
-  }
+
   .file-format-pills {
     display: flex;
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 14px;
+    margin-top: 12px;
   }
+
   .file-format-pills span {
+    font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid #C5DDD0;
-    color: #2B5440;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
   }
 
   .file-selected-card {
     display: none;
     margin-top: 16px;
     padding: 16px;
-    border-radius: 16px;
-    background: #fff;
-    border: 2px solid #10B981;
-    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
-    animation: stageUnfold 0.35s ease;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--g);
   }
+
   .file-selected-header {
     display: flex;
     align-items: center;
@@ -550,32 +476,26 @@
     flex-wrap: wrap;
   }
 
-  @keyframes fadeSlideDown {
-    from { opacity: 0; transform: translateY(-16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
   @media (max-width: 860px) {
     .role-cards-grid { grid-template-columns: 1fr; }
-    .form-stage { padding: 22px 18px; }
-    .reg-hero h1 { font-size: 26px; }
+    .form-stage { padding: 20px; }
+    .reg-hero h1 { font-size: 24px; }
   }
 </style>
 {% endblock %}
 
 {% block body %}
 <div class="landing-wrap reg-page">
-  <div class="reg-bg-orb orb-1"></div>
-  <div class="reg-bg-orb orb-2"></div>
-
-  <header class="landing-header" style="position:relative;z-index:10;background:rgba(250,253,251,0.88);backdrop-filter:blur(12px)">
+  <header class="landing-header">
     <a href="{% url 'home' %}" class="landing-brand">
-      <span class="auth-brand-icon" style="font-size:14px;font-weight:800">AC</span>
+      <span class="auth-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+      </span>
       <span>AniCare</span>
     </a>
-    <div class="row" style="align-items:center;gap:10px">
+    <div class="row" style="align-items:center;gap:12px">
       <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}تسجيل الدخول{% else %}Sign in{% endif %}</a>
-      <a class="btn2" href="{% url 'home' %}">{% if LANG == 'ar' %}الصفحة الرئيسية{% else %}Home Page{% endif %}</a>
+      <a class="btn2" href="{% url 'home' %}">{% if LANG == 'ar' %}الصفحة الرئيسية{% else %}Home page{% endif %}</a>
       <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="Language">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
@@ -590,18 +510,18 @@
       <div class="reg-step-pill">
         <span class="reg-step-dot"></span>
         <span id="step-indicator-text">
-          {% if LANG == 'ar' %}الخطوة 1 من 2 · اختر صفتك{% else %}Step 1 of 2 · Choose Your Role{% endif %}
+          {% if LANG == 'ar' %}الخطوة 1 من 2 · اختر صفتك{% else %}Step 1 of 2 · Choose your role{% endif %}
         </span>
       </div>
       <h1 id="reg-main-title">
-        {% if LANG == 'ar' %}اختر حسابك في AniCare{% else %}Who are you registering as?{% endif %}
+        {% if LANG == 'ar' %}اختر حسابك في AniCare{% else %}Choose your AniCare account type{% endif %}
       </h1>
       <p id="reg-main-subtitle">
-        {% if LANG == 'ar' %}انقر على البطاقة المناسبة لك أدناه ليفتح نموذج التسجيل المخصص لك تلقائياً.{% else %}Pick your card below. Your tailored registration form will animate open with the exact fields for your role.{% endif %}
+        {% if LANG == 'ar' %}انقر على البطاقة المناسبة لك أدناه ليفتح نموذج التسجيل المخصص لك تلقائياً{% else %}Select your profile card below to open the registration form with the fields required for your role{% endif %}
       </p>
     </div>
 
-    {% if errors.role %}<div class="msg error" style="margin-bottom:18px">{{ errors.role }}</div>{% endif %}
+    {% if errors.role %}<div class="msg error" style="margin-bottom:16px">{{ errors.role }}</div>{% endif %}
 
     <!-- STEP 1: 3 Interactive Role Cards Side-by-Side -->
     <div class="role-cards-grid" id="role-cards-grid" role="tablist" aria-label="Choose your role">
@@ -611,17 +531,17 @@
         <div>
           <div class="role-card-top">
             <div class="role-orb" aria-hidden="true">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
               </svg>
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% if LANG == 'ar' %}مزرعة ومواشي{% else %}Livestock & Farm{% endif %}</span>
+          <span class="role-card-tag">{% if LANG == 'ar' %}مزرعة ومواشي{% else %}Livestock & farm{% endif %}</span>
           <h2>{% if LANG == 'ar' %}فلاح / مربي مواشي{% else %}Farmer / Breeder{% endif %}</h2>
           <p class="role-card-desc">
-            {% if LANG == 'ar' %}تابع دفتر التلقيح الرقمي لقطيعك، واستخرج شهادات الحيوانات، واحجز مواعيد مع الطبيب البيطري.{% else %}Manage your farm herd, track your digital vaccination booklet, download animal health certificates, and book vet visits.{% endif %}
+            {% if LANG == 'ar' %}تابع دفتر التلقيح الرقمي لقطيعك، واستخرج شهادات الحيوانات، واحجز مواعيد مع الطبيب البيطري{% else %}Manage your farm herd, track your digital vaccination booklet, download animal health certificates, and book vet visits{% endif %}
           </p>
           <ul class="role-perks">
             <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}دفتر تلقيح رقمي للقطيع{% else %}Digital herd vaccination booklet{% endif %}</li>
@@ -640,18 +560,18 @@
         <div>
           <div class="role-card-top">
             <div class="role-orb" aria-hidden="true">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                 <path d="M12 8v8"></path>
                 <path d="M8 12h8"></path>
               </svg>
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% if LANG == 'ar' %}عيادة ومؤسسة{% else %}Cabinet & Facility{% endif %}</span>
+          <span class="role-card-tag">{% if LANG == 'ar' %}عيادة ومؤسسة{% else %}Cabinet & facility{% endif %}</span>
           <h2>{% if LANG == 'ar' %}عيادة بيطرية{% else %}Veterinary Clinic{% endif %}</h2>
           <p class="role-card-desc">
-            {% if LANG == 'ar' %}سجل عيادتك البيطرية لتنسيق حملات التلقيح وإدارة مخزون اللقاحات وربط الفلاحين في ولايتك.{% else %}Register your veterinary clinic or cabinet to coordinate regional campaigns, vaccine stock lots, and local farmers.{% endif %}
+            {% if LANG == 'ar' %}سجل عيادتك البيطرية لتنسيق حملات التلقيح وإدارة مخزون اللقاحات وربط الفلاحين في ولايتك{% else %}Register your veterinary clinic or cabinet to coordinate regional campaigns, vaccine stock lots, and local farmers{% endif %}
           </p>
           <ul class="role-perks">
             <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}إدارة مخزون وحصص اللقاحات{% else %}Vaccine batch & stock management{% endif %}</li>
@@ -670,7 +590,7 @@
         <div>
           <div class="role-card-top">
             <div class="role-orb" aria-hidden="true">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"></path>
                 <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"></path>
                 <circle cx="20" cy="10" r="2"></circle>
@@ -678,10 +598,10 @@
             </div>
             <div class="role-check-badge">✓</div>
           </div>
-          <span class="role-card-tag">{% if LANG == 'ar' %}ممارس معتمد{% else %}Licensed Practitioner{% endif %}</span>
+          <span class="role-card-tag">{% if LANG == 'ar' %}ممارس معتمد{% else %}Licensed practitioner{% endif %}</span>
           <h2>{% if LANG == 'ar' %}طبيب بيطري{% else %}Veterinarian{% endif %}</h2>
           <p class="role-card-desc">
-            {% if LANG == 'ar' %}سجل عمليات التلقيح الميدانية، وأجرِ الإحصاء، واستخرج التقارير الرسمية (الملحق 1 و FP6).{% else %}Run field vaccination campaigns, record herd censuses, manage vaccine doses, and generate official FP6 & Annex 1 reports.{% endif %}
+            {% if LANG == 'ar' %}سجل عمليات التلقيح الميدانية، وأجرِ الإحصاء، واستخرج التقارير الرسمية (الملحق 1 و FP6){% else %}Run field vaccination campaigns, record herd censuses, manage vaccine doses, and generate official FP6 & Annex 1 reports{% endif %}
           </p>
           <ul class="role-perks">
             <li><span class="role-perk-dot">✓</span> {% if LANG == 'ar' %}سجل التلقيح والحملات الميدانية{% else %}Campaigns & batch vaccination ledger{% endif %}</li>
@@ -697,18 +617,18 @@
 
     </div>
 
-    <!-- STEP 2: Animated Unfolding Form Stage -->
+    <!-- STEP 2: Unfolding Form Stage -->
     <div class="form-stage" id="form-stage">
       <div class="form-stage-header">
         <div class="selected-role-banner">
           <div class="selected-role-badge" id="banner-icon">✓</div>
           <div>
-            <h3 id="banner-title">{% if LANG == 'ar' %}تسجيل طبيب بيطري{% else %}Veterinarian Registration{% endif %}</h3>
-            <p id="banner-desc">{% if LANG == 'ar' %}أكمل بياناتك أدناه. يمكنك النقر على أي بطاقة في الأعلى لتغيير صفتك.{% else %}Complete your details below. You can click another card above at any time to switch roles.{% endif %}</p>
+            <h3 id="banner-title">{% if LANG == 'ar' %}تسجيل طبيب بيطري{% else %}Veterinarian registration{% endif %}</h3>
+            <p id="banner-desc">{% if LANG == 'ar' %}أكمل بياناتك أدناه، أو انقر على أي بطاقة في الأعلى لتغيير صفتك{% else %}Complete your details below, or click another card above to switch roles{% endif %}</p>
           </div>
         </div>
         <button type="button" class="btn2" onclick="resetToCardsView()">
-          ← {% if LANG == 'ar' %}عرض البطاقات الثلاث بحجم كبير{% else %}Back to Full Role Cards{% endif %}
+          {% if LANG == 'ar' %}عرض البطاقات الثلاث{% else %}Expand role cards{% endif %}
         </button>
       </div>
 
@@ -718,12 +638,12 @@
 
         <!-- Common Account & Contact Information -->
         <div class="reg-section-badge">
-          {% if LANG == 'ar' %}1. معلومات الحساب والاتصال{% else %}1. Account Credentials & Contact Details{% endif %}
+          {% if LANG == 'ar' %}1. معلومات الحساب والاتصال{% else %}1. Account credentials & contact details{% endif %}
         </div>
         <div class="grid2">
           <div class="field">
             <label for="id_username">{% if LANG == 'ar' %}اسم المستخدم{% else %}Username{% endif %} *</label>
-            <input id="id_username" name="username" value="{{ data.username }}" placeholder="e.g. dr_amine or karim_farm" required>
+            <input id="id_username" name="username" value="{{ data.username }}" placeholder="dr_amine" required>
             {% if errors.username %}<div class="errorlist">{{ errors.username }}</div>{% endif %}
           </div>
           <div class="field">
@@ -732,23 +652,23 @@
             {% if errors.password %}<div class="errorlist">{{ errors.password }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_full_name" id="lbl_full_name">{% if LANG == 'ar' %}الاسم الكامل{% else %}Full Name{% endif %} *</label>
-            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" placeholder="{% if LANG == 'ar' %}الاسم واللقب{% else %}Enter your full name{% endif %}" required>
+            <label for="id_full_name" id="lbl_full_name">{% if LANG == 'ar' %}الاسم الكامل{% else %}Full name{% endif %} *</label>
+            <input id="id_full_name" name="full_name" value="{{ data.full_name }}" placeholder="{% if LANG == 'ar' %}الاسم واللقب{% else %}Full name{% endif %}" required>
             {% if errors.full_name %}<div class="errorlist">{{ errors.full_name }}</div>{% endif %}
           </div>
           <div class="field">
             <label for="id_wilaya">{% if LANG == 'ar' %}الولاية{% else %}Wilaya / Province{% endif %} *</label>
-            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="e.g. Boumerdès, Blida, Sétif, Algiers..." required>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="Boumerdès, Blida, Sétif" required>
             {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_phone">{% if LANG == 'ar' %}رقم الهاتف{% else %}Phone Number{% endif %} *</label>
-            <input id="id_phone" name="phone" value="{{ data.phone }}" placeholder="0550 12 34 56" required>
+            <label for="id_phone">{% if LANG == 'ar' %}رقم الهاتف{% else %}Phone number{% endif %} *</label>
+            <input id="id_phone" name="phone" dir="ltr" value="{{ data.phone }}" placeholder="0550 12 34 56" required>
             {% if errors.phone %}<div class="errorlist">{{ errors.phone }}</div>{% endif %}
           </div>
           <div class="field">
-            <label for="id_email">{% if LANG == 'ar' %}البريد الإلكتروني{% else %}Email Address{% endif %}</label>
-            <input id="id_email" type="email" name="email" value="{{ data.email }}" placeholder="contact@example.dz">
+            <label for="id_email">{% if LANG == 'ar' %}البريد الإلكتروني{% else %}Email address{% endif %}</label>
+            <input id="id_email" type="email" dir="ltr" name="email" value="{{ data.email }}" placeholder="contact@clinic.dz">
           </div>
         </div>
 
@@ -761,28 +681,28 @@
         <!-- Role Section: VETERINARIAN & CLINIC -->
         <div id="section-vet-clinic">
           <div class="reg-section-badge" id="vet-panel-heading">
-            {% if LANG == 'ar' %}2. الملف المهني ورفع الشهادة الممسوحة{% else %}2. Professional Credentials & Certificate Scan{% endif %}
+            {% if LANG == 'ar' %}2. الملف المهني ورفع الشهادة الممسوحة{% else %}2. Professional credentials & certificate scan{% endif %}
           </div>
           <div class="grid2">
             <div class="field">
-              <label for="id_license" id="lbl_license">{% if LANG == 'ar' %}رقم الاعتماد البيطري{% else %}Veterinary License Number{% endif %} *</label>
-              <input id="id_license" name="license_number" value="{{ data.license_number }}" placeholder="e.g. DZ-VET-2025-142">
+              <label for="id_license" id="lbl_license">{% if LANG == 'ar' %}رقم الاعتماد البيطري{% else %}Veterinary license number{% endif %} *</label>
+              <input id="id_license" name="license_number" dir="ltr" value="{{ data.license_number }}" placeholder="DZ-VET-2025-142">
             </div>
             <div class="field">
-              <label for="id_clinic_vet" id="lbl_clinic_vet">{% if LANG == 'ar' %}العيادة البيطرية{% else %}Practice Clinic / Cabinet Name{% endif %}</label>
-              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="e.g. Clinique Vétérinaire Boumerdès">
+              <label for="id_clinic_vet" id="lbl_clinic_vet">{% if LANG == 'ar' %}العيادة البيطرية{% else %}Practice clinic / cabinet name{% endif %}</label>
+              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="Clinique Vétérinaire Boumerdès">
             </div>
           </div>
 
           <div class="field" id="field-specialty">
-            <label for="id_specialty">{% if LANG == 'ar' %}التخصص البيطري{% else %}Veterinary Specialty / Field of Practice{% endif %}</label>
-            <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% if LANG == 'ar' %}مثال: طب المجترات، حملات التلقيح...{% else %}e.g. Ruminant Pathology, Sanitary Campaigns, Mixed Rural Practice...{% endif %}">
+            <label for="id_specialty">{% if LANG == 'ar' %}التخصص البيطري{% else %}Veterinary specialty{% endif %}</label>
+            <input id="id_specialty" name="specialty" value="{{ data.specialty }}" placeholder="{% if LANG == 'ar' %}طب المجترات، حملات التلقيح{% else %}Ruminant pathology, sanitary campaigns{% endif %}">
           </div>
 
           <!-- Dedicated "Add File" Box -->
           <div class="field" style="margin-top:16px">
-            <label for="id_cert_file" id="lbl_cert_file" style="font-size:14px">
-              {% if LANG == 'ar' %}نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري{% else %}Scanned Veterinary Certificate or Diploma (Image / PDF){% endif %} *
+            <label for="id_cert_file" id="lbl_cert_file">
+              {% if LANG == 'ar' %}نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري{% else %}Scanned veterinary certificate or diploma (Image or PDF){% endif %} *
             </label>
             <div class="file-upload-box" id="file-upload-box"
                  onclick="document.getElementById('id_cert_file').click()"
@@ -793,46 +713,46 @@
 
               <div id="file-empty-state">
                 <div class="file-upload-icon-ring" aria-hidden="true">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="17 8 12 3 7 8"></polyline>
                     <line x1="12" y1="3" x2="12" y2="15"></line>
                   </svg>
                 </div>
                 <div class="file-upload-title">
-                  {% if LANG == 'ar' %}أضف ملف الشهادة الممسوحة ضوئياً{% else %}Upload Your Scanned Certificate{% endif %}
+                  {% if LANG == 'ar' %}أضف ملف الشهادة الممسوحة ضوئياً{% else %}Upload your scanned certificate{% endif %}
                 </div>
                 <div class="file-upload-sub">
-                  {% if LANG == 'ar' %}اسحب الملف إلى هنا أو انقر على الزر أدناه لاختيار ملف من جهازك{% else %}Drag & drop your scan here, or click the button below to browse your files{% endif %}
+                  {% if LANG == 'ar' %}اسحب الملف إلى هنا أو انقر على الزر أدناه لاختيار ملف من جهازك{% else %}Drag and drop your file here, or click below to browse your computer{% endif %}
                 </div>
                 <span class="file-add-btn">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                     <polyline points="14 2 14 8 20 8"></polyline>
                     <line x1="12" y1="18" x2="12" y2="12"></line>
                     <line x1="9" y1="15" x2="15" y2="15"></line>
                   </svg>
-                  {% if LANG == 'ar' %}+ إضافة ملف (تصفح الملفات){% else %}+ Add File (Browse Computer){% endif %}
+                  {% if LANG == 'ar' %}إضافة ملف (تصفح الملفات){% else %}Add file (Browse computer){% endif %}
                 </span>
                 <div class="file-format-pills">
                   <span>JPG / PNG</span>
                   <span>PDF</span>
                   <span>SVG</span>
-                  <span>{% if LANG == 'ar' %}الحد الأقصى 5 ميغابايت · يظهر للمدير للموافقة{% else %}Max 5 MB · Reviewed by Admin in Dashboard{% endif %}</span>
+                  <span>{% if LANG == 'ar' %}الحد الأقصى 5 ميغابايت{% else %}Max 5 MB · Verified in Admin dashboard{% endif %}</span>
                 </div>
               </div>
 
               <div class="file-selected-card" id="cert-preview-wrap" onclick="event.stopPropagation()">
                 <div class="file-selected-header">
                   <div style="display:flex;align-items:center;gap:10px;text-align:start">
-                    <span class="tag ok">{% if LANG == 'ar' %}تم إرفاق الملف ✓{% else %}File Attached ✓{% endif %}</span>
-                    <strong id="cert-filename" style="color:#0D3524;font-size:14px"></strong>
+                    <span class="tag ok">{% if LANG == 'ar' %}تم إرفاق الملف ✓{% else %}File attached ✓{% endif %}</span>
+                    <strong id="cert-filename" style="color:var(--tx);font-size:13.5px;font-weight:500"></strong>
                   </div>
-                  <button type="button" class="btn2" style="min-height:34px;padding:0 12px;font-size:12.5px" onclick="document.getElementById('id_cert_file').click()">
-                    {% if LANG == 'ar' %}تغيير الملف{% else %}Change File{% endif %}
+                  <button type="button" class="btn2" style="min-height:32px;padding:0 12px;font-size:12.5px" onclick="document.getElementById('id_cert_file').click()">
+                    {% if LANG == 'ar' %}تغيير الملف{% else %}Change file{% endif %}
                   </button>
                 </div>
-                <img id="cert-preview-img" alt="Certificate preview" style="max-height:200px;max-width:100%;border-radius:10px;border:1px solid #C5DDD0;display:none;margin:12px auto 0">
+                <img id="cert-preview-img" alt="Certificate preview" style="max-height:192px;max-width:100%;border-radius:8px;border:1px solid var(--line);display:none;margin:12px auto 0">
               </div>
             </div>
             {% if errors.certificate_file %}<div class="errorlist" style="margin-top:6px">{{ errors.certificate_file }}</div>{% endif %}
@@ -842,32 +762,32 @@
         <!-- Role Section: FARMER -->
         <div id="section-farmer" style="display:none">
           <div class="reg-section-badge">
-            {% if LANG == 'ar' %}2. معلومات المزرعة والقطيع{% else %}2. Farm & Livestock Information{% endif %}
+            {% if LANG == 'ar' %}2. معلومات المزرعة والقطيع{% else %}2. Farm & livestock information{% endif %}
           </div>
           <div class="grid2">
             <div class="field">
-              <label for="id_farm_address">{% if LANG == 'ar' %}عنوان المزرعة / المستثمرة{% else %}Farm / Holding Address{% endif %} *</label>
-              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% if LANG == 'ar' %}مثال: المنطقة الفلاحية زموري، بومرداس{% else %}e.g. Agricultural Zone Zemouri, Boumerdès{% endif %}">
+              <label for="id_farm_address">{% if LANG == 'ar' %}عنوان المزرعة / المستثمرة{% else %}Farm / holding address{% endif %} *</label>
+              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% if LANG == 'ar' %}المنطقة الفلاحية زموري، بومرداس{% else %}Agricultural Zone Zemouri, Boumerdès{% endif %}">
             </div>
             <div class="field">
-              <label for="id_clinic_farmer">{% if LANG == 'ar' %}العيادة البيطرية المعتمدة{% else %}Preferred Veterinary Clinic{% endif %}</label>
+              <label for="id_clinic_farmer">{% if LANG == 'ar' %}العيادة البيطرية المعتمدة{% else %}Preferred veterinary clinic{% endif %}</label>
               <input id="id_clinic_farmer" list="clinics-list" value="{{ data.clinic_name }}" placeholder="{% if LANG == 'ar' %}اختر عيادتك{% else %}Select your local clinic{% endif %}" oninput="document.getElementById('id_clinic_vet').value=this.value">
             </div>
             <div class="field">
-              <label for="id_livestock_species">{% if LANG == 'ar' %}أنواع المواشي الرئيسية{% else %}Main Livestock Species Raised{% endif %}</label>
-              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="{% if LANG == 'ar' %}أبقار، أغنام، ماعز{% else %}e.g. Cattle (Bovin), Sheep (Ovin), Goats (Caprin){% endif %}">
+              <label for="id_livestock_species">{% if LANG == 'ar' %}أنواع المواشي الرئيسية{% else %}Main livestock species raised{% endif %}</label>
+              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="{% if LANG == 'ar' %}أبقار، أغنام، ماعز{% else %}Cattle (Bovin), Sheep (Ovin), Goats (Caprin){% endif %}">
             </div>
             <div class="field">
-              <label for="id_herd_size">{% if LANG == 'ar' %}عدد الرؤوس التقريبي{% else %}Approximate Herd Size (Head Count){% endif %}</label>
-              <input id="id_herd_size" type="number" min="1" name="herd_size" value="{{ data.herd_size }}" placeholder="e.g. 35">
+              <label for="id_herd_size">{% if LANG == 'ar' %}عدد الرؤوس التقريبي{% else %}Approximate herd size (head count){% endif %}</label>
+              <input id="id_herd_size" type="number" min="1" name="herd_size" value="{{ data.herd_size }}" placeholder="35">
             </div>
           </div>
         </div>
 
-        <div class="row" style="margin-top:24px;padding-top:18px;border-top:1px solid #E3EFE8;justify-content:space-between">
-          <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}العودة لتسجيل الدخول{% else %}Back to Sign In{% endif %}</a>
-          <button class="btn" style="min-width:240px;min-height:46px;font-size:15px">
-            {% if LANG == 'ar' %}إرسال طلب التسجيل →{% else %}Submit Registration Request →{% endif %}
+        <div class="row" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--line);justify-content:space-between">
+          <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}العودة لتسجيل الدخول{% else %}Back to sign in{% endif %}</a>
+          <button class="btn" style="min-width:220px;min-height:40px">
+            {% if LANG == 'ar' %}إرسال طلب التسجيل{% else %}Submit registration request{% endif %}
           </button>
         </div>
       </form>
@@ -879,16 +799,16 @@
 var IS_AR = "{{ LANG }}" === "ar";
 var ROLE_META = {
   farmer: {
-    title: IS_AR ? "تسجيل فلاح / مربي مواشي" : "Farmer / Breeder Registration",
-    desc: IS_AR ? "احصل على دفتر التلقيح الرقمي لقطيعك وتابع صحة حيواناتك." : "Access your digital herd vaccination booklet, animal health certificates, and vet appointment requests."
+    title: IS_AR ? "تسجيل فلاح / مربي مواشي" : "Farmer / Breeder registration",
+    desc: IS_AR ? "احصل على دفتر التلقيح الرقمي لقطيعك وتابع صحة حيواناتك" : "Access your digital herd vaccination booklet, animal health certificates, and vet appointment requests"
   },
   clinic: {
-    title: IS_AR ? "تسجيل عيادة بيطرية" : "Veterinary Clinic Registration",
-    desc: IS_AR ? "سجل عيادتك البيطرية وأرفق وثيقة الاعتماد للموافقة عليها." : "Register your veterinary clinic facility and upload your cabinet authorization scan."
+    title: IS_AR ? "تسجيل عيادة بيطرية" : "Veterinary clinic registration",
+    desc: IS_AR ? "سجل عيادتك البيطرية وأرفق وثيقة الاعتماد للموافقة عليها" : "Register your veterinary clinic facility and upload your cabinet authorization scan"
   },
   vet: {
-    title: IS_AR ? "تسجيل طبيب بيطري ممارس" : "Veterinarian Registration",
-    desc: IS_AR ? "أدخل رقم الاعتماد وأضف نسخة من شهادتك البيطرية ليراجعها المدير في لوحة التحكم." : "Provide your license number and upload your scanned certificate for Administrator review."
+    title: IS_AR ? "تسجيل طبيب بيطري ممارس" : "Veterinarian registration",
+    desc: IS_AR ? "أدخل رقم الاعتماد وأضف نسخة من شهادتك البيطرية ليراجعها المدير في لوحة التحكم" : "Provide your license number and upload your scanned certificate for Administrator review"
   }
 };
 
@@ -901,16 +821,11 @@ function chooseRoleCard(role, animateOpen) {
   document.querySelectorAll(".role-card").forEach(function(card) {
     var isMatch = card.getAttribute("data-role") === role;
     card.classList.toggle("is-selected", isMatch);
-    if (isMatch && animateOpen) {
-      card.classList.remove("burst-anim");
-      void card.offsetWidth;
-      card.classList.add("burst-anim");
-    }
   });
 
   var stepText = document.getElementById("step-indicator-text");
   if (stepText) {
-    stepText.textContent = IS_AR ? "الخطوة 2 من 2 · أكمل معلوماتك" : "Step 2 of 2 · Complete Your Profile";
+    stepText.textContent = IS_AR ? "الخطوة 2 من 2 · أكمل معلوماتك" : "Step 2 of 2 · Complete your profile";
   }
 
   var vetClinicSec = document.getElementById("section-vet-clinic");
@@ -923,19 +838,19 @@ function chooseRoleCard(role, animateOpen) {
   if (role === "farmer") {
     vetClinicSec.style.display = "none";
     farmerSec.style.display = "block";
-    lblFullName.textContent = IS_AR ? "الاسم الكامل للفلاح *" : "Farmer Full Name *";
+    lblFullName.textContent = IS_AR ? "الاسم الكامل للفلاح *" : "Farmer full name *";
   } else {
     vetClinicSec.style.display = "block";
     farmerSec.style.display = "none";
     specField.style.display = (role === "vet") ? "block" : "none";
     if (role === "clinic") {
-      lblFullName.textContent = IS_AR ? "اسم مسؤول العيادة *" : "Clinic Director Full Name *";
-      lblLicense.textContent = IS_AR ? "رقم ترخيص العيادة البيطرية *" : "Clinic Authorization Number *";
-      lblCert.textContent = IS_AR ? "نسخة من ترخيص فتح العيادة (صورة أو PDF) *" : "Scanned Clinic Authorization Certificate (Image or PDF) *";
+      lblFullName.textContent = IS_AR ? "اسم مسؤول العيادة *" : "Clinic director full name *";
+      lblLicense.textContent = IS_AR ? "رقم ترخيص العيادة البيطرية *" : "Clinic authorization number *";
+      lblCert.textContent = IS_AR ? "نسخة من ترخيص فتح العيادة (صورة أو PDF) *" : "Scanned clinic authorization certificate (Image or PDF) *";
     } else {
-      lblFullName.textContent = IS_AR ? "الاسم الكامل للطبيب البيطري *" : "Doctor of Veterinary Medicine Full Name *";
-      lblLicense.textContent = IS_AR ? "رقم الاعتماد البيطري *" : "Veterinary License Number *";
-      lblCert.textContent = IS_AR ? "نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري *" : "Scanned Veterinary Certificate or Diploma (Image or PDF) *";
+      lblFullName.textContent = IS_AR ? "الاسم الكامل للطبيب البيطري *" : "Doctor of veterinary medicine full name *";
+      lblLicense.textContent = IS_AR ? "رقم الاعتماد البيطري *" : "Veterinary license number *";
+      lblCert.textContent = IS_AR ? "نسخة ممسوحة من شهادة الاعتماد أو الدبلوم البيطري *" : "Scanned veterinary certificate or diploma (Image or PDF) *";
     }
   }
 
@@ -951,7 +866,7 @@ function chooseRoleCard(role, animateOpen) {
   if (animateOpen) {
     setTimeout(function() {
       stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }, 120);
+    }, 100);
   }
 }
 
@@ -959,10 +874,10 @@ function resetToCardsView() {
   var grid = document.getElementById("role-cards-grid");
   grid.classList.remove("docked", "has-selection");
   document.querySelectorAll(".role-card").forEach(function(card) {
-    card.classList.remove("is-selected", "burst-anim");
+    card.classList.remove("is-selected");
   });
   document.getElementById("form-stage").classList.remove("is-open");
-  document.getElementById("step-indicator-text").textContent = IS_AR ? "الخطوة 1 من 2 · اختر صفتك" : "Step 1 of 2 · Choose Your Role";
+  document.getElementById("step-indicator-text").textContent = IS_AR ? "الخطوة 1 من 2 · اختر صفتك" : "Step 1 of 2 · Choose your role";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

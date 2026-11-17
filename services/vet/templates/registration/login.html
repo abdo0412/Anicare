@@ -3,10 +3,12 @@
 <div class="landing-wrap auth-page">
   <header class="landing-header">
     <a href="{% url 'home' %}" class="landing-brand">
-      <span class="auth-brand-icon" style="font-size:14px;font-weight:800">AC</span>
+      <span class="auth-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+      </span>
       <span>AniCare</span>
     </a>
-    <div class="row" style="align-items:center;gap:10px">
+    <div class="row" style="align-items:center;gap:12px">
       <a class="btn2" href="{% url 'home' %}">{% trans "Page d'accueil" %}</a>
       <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -19,12 +21,12 @@
   <div class="auth-shell">
     <div class="auth-grid">
       <div class="card auth-card">
-        <h1 style="font-size:26px;margin:0 0 6px">{% trans "Connexion" %}</h1>
-        <p class="help" style="margin:0 0 18px">{% trans "Accédez à votre espace Éleveur, Vétérinaire ou Administrateur." %}</p>
+        <h1 style="font-size:24px;margin:0 0 6px">{% trans "Connexion" %}</h1>
+        <p class="help" style="margin:0 0 16px">{% trans "Accédez à votre espace Éleveur, Vétérinaire ou Administrateur." %}</p>
 
         {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
 
-        <form method="post" id="login-form" class="field" style="margin-top:12px">{% csrf_token %}
+        <form method="post" id="login-form" class="field" style="margin-top:8px">{% csrf_token %}
           {{ form.non_field_errors }}
           <div class="field">
             <label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>
@@ -35,13 +37,13 @@
             {{ form.password }}
           </div>
           <input type="hidden" name="next" value="{{ next }}">
-          <button class="btn" style="width:100%;min-height:44px;margin-top:6px">
+          <button class="btn" style="width:100%;min-height:40px;margin-top:4px">
             {% trans "Se connecter" %}
           </button>
         </form>
 
         <div class="auth-divider"><span>{% trans "Inscription" %}</span></div>
-        <a class="btn2" href="{% url 'register' %}" style="width:100%;min-height:42px">
+        <a class="btn2" href="{% url 'register' %}" style="width:100%;min-height:40px">
           {% trans "Demander une inscription (Vétérinaire / Agriculteur)" %}
         </a>
       </div>
@@ -50,8 +52,8 @@
         <div class="auth-showcase-card">
           <div>
             <div class="auth-kicker">{% trans "Comptes de test" %}</div>
-            <h2 style="color:#fff;font-size:20px;margin:6px 0 8px">{% trans "Sélection rapide" %}</h2>
-            <p style="color:rgba(255,255,255,0.82);font-size:13.5px;margin:0 0 16px">
+            <h2 style="color:var(--side-tx);font-size:18px;font-weight:500;margin:6px 0 8px">{% trans "Sélection rapide" %}</h2>
+            <p style="color:var(--side-tx2);font-size:13.5px;margin:0 0 16px">
               {% trans "Cliquez sur un compte pour remplir le formulaire :" %}
             </p>
 
