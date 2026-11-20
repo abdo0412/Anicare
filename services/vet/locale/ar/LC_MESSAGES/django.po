@@ -114,6 +114,9 @@ msgstr "لا توجد دفعات لقاح."
 msgid "Aucun rendez-vous en cours."
 msgstr "لا توجد مواعيد جارية."
 
+msgid "Aucun événement asynchrone récent. Cliquez sur le bouton ci-dessus ou réservez un rendez-vous pour déclencher un flux RabbitMQ."
+msgstr "لا توجد أحداث غير متزامنة حديثة. انقر على الزر أعلاه أو احجز موعدًا لتشغيل تدفق RabbitMQ."
+
 msgid "Aucune campagne trouvée."
 msgstr "لا توجد حملات."
 
@@ -269,6 +272,9 @@ msgstr "بيانات الاتصال"
 
 msgid "Correction de stock"
 msgstr "تصحيح المخزون"
+
+msgid "Courtage de messages asynchrone (AMQP)"
+msgstr "وسيط الرسائل غير المتزامن (AMQP)"
 
 msgid "Couverture par espèce et rapprochement des flacons, prêt à imprimer en A4."
 msgstr "التغطية حسب النوع ومطابقة القارورات، جاهز للطباعة بحجم A4."
@@ -426,8 +432,17 @@ msgstr "منتهي الصلاحية"
 msgid "Exploitations inscrites"
 msgstr "المستثمرات المسجلة"
 
+msgid "File :"
+msgstr "القائمة:"
+
+msgid "File de messages asynchrone (RabbitMQ)"
+msgstr "قائمة الرسائل غير المتزامنة (RabbitMQ)"
+
 msgid "File de rendez-vous des éleveurs"
 msgstr "قائمة مواعيد المربين"
+
+msgid "File locale"
+msgstr "قائمة محلية"
 
 msgid "Filtrer"
 msgstr "تصفية"
@@ -467,6 +482,9 @@ msgstr "سجل تعديلات المخزون"
 
 msgid "Historique des vaccinations"
 msgstr "سجل التلقيحات"
+
+msgid "Horodatage"
+msgstr "الطابع الزمني"
 
 msgid "Hors ligne (file locale)"
 msgstr "غير متصل (طابور محلي)"
@@ -828,6 +846,9 @@ msgstr "موعد مؤكد"
 msgid "Retour de flacons"
 msgstr "إرجاع القارورات"
 
+msgid "Reverse Proxy & Load Balancer"
+msgstr "وكيل عكسي وموازن أحمال"
+
 msgid "Réactiver"
 msgstr "إعادة التفعيل"
 
@@ -888,6 +909,9 @@ msgstr "الأرصدة مقدَّمة من سجل المخزون (المصدر �
 msgid "Souhaitée"
 msgstr "مرغوب"
 
+msgid "Source"
+msgstr "المصدر"
+
 msgid "Statut"
 msgstr "الحالة"
 
@@ -933,6 +957,9 @@ msgstr "لوحة تحكم المدير"
 msgid "Terminée"
 msgstr "منتهية"
 
+msgid "Tester le flux asynchrone (RabbitMQ)"
+msgstr "اختبار التدفق غير المتزامن (RabbitMQ)"
+
 msgid "Tous"
 msgstr "الكل"
 
@@ -948,8 +975,14 @@ msgstr "كل القطيع"
 msgid "Toutes"
 msgstr "الكل"
 
+msgid "Transport"
+msgstr "النقل"
+
 msgid "Trier par"
 msgstr "ترتيب حسب"
+
+msgid "Type d'événement"
+msgstr "نوع الحدث"
 
 msgid "Type de demande"
 msgstr "نوع الطلب"
@@ -1050,6 +1083,9 @@ msgstr "الأطباء البيطريون النشطون"
 msgid "Wilaya"
 msgstr "الولاية"
 
+msgid "Worker Asynchrone & Notifications (RabbitMQ)"
+msgstr "معالج غير متزامن والإشعارات (RabbitMQ)"
+
 msgid "réservez votre vétérinaire en un clic."
 msgstr "واحجز طبيبك البيطري بنقرة واحدة."
 
@@ -1073,6 +1109,12 @@ msgstr "حالة الدفعة"
 
 msgid "État du stock"
 msgstr "حالة المخزون"
+
+msgid "Événement asynchrone publié dans la file '%(q)s' (mode : %(d)s)."
+msgstr "تم نشر حدث غير متزامن في القائمة '%(q)s' (الوضع: %(d)s)."
+
+msgid "Événements publiés :"
+msgstr "الأحداث المنشورة:"
 
 msgid "— Aucune campagne —"
 msgstr "— بدون حملة —"

@@ -14,7 +14,7 @@
 
 ## 🏗️ 1. System Architecture & Microservices Topology
 
-Anicar follows a containerized microservices architecture where each backend service owns an isolated PostgreSQL database, registers dynamically in **HashiCorp Consul** with active health checks, and is exposed through a single **Traefik API Gateway** entry point.
+Anicar follows a containerized microservices architecture where each backend service owns an isolated PostgreSQL database, registers dynamically in **HashiCorp Consul** with active health checks, publishes asynchronous domain events via **RabbitMQ** to an **Async Worker** microservice, and is exposed through a single **Traefik API Gateway** entry point.
 
 ```
                          ┌──────────────────────┐
@@ -25,28 +25,33 @@ Anicar follows a containerized microservices architecture where each backend ser
                     ┌───────────────────────────────┐
                     │  Traefik API Gateway (:8000)  │
                     │      Dashboard (:8081)        │
-                    └───────┬───────────────┬───────┘
-                            │               │
-             /accounts/*    │               │    /vet/*
-                            ▼               ▼
-                 ┌─────────────────┐ ┌─────────────────┐
-                 │ Accounts Svc    │ │   Vet Service   │
-                 │ (Auth & Roles)  │ │ (Registry, UI,  │
-                 │                 │ │ Ledger, Report) │
-                 └────────┬────────┘ └────────┬────────┘
-                          │                   │
-                          ▼                   ▼
-                 ┌─────────────────┐ ┌─────────────────┐
-                 │  db_accounts    │ │     db_vet      │
-                 │ (PostgreSQL 16) │ │ (PostgreSQL 16) │
-                 └─────────────────┘ └─────────────────┘
-                          ▲                   ▲
-                          └─────────┬─────────┘
-                                    │ Service Registration & Discovery
-                         ┌──────────┴───────────┐
-                         │  Consul Registry     │
-                         │  UI (:8500)          │
-                         └──────────────────────┘
+                    └───────┬──────────┬────────┬───┘
+                            │          │        │
+             /accounts/*    │  /vet/*  │        │ /worker/*
+                            ▼          ▼        ▼
+                 ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
+                 │ Accounts Svc    │ │   Vet Service   │ │  Async Worker   │
+                 │ (Auth & Roles)  │ │ (Registry, UI,  │ │ (Notifications  │
+                 │                 │ │ Ledger, Report) │ │  & Audit Log)   │
+                 └────┬───────┬────┘ └────┬───────┬────┘ └────────▲────────┘
+                      │       │           │       │               │
+                      ▼       │           ▼       │               │ consume
+                 ┌──────────┐ │      ┌──────────┐ │               │
+                 │db_account│ │      │  db_vet  │ │               │
+                 │(PG 16)   │ │      │ (PG 16)  │ │               │
+                 └──────────┘ │      └──────────┘ │               │
+                              │   publish AMQP    │               │
+                              └─────────┬─────────┘               │
+                                        ▼                         │
+                           ┌────────────────────────┐             │
+                           │ RabbitMQ (:5672/:15672)├─────────────┘
+                           │ Queue: anicare.events  │
+                           └────────────────────────┘
+                                        │ Service Registration & Discovery
+                           ┌────────────┴───────────┐
+                           │  Consul Registry       │
+                           │  UI (:8500)            │
+                           └────────────────────────┘
 ```
 
 ---
@@ -107,10 +112,12 @@ docker compose exec vet python manage.py seed_demo
 
 | Service | URL | Description |
 | :--- | :--- | :--- |
-| **Consul UI** | [http://localhost:8500](http://localhost:8500) | Service registry & health checks (`accounts`, `vet`) |
+| **Consul UI** | [http://localhost:8500](http://localhost:8500) | Service registry & health checks (`accounts`, `vet`, `worker`) |
 | **Traefik Dashboard** | [http://localhost:8081](http://localhost:8081) | API Gateway routers & middlewares |
+| **RabbitMQ UI** | [http://localhost:15672](http://localhost:15672) | AMQP Management UI (`anicare` / `anicare_mq`, queue `anicare.events`) |
 | **Accounts Health** | [http://localhost:8000/accounts/health](http://localhost:8000/accounts/health) | `{"status": "ok", "service": "accounts"}` |
 | **Vet Health** | [http://localhost:8000/vet/health](http://localhost:8000/vet/health) | `{"status": "ok", "service": "vet"}` |
+| **Worker Health & Events** | [http://localhost:8000/worker/events](http://localhost:8000/worker/events) | Async worker processed RabbitMQ events log |
 | **Discovery Proof** | [http://localhost:8000/vet/call-accounts](http://localhost:8000/vet/call-accounts) | `vet` discovers `accounts` dynamically via Consul |
 
 ---
@@ -146,13 +153,17 @@ Then open **[http://127.0.0.1:8088/login/](http://127.0.0.1:8088/login/)** in yo
 The platform includes **66 automated unit & integration tests** covering the Vaccination Ledger API, Two-Way Ledger Synchronization, Registry DRF API, Clinic Scoping, Idempotent Operations, English/Arabic Translations, Administrator Workflows, Farmer Digital Booklet, FP6 Report Calculations, Accounts Token Authentication, and Consul Service Discovery:
 
 ```powershell
-# Vet service (61 tests)
+# Vet service
 cd services/vet
 python manage.py test
 
-# Accounts service (5 tests)
+# Accounts service
 cd ../accounts
 python manage.py test
+
+# Async Worker service
+cd ../worker
+python -m unittest tests -v
 ```
 
 ---

@@ -15,12 +15,32 @@
       </thead>
       <tbody>
         <tr>
+          <td><b>traefik</b></td>
+          <td>{% trans "Reverse Proxy & Load Balancer" %}</td>
+          <td><code>:8000 / :8081</code></td>
+          <td>
+            <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
+              {% if consul_reachable %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+        <tr>
           <td><b>consul</b></td>
           <td>{% trans "Registre de services & contrôles de santé" %}</td>
           <td><code>:8500</code></td>
           <td>
             <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
               {% if consul_reachable %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td><b>rabbitmq</b></td>
+          <td>{% trans "Courtage de messages asynchrone (AMQP)" %}</td>
+          <td><code>{{ rabbitmq_status.host }} ({{ rabbitmq_status.queue }})</code></td>
+          <td>
+            <span class="tag {% if rabbitmq_status.reachable %}ok{% else %}low{% endif %}">
+              {% if rabbitmq_status.reachable %}{% trans "En ligne" %}{% else %}{% trans "File locale" %}{% endif %}
             </span>
           </td>
         </tr>
@@ -77,5 +97,52 @@
       <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
     {% endif %}
   </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+    <div>
+      <h2 style="margin: 0;">{% trans "File de messages asynchrone (RabbitMQ)" %}</h2>
+      <p class="muted" style="margin: 0.25rem 0 0;">
+        {% trans "File :" %} <code>{{ rabbitmq_status.queue }}</code> ·
+        {% trans "Événements publiés :" %} <b>{{ rabbitmq_status.published_count }}</b>
+      </p>
+    </div>
+    <form method="post" action="{% url 'admin_platform_status' %}" style="margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="btn">{% trans "Tester le flux asynchrone (RabbitMQ)" %}</button>
+    </form>
+  </div>
+
+  {% if rabbitmq_status.recent_events %}
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Type d'événement" %}</th>
+          <th>{% trans "Source" %}</th>
+          <th>{% trans "Détails" %}</th>
+          <th>{% trans "Transport" %}</th>
+          <th>{% trans "Horodatage" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in rabbitmq_status.recent_events %}
+          <tr>
+            <td><code>{{ ev.event_type }}</code></td>
+            <td><b>{{ ev.source }}</b></td>
+            <td>{{ ev.summary }}</td>
+            <td>
+              <span class="tag {% if ev.delivery == 'rabbitmq' %}ok{% else %}low{% endif %}">
+                {{ ev.delivery }}
+              </span>
+            </td>
+            <td><code>{{ ev.timestamp|slice:":19" }}</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">{% trans "Aucun événement asynchrone récent. Cliquez sur le bouton ci-dessus ou réservez un rendez-vous pour déclencher un flux RabbitMQ." %}</p>
+  {% endif %}
 </div>
 {% endblock %}

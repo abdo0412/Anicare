@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 from mock_vet_api.models import MockStockOp, MockVaccination
 from registry.models import Campaign, VetAppointment
 from registry.permissions import is_admin, is_farmer, is_vet_or_admin, vet_clinic
@@ -218,6 +219,17 @@ def vaccination_create(request):
                     appt.vet_notes = _("Vaccination effectuée et carnet mis à jour.")
                 appt.save(update_fields=["status", "farmer_notified", "vet_notes"])
 
+            if state == "ok":
+                amqp_client.publish_event(
+                    "vaccination.recorded",
+                    {
+                        "farmer_id": payload["farmer_id"],
+                        "animal_id": payload["animal_id"],
+                        "batch_id": payload["batch_id"],
+                        "doses": payload["doses_administered"],
+                        "balance_after": result.get("batch_balance_after") if isinstance(result, dict) else None,
+                    },
+                )
             messages.success(request, _("Vaccination enregistrée.") if state == "ok" else _("Cette vaccination était déjà enregistrée."))
             if state == "ok" and "batch_balance_after" in result:
                 messages.info(request, _("Solde du lot après l'opération : %(n)s doses.") % {"n": result["batch_balance_after"]})
@@ -391,6 +403,15 @@ def vet_appointments(request):
             appt.farmer_notified = True
             appt.save()
             messages.warning(request, _("Rendez-vous annulé."))
+        if action in ("schedule", "complete", "cancel"):
+            amqp_client.publish_event(
+                f"appointment.{appt.status}",
+                {
+                    "appointment_id": appt.pk,
+                    "farmer": appt.farmer.full_name,
+                    "scheduled_date": str(appt.scheduled_date or appt.preferred_date or ""),
+                },
+            )
         return redirect("vet_appointments")
 
     status_filter = request.GET.get("status", "")

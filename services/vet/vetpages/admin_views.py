@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 import consul_client
 from mock_vet_api.models import MockBatch, MockVaccination
 from registry.accounts_auth import issue_local_accounts_token, verify_accounts_token
@@ -217,6 +218,10 @@ def admin_registrations(request):
             reg.reviewed_by = request.user
             reg.reviewed_at = timezone.now()
             reg.save()
+            amqp_client.publish_event(
+                "registration.reviewed",
+                {"username": reg.username, "role": reg.role, "status": reg.status},
+            )
             messages.success(request, _("Inscription approuvée et compte activé."))
             return redirect("admin_registrations")
 
@@ -230,6 +235,10 @@ def admin_registrations(request):
                 reg.user.is_active = False
                 reg.user.save(update_fields=["is_active"])
             reg.save()
+            amqp_client.publish_event(
+                "registration.reviewed",
+                {"username": reg.username, "role": reg.role, "status": reg.status, "reason": reason},
+            )
             messages.warning(request, _("Inscription rejetée."))
             return redirect("admin_registrations")
 
@@ -270,6 +279,15 @@ def admin_users(request):
                     RegistrationRequest.Status.ACTIVE if target.is_active else RegistrationRequest.Status.SUSPENDED
                 )
                 target.registration_record.save(update_fields=["status"])
+            amqp_client.publish_event(
+                "account.status_changed",
+                {
+                    "user_id": target.pk,
+                    "username": target.username,
+                    "role": "vet" if hasattr(target, "vet_profile") else "farmer",
+                    "status": "active" if target.is_active else "suspended",
+                },
+            )
             messages.success(
                 request,
                 _("Compte réactivé.") if target.is_active else _("Compte suspendu."),
@@ -329,12 +347,29 @@ def admin_clinics(request):
 
 
 @admin_required
+@require_http_methods(["GET", "POST"])
 def admin_platform_status(request):
-    """UC-ADMIN-03: Inspect platform operational status (microservices, health checks, activity)."""
+    """UC-ADMIN-03: Inspect platform operational status (microservices, RabbitMQ broker, health checks, activity)."""
+    if request.method == "POST":
+        ev = amqp_client.publish_event(
+            "pipeline.async_test",
+            {
+                "triggered_by": request.user.username,
+                "message": "Test de communication asynchrone RabbitMQ -> Worker",
+            },
+        )
+        messages.success(
+            request,
+            _("Événement asynchrone publié dans la file '%(q)s' (mode : %(d)s).")
+            % {"q": ev["queue"], "d": ev["delivery"]},
+        )
+        return redirect("admin_platform_status")
+
     services_status = []
     consul_reachable = False
+    worker_endpoint = None
     try:
-        catalog = consul_client._call("GET", "/v1/catalog/services", timeout=2)
+        catalog = consul_client._call("GET", "/v1/catalog/services", timeout=1.5)
         consul_reachable = catalog is not None
     except Exception:
         consul_reachable = False
@@ -342,16 +377,20 @@ def admin_platform_status(request):
     for svc_name, description in [
         ("vet", _("Service Vétérinaire, Registre & Stock")),
         ("accounts", _("Service Comptes & Authentification")),
+        ("worker", _("Worker Asynchrone & Notifications (RabbitMQ)")),
     ]:
         if consul_reachable:
             try:
                 found = consul_client.discover(svc_name)
                 if found:
+                    endpoint_str = f"{found[0]}:{found[1]}"
+                    if svc_name == "worker":
+                        worker_endpoint = endpoint_str
                     services_status.append({
                         "name": svc_name,
                         "description": description,
                         "status": "passing",
-                        "endpoint": f"{found[0]}:{found[1]}",
+                        "endpoint": endpoint_str,
                     })
                 else:
                     services_status.append({
@@ -375,6 +414,8 @@ def admin_platform_status(request):
                 "endpoint": "127.0.0.1 (Local Dev Mode)" if svc_name == "vet" else "Docker / Consul offline",
             })
 
+    rabbitmq_status = amqp_client.broker_status(worker_endpoint=worker_endpoint)
+
     db_ok = True
     db_engine = connection.vendor
     try:
@@ -390,6 +431,7 @@ def admin_platform_status(request):
         {
             "consul_reachable": consul_reachable,
             "services_status": services_status,
+            "rabbitmq_status": rabbitmq_status,
             "db_ok": db_ok,
             "db_engine": db_engine,
             "recent_ops": recent_ops,
@@ -562,6 +604,15 @@ def farmer_appointments(request):
                     preferred_date=preferred_date,
                     reason=reason,
                     status=VetAppointment.Status.PENDING,
+                )
+                amqp_client.publish_event(
+                    "appointment.requested",
+                    {
+                        "farmer": farmer.full_name,
+                        "clinic": clinic.name if clinic else "",
+                        "request_type": request_type,
+                        "preferred_date": preferred_date,
+                    },
                 )
                 messages.success(
                     request,

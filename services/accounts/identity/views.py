@@ -8,6 +8,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 from .models import AccountProfile
 
 User = get_user_model()
@@ -99,6 +100,10 @@ def register_view(request):
     except IntegrityError:
         return JsonResponse({"error": "username already exists."}, status=409)
 
+    amqp_client.publish_event(
+        "account.registered",
+        {"user_id": user.pk, "username": user.username, "role": profile.role, "status": profile.status},
+    )
     return JsonResponse(_profile_payload(user, profile), status=201)
 
 
@@ -184,6 +189,10 @@ def status_update_view(request, user_id):
 
     user.is_active = new_status == AccountProfile.Status.ACTIVE
     user.save(update_fields=["is_active"])
+    amqp_client.publish_event(
+        "account.status_changed",
+        {"user_id": user.pk, "username": user.username, "role": profile.role, "status": profile.status},
+    )
     return JsonResponse(_profile_payload(user, profile))
 
 

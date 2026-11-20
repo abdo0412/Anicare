@@ -587,6 +587,41 @@ TRANSLATIONS = {
         "University project supervised by Dr. YAHIATENE",
         "مشروع جامعي بإشراف د. يحياتن",
     ),
+    "Reverse Proxy & Load Balancer": (
+        "Reverse Proxy & Load Balancer",
+        "وكيل عكسي وموازن أحمال",
+    ),
+    "Courtage de messages asynchrone (AMQP)": (
+        "Asynchronous message broker (AMQP)",
+        "وسيط الرسائل غير المتزامن (AMQP)",
+    ),
+    "File locale": ("Local queue", "قائمة محلية"),
+    "Worker Asynchrone & Notifications (RabbitMQ)": (
+        "Async Worker & Notifications (RabbitMQ)",
+        "معالج غير متزامن والإشعارات (RabbitMQ)",
+    ),
+    "File de messages asynchrone (RabbitMQ)": (
+        "Asynchronous message queue (RabbitMQ)",
+        "قائمة الرسائل غير المتزامنة (RabbitMQ)",
+    ),
+    "File :": ("Queue:", "القائمة:"),
+    "Événements publiés :": ("Published events:", "الأحداث المنشورة:"),
+    "Tester le flux asynchrone (RabbitMQ)": (
+        "Test async pipeline (RabbitMQ)",
+        "اختبار التدفق غير المتزامن (RabbitMQ)",
+    ),
+    "Type d'événement": ("Event type", "نوع الحدث"),
+    "Source": ("Source", "المصدر"),
+    "Transport": ("Transport", "النقل"),
+    "Horodatage": ("Timestamp", "الطابع الزمني"),
+    "Aucun événement asynchrone récent. Cliquez sur le bouton ci-dessus ou réservez un rendez-vous pour déclencher un flux RabbitMQ.": (
+        "No recent async events. Click the button above or book an appointment to trigger a RabbitMQ event.",
+        "لا توجد أحداث غير متزامنة حديثة. انقر على الزر أعلاه أو احجز موعدًا لتشغيل تدفق RabbitMQ.",
+    ),
+    "Événement asynchrone publié dans la file '%(q)s' (mode : %(d)s).": (
+        "Async event published to queue '%(q)s' (mode: %(d)s).",
+        "تم نشر حدث غير متزامن في القائمة '%(q)s' (الوضع: %(d)s).",
+    ),
 }
 
 
