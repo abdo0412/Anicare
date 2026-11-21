@@ -1,5 +1,5 @@
 # SERVER 3 — Vet Business REST API, Registry, Stock Ledger & UI Node
-# Run on Server 3 ($NODE_VET_IP):
+# Run on Server 3:
 #   docker compose --env-file .env -f docker-compose.vet.yml up --build -d
 services:
   db_vet:
@@ -20,13 +20,15 @@ services:
   vet:
     build: ../../services/vet
     ports:
-      - "8002:8000"
+      - "${VET_PORT:-8002}:8000"
     environment:
       SECRET_KEY: ${SECRET_KEY:-anicar-shared-microservice-signing-key}
       SERVICE_NAME: vet
-      SERVICE_ADDRESS: ${NODE_VET_IP}
-      SERVICE_PORT: "8002"
-      CONSUL_HOST: ${NODE_INFRA_IP}
+      SERVICE_ADDRESS: ${NODE_IP:-192.168.1.12}
+      SERVICE_PORT: "${VET_PORT:-8002}"
+      NODE_NAME: ${NODE_NAME:-server-vet}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://192.168.1.10:8000,http://localhost:8000}
+      CONSUL_HOST: ${CORE_IP:-192.168.1.10}
       CONSUL_PORT: "8500"
       DATABASE_ENGINE: postgres
       DATABASE_NAME: vet
@@ -34,7 +36,7 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-anicar_dev}
       DATABASE_HOST: db_vet
       DATABASE_PORT: "5432"
-      RABBITMQ_HOST: ${NODE_INFRA_IP}
+      RABBITMQ_HOST: ${CORE_IP:-192.168.1.10}
       RABBITMQ_PORT: "5672"
       RABBITMQ_HTTP_PORT: "15672"
       RABBITMQ_USER: ${RABBITMQ_USER:-anicare}

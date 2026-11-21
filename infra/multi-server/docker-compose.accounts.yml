@@ -1,5 +1,5 @@
 # SERVER 2 — Accounts & Authentication Microservice Node
-# Run on Server 2 ($NODE_ACCOUNTS_IP):
+# Run on Server 2:
 #   docker compose --env-file .env -f docker-compose.accounts.yml up --build -d
 services:
   db_accounts:
@@ -20,20 +20,21 @@ services:
   accounts:
     build: ../../services/accounts
     ports:
-      - "8001:8000"
+      - "${ACCOUNTS_PORT:-8001}:8000"
     environment:
       SECRET_KEY: ${SECRET_KEY:-anicar-shared-microservice-signing-key}
       SERVICE_NAME: accounts
-      SERVICE_ADDRESS: ${NODE_ACCOUNTS_IP}
-      SERVICE_PORT: "8001"
-      CONSUL_HOST: ${NODE_INFRA_IP}
+      SERVICE_ADDRESS: ${NODE_IP:-192.168.1.11}
+      SERVICE_PORT: "${ACCOUNTS_PORT:-8001}"
+      NODE_NAME: ${NODE_NAME:-server-accounts}
+      CONSUL_HOST: ${CORE_IP:-192.168.1.10}
       CONSUL_PORT: "8500"
       POSTGRES_DB: accounts
       POSTGRES_USER: ${POSTGRES_USER:-anicar}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anicar_dev}
       POSTGRES_HOST: db_accounts
       POSTGRES_PORT: "5432"
-      RABBITMQ_HOST: ${NODE_INFRA_IP}
+      RABBITMQ_HOST: ${CORE_IP:-192.168.1.10}
       RABBITMQ_PORT: "5672"
       RABBITMQ_HTTP_PORT: "15672"
       RABBITMQ_USER: ${RABBITMQ_USER:-anicare}
