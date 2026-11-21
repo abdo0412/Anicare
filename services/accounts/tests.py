@@ -33,3 +33,24 @@ class AccountsTests(SimpleTestCase):
         self.assertEqual(ev["source"], "accounts")
         self.assertEqual(ev["delivery"], "local_buffer")
         self.assertEqual(amqp_client.RECENT_EVENTS[0]["event_id"], ev["event_id"])
+
+    def test_whoami_includes_multi_server_node_metadata(self):
+        env = {"NODE_NAME": "server-accounts", "SERVICE_ADDRESS": "192.168.1.11"}
+        with mock.patch.dict(os.environ, env):
+            r = self.client.get("/whoami")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual(data["service"], "accounts")
+        self.assertEqual(data["node"], "server-accounts")
+        self.assertEqual(data["address"], "192.168.1.11")
+
+    def test_consul_discover_all_multi_server_instances(self):
+        consul_entries = [
+            {"Node": {"Node": "node-1", "Address": "192.168.1.11"}, "Service": {"ID": "acc-1", "Address": "192.168.1.11", "Port": 8001}},
+            {"Node": {"Node": "node-2", "Address": "192.168.1.15"}, "Service": {"ID": "acc-2", "Address": "192.168.1.15", "Port": 8001}},
+        ]
+        with mock.patch("consul_client._call", return_value=consul_entries):
+            instances = consul_client.discover_all("accounts")
+            chosen = consul_client.discover("accounts")
+        self.assertEqual(len(instances), 2)
+        self.assertIn(chosen, [("192.168.1.11", 8001), ("192.168.1.15", 8001)])

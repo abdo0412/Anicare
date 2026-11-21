@@ -51,3 +51,7 @@ jobs:
       - name: Run Worker Service test suite
         working-directory: services/worker
         run: python -m unittest tests -v
+
+      - name: Run Multi-Server Deployment Kit test suite
+        working-directory: infra/multi-server
+        run: python -m unittest tests -v

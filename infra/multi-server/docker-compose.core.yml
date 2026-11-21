@@ -1,0 +1,76 @@
+# ==============================================================================
+# Server 1 — Core Infrastructure Node (Consul + Traefik Gateway + RabbitMQ)
+# ==============================================================================
+# Usage:
+#   docker compose --env-file .env -f docker-compose.core.yml up -d
+#
+# Required open ports on this host:
+#   8000/tcp  - Traefik Public API Gateway
+#   8081/tcp  - Traefik Dashboard
+#   8500/tcp  - Consul HTTP API & Web UI
+#   5672/tcp  - RabbitMQ AMQP Broker
+#   15672/tcp - RabbitMQ Management UI
+# ==============================================================================
+name: anicar-core
+
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: >
+      agent -server -bootstrap-expect=1 -ui
+      -client=0.0.0.0
+      -advertise=${CORE_IP:?Set CORE_IP in .env}
+      -data-dir=/consul/data
+    ports:
+      - "${CONSUL_PORT:-8500}:8500"
+      - "8300:8300"
+      - "8301:8301/tcp"
+      - "8301:8301/udp"
+      - "8600:8600/udp"
+    volumes:
+      - consul_data:/consul/data
+    healthcheck:
+      test: ["CMD", "consul", "info"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-anicare}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-anicare_mq}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_HTTP_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  gateway:
+    image: traefik:v3.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedbydefault=false
+      - --providers.consulcatalog.refreshinterval=5s
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "${GATEWAY_PORT:-8000}:80"
+      - "${TRAEFIK_DASHBOARD_PORT:-8081}:8080"
+    depends_on:
+      consul:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  consul_data:
+  rabbitmq_data:

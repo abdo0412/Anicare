@@ -7,6 +7,10 @@ SECRET_KEY = os.environ.get("SECRET_KEY", os.environ.get("DJANGO_SECRET_KEY", "d
 DEBUG = os.environ.get("DEBUG", os.environ.get("DJANGO_DEBUG", "1")) == "1"
 # Requests arrive through the gateway with its own Host header.
 ALLOWED_HOSTS = ["*"]
+USE_X_FORWARDED_HOST = True
+_csrf_origins = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+if _csrf_origins:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins.split(",") if o.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",

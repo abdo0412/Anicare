@@ -1,0 +1,48 @@
+# SERVER 2 — Accounts & Authentication Microservice Node
+# Run on Server 2 ($NODE_ACCOUNTS_IP):
+#   docker compose --env-file .env -f docker-compose.accounts.yml up --build -d
+services:
+  db_accounts:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: accounts
+      POSTGRES_USER: ${POSTGRES_USER:-anicar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anicar_dev}
+    volumes:
+      - pg_accounts:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anicar} -d accounts"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  accounts:
+    build: ../../services/accounts
+    ports:
+      - "8001:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-anicar-shared-microservice-signing-key}
+      SERVICE_NAME: accounts
+      SERVICE_ADDRESS: ${NODE_ACCOUNTS_IP}
+      SERVICE_PORT: "8001"
+      CONSUL_HOST: ${NODE_INFRA_IP}
+      CONSUL_PORT: "8500"
+      POSTGRES_DB: accounts
+      POSTGRES_USER: ${POSTGRES_USER:-anicar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anicar_dev}
+      POSTGRES_HOST: db_accounts
+      POSTGRES_PORT: "5432"
+      RABBITMQ_HOST: ${NODE_INFRA_IP}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_HTTP_PORT: "15672"
+      RABBITMQ_USER: ${RABBITMQ_USER:-anicare}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-anicare_mq}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-anicare.events}
+    depends_on:
+      db_accounts:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  pg_accounts:

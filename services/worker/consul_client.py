@@ -46,6 +46,16 @@ def build_registration():
     }
 
 
+def deregister(service_id=None):
+    """Deregister this worker instance from Consul."""
+    sid = service_id or build_registration()["ID"]
+    try:
+        _call("PUT", "/v1/agent/service/deregister/{}".format(sid))
+        return True
+    except (urllib.error.URLError, OSError):
+        return False
+
+
 def register(retries=30, delay=2):
     payload = build_registration()
     for attempt in range(1, retries + 1):

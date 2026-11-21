@@ -337,5 +337,16 @@ class VetpagesAndLedgerTests(TestCase):
         self.assertTrue(appt.farmer_notified)
         self.assertEqual(appt.vet_notes, "Confirmed for Thursday 10:00")
 
+    def test_rabbitmq_async_event_pipeline_and_admin_status_trigger(self):
+        import amqp_client
+
+        amqp_client.RECENT_EVENTS.clear()
+        self.client.force_login(self.admin)
+        r = self.client.post(reverse("admin_platform_status"), follow=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "pipeline.async_test")
+        self.assertTrue(any(ev["event_type"] == "pipeline.async_test" for ev in amqp_client.RECENT_EVENTS))
+
+
 
 

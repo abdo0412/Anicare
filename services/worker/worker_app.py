@@ -77,7 +77,7 @@ def process_domain_event(raw_event):
         "queue": event.get("queue", os.environ.get("RABBITMQ_QUEUE", "anicare.events")),
         "timestamp": event.get("timestamp") or datetime.now(timezone.utc).isoformat(),
         "processed_at": datetime.now(timezone.utc).isoformat(),
-        "worker_node": socket.gethostname(),
+        "worker_node": os.environ.get("NODE_NAME") or socket.gethostname(),
         "payload": payload,
         "summary": action_taken,
         "delivery": "rabbitmq",
@@ -164,6 +164,8 @@ class WorkerHTTPHandler(BaseHTTPRequestHandler):
                 {
                     "service": os.environ.get("SERVICE_NAME", "worker"),
                     "container": socket.gethostname(),
+                    "node": os.environ.get("NODE_NAME") or socket.gethostname(),
+                    "address": os.environ.get("SERVICE_ADDRESS", ""),
                     "broker_connected": BROKER_CONNECTED,
                 },
             )
@@ -205,7 +207,7 @@ class WorkerHTTPHandler(BaseHTTPRequestHandler):
 def main():
     t = threading.Thread(target=_amqp_consumer_loop, daemon=True)
     t.start()
-    port = int(os.environ.get("SERVICE_PORT", "8000"))
+    port = int(os.environ.get("LISTEN_PORT", "8000"))
     server = ThreadingHTTPServer(("0.0.0.0", port), WorkerHTTPHandler)
     print(f"[worker] HTTP server listening on 0.0.0.0:{port}", flush=True)
     server.serve_forever()

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Report — Anicar Microservices Pipeline (UMBB ING4-GL WAMS)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 16mm 15mm;
+    }
+    :root {
+      --primary: #0f4c3a;
+      --primary-light: #e7f3ef;
+      --accent: #1d7a5f;
+      --ink: #18222c;
+      --muted: #52616f;
+      --border: #cfd9e0;
+      --bg-soft: #f7faf9;
+      --code-bg: #121c24;
+      --code-fg: #e8f1f5;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      line-height: 1.48;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .page-container {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 8mm 10mm;
+    }
+    @media print {
+      .page-container {
+        max-width: none;
+        padding: 0;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      h2, h3, table, .diagram-box, pre {
+        page-break-inside: avoid;
+      }
+    }
+    /* Header / Academic Cover Banner */
+    .academic-header {
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #f5fbf8 0%, #ffffff 100%);
+      margin-bottom: 18px;
+    }
+    .uni-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid var(--primary);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .uni-bar .right {
+      text-align: right;
+    }
+    .report-title {
+      text-align: center;
+      margin: 10px 0 6px 0;
+    }
+    .report-title .tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 6px;
+    }
+    .report-title h1 {
+      font-size: 17pt;
+      margin: 4px 0;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+    .report-title p.subtitle {
+      font-size: 10.5pt;
+      color: var(--muted);
+      margin: 2px 0 10px 0;
+      font-weight: 500;
+    }
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-top: 8px;
+    }
+    .meta-grid th, .meta-grid td {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .meta-grid th {
+      background: var(--primary-light);
+      color: var(--primary);
+      width: 24%;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 12.5pt;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 3px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+    h3 {
+      font-size: 10.5pt;
+      color: var(--accent);
+      margin-top: 12px;
+      margin-bottom: 5px;
+    }
+    p {
+      margin: 5px 0 8px 0;
+      text-align: justify;
+    }
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 3px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px 0;
+      font-size: 8.8pt;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.data-table th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    table.data-table tr:nth-child(even) td {
+      background: var(--bg-soft);
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      background: #edf3f1;
+      color: #0d3b2e;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow: hidden;
+      margin: 8px 0 12px 0;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .diagram-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfdfc;
+      padding: 10px;
+      margin: 10px 0 14px 0;
+      text-align: center;
+    }
+    .diagram-caption {
+      font-size: 8.5pt;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .formula-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 8px 0 12px 0;
+      font-size: 9.2pt;
+    }
+    .badge-ok {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 8pt;
+    }
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 8.5pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+<div class="page-container">
+
+  <!-- ACADEMIC COVER BANNER -->
+  <div class="academic-header">
+    <div class="uni-bar">
+      <div>
+        UNIVERSITÉ M'HAMED BOUGARA DE BOUMERDÈS (UMBB)<br/>
+        Faculté des Sciences — Département d'Informatique
+      </div>
+      <div class="right">
+        ING4 – Génie Logiciel (GL) · Semestre 7<br/>
+        Matière : Web Applications &amp; Microservices (WAMS)
+      </div>
+    </div>
+
+    <div class="report-title">
+      <span class="tag">Technical Report · Complete Microservices Pipeline</span>
+      <h1>🐄 ANICAR — Livestock Health &amp; Vaccination Tracking Platform</h1>
+      <p class="subtitle">Distributed Microservices Architecture with Consul Discovery, Traefik v3 Gateway, RabbitMQ Async Broker &amp; Multi-Server Deployment Kit</p>
+    </div>
+
+    <table class="meta-grid">
+      <tr>
+        <th>Supervisor / Tutor</th>
+        <td><strong>Dr. YAHIATENE</strong></td>
+        <th>Team Leader</th>
+        <td><strong>Bengriche Abdellah</strong></td>
+      </tr>
+      <tr>
+        <th>Team Members</th>
+        <td colspan="3">
+          <strong>Bengriche Abdellah</strong> · <strong>Chablaoui Salim</strong> · <strong>Benterkia Ilyes</strong> ·
+          <strong>Zorgani Abdelmoumen</strong> · <strong>Osmani Chaima</strong> · <strong>Obahia Ayoub</strong>
+        </td>
+      </tr>
+      <tr>
+        <th>Tech Stack</th>
+        <td>Django 5.2 · DRF · PostgreSQL 16 · RabbitMQ 3 · Consul 1.19 · Traefik v3.1 · Docker</td>
+        <th>Localization &amp; Tests</th>
+        <td>English (LTR) &amp; Arabic (RTL) · <strong>80+ Automated Tests</strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2>1. Context, Problem Statement &amp; Domain Justification</h2>
+  <p>
+    National livestock vaccination campaigns in Algeria (targeting Foot-and-Mouth Disease / <em>Fièvre Aphteuse</em>, Brucellosis, Sheep Pox / <em>Clavelée Ovine</em>, and PPR across 58 wilayas) traditionally rely on paper vaccination booklets (<em>carnets sanitaires</em>), manual vial accounting, and delayed spreadsheet consolidation. This leads to four operational bottlenecks:
+    <strong>(1)</strong> loss of farmer paper vaccination records during market inspections,
+    <strong>(2)</strong> untracked vaccine dose discrepancies and expired batch usage across regional clinics,
+    <strong>(3)</strong> weeks of manual computation to produce the official <strong>FP6 Veterinary Campaign Report</strong>, and
+    <strong>(4)</strong> duplicate or lost field entries over unstable rural mobile networks.
+  </p>
+  <p>
+    <strong>Why a Microservices Architecture?</strong> The veterinary campaign lifecycle naturally decomposes into distinct bounded contexts with independent scaling and security requirements:
+    an isolated <strong>Authentication &amp; Identity service (<code>accounts</code>)</strong> owning user credentials and cryptographic token issuance (<code>db_accounts</code>);
+    a core <strong>Veterinary Domain, Immutable Stock Ledger &amp; Web UI service (<code>vet</code>)</strong> enforcing clinic-scoped multi-tenancy and PostgreSQL transactional invariants (<code>db_vet</code>);
+    and an event-driven <strong>Asynchronous Worker service (<code>worker</code>)</strong> consuming domain events from <strong>RabbitMQ</strong> to dispatch clinic/farmer notifications, low-stock alerts, and audit logs without blocking HTTP latency.
+  </p>
+
+  <!-- SECTION 2 -->
+  <h2>2. Global Microservices Architecture &amp; WAMS Compliance Matrix</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">WAMS Requirement</th>
+        <th style="width:14%;">Spec Ref.</th>
+        <th style="width:38%;">Anicar Architectural Implementation</th>
+        <th style="width:28%;">Key Files &amp; Endpoints</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Business REST API</strong></td>
+        <td>§2.1 REST métier</td>
+        <td>DRF ViewSets + Immutable Vaccination Stock Ledger API + Idempotent Vet API adapter with two-way ledger sync.</td>
+        <td><code>services/vet/registry/api.py</code><br/><code>/api/registry/*</code>, <code>/api/vet/*</code>, <code>/campaigns/*</code></td>
+      </tr>
+      <tr>
+        <td><strong>Authentication Service</strong></td>
+        <td>§2.2 Auth dédiée</td>
+        <td>Dedicated <code>accounts</code> microservice managing roles (<code>ADMIN</code>, <code>VET</code>, <code>FARMER</code>), account statuses, and HMAC-SHA256 tokens.</td>
+        <td><code>services/accounts/identity/</code><br/><code>/register</code>, <code>/login</code>, <code>/verify</code>, <code>/accounts/&lt;id&gt;/status</code></td>
+      </tr>
+      <tr>
+        <td><strong>Web UI/UX Application</strong></td>
+        <td>§2.3 Application UI</td>
+        <td>Role-scoped HTML5 + HTMX workspaces (Admin, Vet, Farmer), bilingual <code>EN</code>/<code>AR</code> (LTR/RTL), A4 PDF export, PWA offline queue.</td>
+        <td><code>services/vet/vetpages/</code><br/><code>/admin-portal/*</code>, <code>/vet/*</code>, <code>/farmer/*</code></td>
+      </tr>
+      <tr>
+        <td><strong>Async Communication</strong></td>
+        <td>§2.4 RabbitMQ</td>
+        <td>RabbitMQ 3 durable queue <code>anicare.events</code> + dedicated <code>worker</code> microservice processing notifications &amp; low-stock alerts.</td>
+        <td><code>services/*/amqp_client.py</code><br/><code>services/worker/worker_app.py</code></td>
+      </tr>
+      <tr>
+        <td><strong>Service Discovery</strong></td>
+        <td>§2.5 Consul</td>
+        <td>HashiCorp Consul 1.19 self-registration on startup, active 10s HTTP <code>/health</code> checks, and multi-instance discovery.</td>
+        <td><code>services/*/consul_client.py</code><br/><code>GET /vet/call-accounts</code></td>
+      </tr>
+      <tr>
+        <td><strong>Reverse Proxy / LB</strong></td>
+        <td>§2.6 Traefik</td>
+        <td>Traefik v3.1 watching Consul Catalog (5s refresh), path-prefix routing (<code>/accounts</code>, <code>/vet</code>, <code>/worker</code>) &amp; round-robin LB.</td>
+        <td><code>docker-compose.yml</code><br/><code>infra/multi-server/docker-compose.core.yml</code></td>
+      </tr>
+      <tr>
+        <td><strong>Multi-Server Deployment</strong></td>
+        <td>§2.7 Multi-serveurs</td>
+        <td>4 modular Compose stacks running on distinct servers/VMs with LAN IP advertisement &amp; automated verifier tool.</td>
+        <td><code>infra/multi-server/*</code><br/><code>verify_cluster.py</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SVG ARCHITECTURE DIAGRAM -->
+  <div class="diagram-box">
+    <svg viewBox="0 0 820 330" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="max-height:290px;">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c3a"/>
+        </marker>
+        <marker id="arrow-amqp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+        </marker>
+      </defs>
+
+      <!-- Client Browser -->
+      <rect x="300" y="6" width="220" height="36" rx="6" fill="#0f4c3a" />
+      <text x="410" y="22" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">Client Web Browser / Mobile PWA</text>
+      <text x="410" y="35" fill="#cbe8de" font-size="9" text-anchor="middle">English (LTR) &amp; Arabic (RTL) · Offline Queue</text>
+
+      <!-- Server 1: Core Infrastructure -->
+      <rect x="20" y="62" width="780" height="82" rx="8" fill="#f0f7f4" stroke="#0f4c3a" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="32" y="78" fill="#0f4c3a" font-size="10" font-weight="bold">SERVER 1 — CORE INFRASTRUCTURE NODE (CORE_IP : 192.168.1.10)</text>
+
+      <rect x="35" y="88" width="235" height="44" rx="5" fill="#ffffff" stroke="#0f4c3a" stroke-width="1.5"/>
+      <text x="152" y="106" fill="#0f4c3a" font-size="10.5" font-weight="bold" text-anchor="middle">HashiCorp Consul 1.19 (:8500)</text>
+      <text x="152" y="121" fill="#52616f" font-size="8.8" text-anchor="middle">Service Registry &amp; 10s /health Checks</text>
+
+      <rect x="292" y="88" width="235" height="44" rx="5" fill="#ffffff" stroke="#0f4c3a" stroke-width="1.8"/>
+      <text x="410" y="106" fill="#0f4c3a" font-size="10.5" font-weight="bold" text-anchor="middle">Traefik v3.1 API Gateway (:8000)</text>
+      <text x="410" y="121" fill="#52616f" font-size="8.8" text-anchor="middle">Consul Catalog Router &amp; Load Balancer</text>
+
+      <rect x="550" y="88" width="235" height="44" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+      <text x="667" y="106" fill="#92400e" font-size="10.5" font-weight="bold" text-anchor="middle">RabbitMQ 3 Broker (:5672 / :15672)</text>
+      <text x="667" y="121" fill="#78350f" font-size="8.8" text-anchor="middle">Durable Queue: anicare.events</text>
+
+      <!-- Server 2: Accounts -->
+      <rect x="20" y="176" width="245" height="142" rx="7" fill="#f8fafc" stroke="#1d7a5f" stroke-width="1.5"/>
+      <text x="142" y="194" fill="#0f4c3a" font-size="10" font-weight="bold" text-anchor="middle">SERVER 2 — ACCOUNTS (192.168.1.11)</text>
+      <rect x="35" y="204" width="215" height="50" rx="5" fill="#ffffff" stroke="#1d7a5f"/>
+      <text x="142" y="222" fill="#18222c" font-size="10" font-weight="bold" text-anchor="middle">accounts service (:8001)</text>
+      <text x="142" y="236" fill="#52616f" font-size="8.5" text-anchor="middle">/register · /login · /verify · /status</text>
+      <text x="142" y="248" fill="#52616f" font-size="8.5" text-anchor="middle">HMAC-SHA256 Signed Bearer Tokens</text>
+      <rect x="55" y="268" width="175" height="38" rx="5" fill="#e7f3ef" stroke="#0f4c3a"/>
+      <text x="142" y="285" fill="#0f4c3a" font-size="9.5" font-weight="bold" text-anchor="middle">db_accounts (PostgreSQL 16)</text>
+      <text x="142" y="298" fill="#52616f" font-size="8" text-anchor="middle">Private Docker Network (:5432)</text>
+
+      <!-- Server 3: Vet -->
+      <rect x="287" y="176" width="245" height="142" rx="7" fill="#f8fafc" stroke="#1d7a5f" stroke-width="1.5"/>
+      <text x="410" y="194" fill="#0f4c3a" font-size="10" font-weight="bold" text-anchor="middle">SERVER 3 — VET &amp; UI (192.168.1.12)</text>
+      <rect x="302" y="204" width="215" height="50" rx="5" fill="#ffffff" stroke="#1d7a5f"/>
+      <text x="410" y="222" fill="#18222c" font-size="10" font-weight="bold" text-anchor="middle">vet service (:8002)</text>
+      <text x="410" y="236" fill="#52616f" font-size="8.5" text-anchor="middle">Registry API · Stock Ledger · FP6 PDF</text>
+      <text x="410" y="248" fill="#52616f" font-size="8.5" text-anchor="middle">Admin, Vet &amp; Farmer Web Workspaces</text>
+      <rect x="322" y="268" width="175" height="38" rx="5" fill="#e7f3ef" stroke="#0f4c3a"/>
+      <text x="410" y="285" fill="#0f4c3a" font-size="9.5" font-weight="bold" text-anchor="middle">db_vet (PostgreSQL 16)</text>
+      <text x="410" y="298" fill="#52616f" font-size="8" text-anchor="middle">Private Docker Network (:5432)</text>
+
+      <!-- Server 4: Worker -->
+      <rect x="555" y="176" width="245" height="142" rx="7" fill="#f8fafc" stroke="#1d7a5f" stroke-width="1.5"/>
+      <text x="677" y="194" fill="#0f4c3a" font-size="10" font-weight="bold" text-anchor="middle">SERVER 4 — WORKER (192.168.1.13)</text>
+      <rect x="570" y="204" width="215" height="98" rx="5" fill="#ffffff" stroke="#b45309"/>
+      <text x="677" y="225" fill="#18222c" font-size="10" font-weight="bold" text-anchor="middle">worker service (:8003)</text>
+      <text x="677" y="242" fill="#52616f" font-size="8.5" text-anchor="middle">Persistent AMQP Consumer Thread</text>
+      <text x="677" y="257" fill="#52616f" font-size="8.5" text-anchor="middle">Clinic &amp; Farmer Notifications</text>
+      <text x="677" y="272" fill="#52616f" font-size="8.5" text-anchor="middle">Low-Stock Alerts &amp; Security Audit</text>
+      <text x="677" y="289" fill="#0f4c3a" font-size="8.5" font-weight="bold" text-anchor="middle">HTTP API: /health · /whoami · /events</text>
+
+      <!-- Arrows -->
+      <line x1="410" y1="42" x2="410" y2="86" stroke="#0f4c3a" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <line x1="270" y1="110" x2="292" y2="110" stroke="#0f4c3a" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#arrow)"/>
+      <polyline points="350,132 350,158 142,158 142,174" fill="none" stroke="#0f4c3a" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <line x1="410" y1="132" x2="410" y2="174" stroke="#0f4c3a" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <polyline points="470,132 470,158 650,158 650,174" fill="none" stroke="#0f4c3a" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+      <!-- DB links -->
+      <line x1="142" y1="254" x2="142" y2="266" stroke="#0f4c3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="410" y1="254" x2="410" y2="266" stroke="#0f4c3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- AMQP links -->
+      <polyline points="517,225 542,225 542,166 630,166 630,134" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrow-amqp)"/>
+      <line x1="710" y1="132" x2="710" y2="174" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrow-amqp)"/>
+    </svg>
+    <div class="diagram-caption">Figure 1 — Anicar 4-Server Microservices Topology (Traefik Gateway, Consul Registry, RabbitMQ Broker, Isolated PostgreSQL DBs).</div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <h2>3. Business REST APIs, Domain Model &amp; Immutable Stock Ledger (<code>services/vet</code>)</h2>
+  <p>
+    The Veterinary microservice (<code>services/vet</code>) encapsulates five modular Django applications connected to <code>db_vet</code>:
+    <strong><code>registry</code></strong> (Clinics, VetProfiles, Farmers, Animals, Campaigns, RegistrationRequests, VetAppointments, and clinic-scoped DRF ViewSets),
+    <strong><code>vaccination</code></strong> (immutable PostgreSQL stock ledger),
+    <strong><code>mock_vet_api</code></strong> (idempotent REST adapter with two-way ledger synchronization),
+    <strong><code>reports</code></strong> (Official FP6 Campaign Report engine &amp; PDF generator), and
+    <strong><code>vetpages</code></strong> (role-scoped HTML5 + HTMX interfaces).
+  </p>
+
+  <div class="formula-box">
+    <strong>Immutable Stock Ledger Accounting Invariants (<code>services/vet/vaccination/models.py</code>):</strong><br/>
+    • <code>Doses Presented = Vial Count × Doses per Vial</code> (enforced by PostgreSQL <code>CHECK(vial_count &gt; 0)</code> and <code>CHECK(doses_per_vial &gt; 0)</code>)<br/>
+    • <code>Doses Administered = COUNT(Vaccinations) + SUM(VaccinationCorrection.dose_delta)</code> where <code>dose_delta ∈ {-1, +1}</code><br/>
+    • <code>Doses Remaining = Doses Presented - Doses Administered</code> (locked atomically via <code>select_for_update()</code> inside <code>transaction.atomic()</code>)<br/>
+    • <code>UniqueConstraint(campaign, animal_id)</code> guarantees an animal cannot be vaccinated twice within the same campaign.
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:32%;">REST Endpoint</th>
+        <th style="width:18%;">Auth / Headers</th>
+        <th style="width:50%;">Business Operation &amp; Response Contract</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET, POST /api/registry/farmers/</code></td>
+        <td>Session / Bearer Token</td>
+        <td>Clinic-scoped CRUD for livestock holders (filterable by <code>?wilaya=&amp;q=&amp;is_active=</code>).</td>
+      </tr>
+      <tr>
+        <td><code>GET, POST /api/registry/animals/</code></td>
+        <td>Session / Bearer Token</td>
+        <td>Clinic-scoped CRUD for tagged livestock (<code>Bovin</code>, <code>Ovin</code>, <code>Caprin</code>, <code>Camelin</code>).</td>
+      </tr>
+      <tr>
+        <td><code>GET, POST /api/registry/campaigns/</code></td>
+        <td>Session / Bearer Token</td>
+        <td>Manage vaccination campaigns (<code>planned</code>, <code>active</code>, <code>completed</code>, <code>cancelled</code>).</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/registry/lookup/{entity}/{id}/</code></td>
+        <td><code>X-Service-Token</code></td>
+        <td>Privacy-preserving inter-service lookups for <code>farmers</code>, <code>animals</code>, and <code>campaigns</code> (strips PII).</td>
+      </tr>
+      <tr>
+        <td><code>GET /api/vet/batches</code></td>
+        <td>Bearer Token</td>
+        <td>Lists vaccine batches with live <code>balance_doses</code>, <code>doses_per_vial</code>, and status (<code>ok</code>, <code>low</code>, <code>expired</code>).</td>
+      </tr>
+      <tr>
+        <td><code>POST /api/vet/vaccinations</code></td>
+        <td><code>Idempotency-Key</code></td>
+        <td>Records vaccination, deducts dose, and synchronizes <code>vaccination</code> ledger (<code>201 Created</code>; <code>200</code> on replay).</td>
+      </tr>
+      <tr>
+        <td><code>POST /api/vet/batches/{id}/returns</code></td>
+        <td><code>Idempotency-Key</code></td>
+        <td>Records returned vials and reconciles batch balance with mandatory audit reason.</td>
+      </tr>
+      <tr>
+        <td><code>POST /campaigns/{id}/vial-returns</code></td>
+        <td>JSON Ledger API</td>
+        <td>Records official <code>VialReturn</code> breakdown (<code>empty_vials</code>, <code>unused_vials</code>, <code>broken_vials</code>, <code>lost_vials</code>).</td>
+      </tr>
+      <tr>
+        <td><code>GET /vet/campaigns/{id}/fp6/?format=pdf</code></td>
+        <td>Vet / Admin Auth</td>
+        <td>Computes Section B species coverage % and Section C vial reconciliation, exporting an A4 PDF report.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECTION 4 -->
+  <h2>4. Authentication Microservice, Signed Tokens &amp; RBAC Security (<code>services/accounts</code>)</h2>
+  <p>
+    Per <strong>WAMS Section 2.2</strong>, authentication is isolated in <code>services/accounts</code> backed by <code>db_accounts</code>. Every user possesses an <code>AccountProfile</code> defining their <strong>Role</strong> (<code>ADMIN</code>, <code>VET</code>, <code>FARMER</code>) and <strong>Lifecycle Status</strong> (<code>invited</code>, <code>pending</code>, <code>active</code>, <code>suspended</code>).
+  </p>
+  <ul>
+    <li><strong>Pending Approval Gate:</strong> Self-registered accounts (<code>POST /register</code>) are created in <code>pending</code> state. Calling <code>POST /login</code> before Administrator approval returns <code>403 Forbidden</code>.</li>
+    <li><strong>Cryptographic Signed Bearer Tokens:</strong> Upon active login, <code>accounts</code> issues a timestamped HMAC-SHA256 token via <code>django.core.signing.dumps(claims, salt="anicar.accounts.token")</code> encoding <code>user_id</code>, <code>username</code>, <code>role</code>, <code>status</code>, <code>wilaya</code>, and <code>clinic_id</code>.</li>
+    <li><strong>Two-Tier Token Verification Bridge (<code>registry/accounts_auth.py</code>):</strong> The <code>vet</code> service discovers <code>accounts</code> via Consul to verify credentials/tokens over HTTP (<code>GET /verify</code>) and supports cryptographic shared-secret verification with automatic local profile provisioning.</li>
+    <li><strong>Multi-Tenant Clinic Isolation &amp; Idempotency:</strong> Veterinarians only access records bound to their <code>VetProfile.clinic_id</code>. All state-changing forms carry a UUID <code>submission_id</code> verified against <code>OperationLog</code> (SHA-256 payload hash) to prevent double dose deduction.</li>
+  </ul>
+
+  <!-- SECTION 5 -->
+  <h2>5. Asynchronous Messaging Pipeline (<code>RabbitMQ</code> &amp; <code>services/worker</code>)</h2>
+  <p>
+    Per <strong>WAMS Section 2.4</strong>, domain events are published asynchronously to a durable <strong>RabbitMQ</strong> queue (<code>anicare.events</code>) and consumed by the standalone <strong>Async Worker microservice (<code>services/worker</code>)</strong>. The publisher (<code>amqp_client.py</code>) implements three-tier fault tolerance: native AMQP 0-9-1 via <code>pika</code> (port <code>5672</code>), HTTP Management API fallback (port <code>15672</code>), and an in-memory ring buffer for local unit testing.
+  </p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Event Type</th>
+        <th style="width:14%;">Publisher</th>
+        <th style="width:28%;">Domain Trigger</th>
+        <th style="width:34%;">Async Worker Processing (<code>worker_app.py</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>appointment.requested</code></td>
+        <td><code>vet</code></td>
+        <td>Farmer requests a vet visit or emergency checkup.</td>
+        <td>Dispatches notification to the assigned veterinary clinic with farmer details and preferred date.</td>
+      </tr>
+      <tr>
+        <td><code>appointment.scheduled</code><br/><code>appointment.completed</code><br/><code>appointment.cancelled</code></td>
+        <td><code>vet</code></td>
+        <td>Veterinarian schedules, completes, or cancels an appointment.</td>
+        <td>Dispatches status update notification to the farmer and records the sanitary visit audit entry.</td>
+      </tr>
+      <tr>
+        <td><code>vaccination.recorded</code></td>
+        <td><code>vet</code></td>
+        <td>Veterinarian records an animal vaccination.</td>
+        <td>Logs immunization event and checks <code>balance_after &lt;= 10</code> to raise an automatic <strong><code>[ALERTE STOCK FAIBLE]</code></strong> alert.</td>
+      </tr>
+      <tr>
+        <td><code>account.registered</code><br/><code>account.status_changed</code><br/><code>registration.reviewed</code></td>
+        <td><code>accounts</code> / <code>vet</code></td>
+        <td>User registers or Admin approves / suspends an account.</td>
+        <td>Records security audit trail entry and dispatches onboarding/rejection notification.</td>
+      </tr>
+      <tr>
+        <td><code>pipeline.async_test</code></td>
+        <td><code>vet</code></td>
+        <td>Admin clicks <em>"Test Async Pipeline"</em> in <code>/admin-portal/status/</code>.</td>
+        <td>End-to-end live verification probe from Web UI → RabbitMQ → Worker → Admin Status view.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 6 -->
+  <h2>6. Service Discovery (<code>Consul</code>) &amp; Reverse Proxy / Load Balancer (<code>Traefik v3</code>)</h2>
+  <p>
+    On container startup, each microservice runs <code>consul_client.register()</code> to register its unique instance ID (<code>{service}-{node_ip}-{port}</code>), LAN address, port, active 10-second HTTP health check (<code>http://{address}:{port}/health</code>), and Traefik routing tags in <strong>HashiCorp Consul</strong>.
+    <strong>Traefik v3.1</strong> watches the Consul Catalog (<code>--providers.consulcatalog=true</code>, 5-second refresh) and dynamically routes <code>/accounts/*</code>, <code>/vet/*</code>, and <code>/worker/*</code> while stripping path prefixes. When multiple instances of a service register from different servers, Traefik automatically load-balances incoming requests in round-robin order, while <code>consul_client.discover_all()</code> provides client-side multi-instance discovery.
+  </p>
+
+  <!-- SECTION 7 -->
+  <h2>7. Multi-Server Deployment Guide &amp; Verification Proof (<code>infra/multi-server</code>)</h2>
+  <p>
+    To satisfy <strong>WAMS Sections 2.7, 4.4 &amp; 5</strong>, the repository includes four modular Docker Compose stacks in <code>infra/multi-server/</code> allowing each component to run on a separate physical machine or VM across a LAN:
+  </p>
+  <pre><code># 1. Configure shared LAN IPs in infra/multi-server/.env (CORE_IP=192.168.1.10, NODE_IP=&lt;server_ip&gt;)
+./start-node.sh core        # Server 1 (192.168.1.10): Consul (:8500) + Traefik (:8000) + RabbitMQ (:5672)
+./start-node.sh accounts    # Server 2 (192.168.1.11): Accounts (:8001) + isolated db_accounts (PG 16)
+./start-node.sh vet --seed  # Server 3 (192.168.1.12): Vet &amp; UI (:8002) + isolated db_vet (PG 16)
+./start-node.sh worker      # Server 4 (192.168.1.13): Async Worker (:8003) consuming anicare.events
+
+# 2. Run automated 12-point multi-server verification &amp; load-balancing proof:
+python infra/multi-server/verify_cluster.py --core-ip 192.168.1.10 --lb-probes 6</code></pre>
+
+  <pre><code>Anicar Multi-Server Cluster Verification (CORE_IP=192.168.1.10)
+==========================================================================
+[PASS] Consul Leader                        leader="192.168.1.10:8300"
+[PASS] Consul Service: accounts             1 healthy instance(s): 192.168.1.11:8001
+[PASS] Consul Service: vet                  2 healthy instance(s): 192.168.1.12:8002, 192.168.1.14:8002
+[PASS] Consul Service: worker               1 healthy instance(s): 192.168.1.13:8003
+[PASS] Gateway -&gt; /accounts/health          {"status": "ok", "service": "accounts"}
+[PASS] Gateway -&gt; /vet/health               {"status": "ok", "service": "vet"}
+[PASS] Gateway -&gt; /worker/health            {"status": "ok", "service": "worker", "broker_connected": true}
+[PASS] Service Discovery (vet -&gt; accounts)  vet discovered accounts at 192.168.1.11:8001
+[PASS] Gateway WhoAmI (vet, 6x)             nodes=['server-vet-1@192.168.1.12', 'server-vet-2@192.168.1.14']
+[PASS] Gateway WhoAmI (accounts, 6x)        nodes=['server-accounts@192.168.1.11']
+[PASS] RabbitMQ Broker                      RabbitMQ 3.13.7 (node=rabbit@server-core)
+[PASS] Worker Async Event Probe             processed by worker_node=server-worker
+==========================================================================
+Summary: 12/12 checks passed.</code></pre>
+
+  <!-- SECTION 8 -->
+  <h2>8. Automated Test Suite (80+ Tests), Evaluation Alignment &amp; Team Roles</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:26%;">WAMS Evaluation Criterion</th>
+        <th style="width:10%;">Weight</th>
+        <th style="width:64%;">Anicar Verification &amp; Evidence in Repository</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Conception</strong></td>
+        <td><strong>25%</strong></td>
+        <td>Database-per-service isolation (<code>db_accounts</code>, <code>db_vet</code>), formal API contract (<code>docs/VET_API_CONTRACT.md</code>), immutable PostgreSQL stock ledger with check/unique constraints.</td>
+      </tr>
+      <tr>
+        <td><strong>Implémentation</strong></td>
+        <td><strong>30%</strong></td>
+        <td>3 complete role workspaces (Admin, Vet, Farmer), bilingual <code>EN</code>/<code>AR</code> (LTR/RTL) catalogs, HTMX dynamic forms, A4 PDF FP6 Campaign Report &amp; Farmer Booklet, PWA offline queue.</td>
+      </tr>
+      <tr>
+        <td><strong>Déploiement multi-serveurs</strong></td>
+        <td><strong>20%</strong></td>
+        <td>4 modular Compose files in <code>infra/multi-server/</code>, Linux/Windows node launchers, multi-instance Consul discovery, Traefik round-robin LB, and <code>verify_cluster.py</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Asynchrone + sécurité</strong></td>
+        <td><strong>15%</strong></td>
+        <td>RabbitMQ durable queue <code>anicare.events</code> + <code>worker</code> consumer, HMAC-SHA256 tokens, <code>pending</code> account gate, clinic multi-tenancy, and <code>Idempotency-Key</code> replay protection.</td>
+      </tr>
+      <tr>
+        <td><strong>Présentation + documentation</strong></td>
+        <td><strong>10%</strong></td>
+        <td><code>README.md</code>, <code>docs/TECHNICAL_REPORT.md</code> &amp; <code>.pdf</code>, <code>docs/MULTI_SERVER_DEPLOYMENT.md</code>, <code>docs/LIVE_DEMO_SCRIPT.md</code>, and GitHub Actions CI running <strong>80+ automated tests</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Team Contributions &amp; Engineering Ownership</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Team Member</th>
+        <th style="width:22%;">Role</th>
+        <th style="width:50%;">Microservices &amp; Modules Delivered</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Bengriche Abdellah</strong></td>
+        <td>Team Leader &amp; Architect</td>
+        <td>Consul + Traefik + RabbitMQ orchestration, Multi-Server Deployment Kit (<code>infra/multi-server</code>), Admin Portal, Accounts↔Vet token bridge, Async Worker, Technical Report.</td>
+      </tr>
+      <tr>
+        <td><strong>Chablaoui Salim</strong></td>
+        <td>Ledger &amp; Backend Engineer</td>
+        <td>Immutable Vaccination Stock Ledger (<code>services/vet/vaccination</code>), PostgreSQL check/unique constraints, atomic dose accounting, vial return reconciliation.</td>
+      </tr>
+      <tr>
+        <td><strong>Zorgani Abdelmoumen</strong></td>
+        <td>Registry &amp; API Engineer</td>
+        <td>Veterinary Registry (<code>services/vet/registry</code>), clinic-scoped DRF ViewSets, Vet Workspace (<code>vetpages</code>), idempotent <code>OperationLog</code>, <code>VET_API_CONTRACT.md</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Benterkia Ilyes</strong></td>
+        <td>Reporting &amp; PDF Engineer</td>
+        <td>Official FP6 Campaign Report calculation engine (<code>services/vet/reports</code>), species coverage analytics, and WeasyPrint / pure-Python A4 PDF export pipeline.</td>
+      </tr>
+      <tr>
+        <td><strong>Osmani Chaima &amp; Obahia Ayoub</strong></td>
+        <td>Identity, Farmer UI &amp; i18n</td>
+        <td>Accounts &amp; Identity microservice (<code>services/accounts</code>), 3-card interactive registration, Farmer Digital Booklet &amp; Visit Booking workspace, bilingual <code>EN</code>/<code>AR</code> (LTR/RTL).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-note">
+    <span>UMBB · Faculté des Sciences · Département d'Informatique · ING4-GL Semestre 7 (WAMS)</span>
+    <span>Anicar Technical Report — Supervisor: Dr. YAHIATENE</span>
+  </div>
+
+</div>
+</body>
+</html>

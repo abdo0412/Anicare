@@ -4,6 +4,9 @@
 <div class="grid2">
   <div class="card">
     <h2>{% trans "Microservices & Infrastructure" %}</h2>
+    <p class="muted" style="margin: -0.35rem 0 0.85rem;">
+      Node: <code>{{ serving_node }}</code>{% if serving_address %} (<code>{{ serving_address }}</code>){% endif %}
+    </p>
     <table>
       <thead>
         <tr>
@@ -27,7 +30,7 @@
         <tr>
           <td><b>consul</b></td>
           <td>{% trans "Registre de services & contrôles de santé" %}</td>
-          <td><code>:8500</code></td>
+          <td><code>{{ consul_endpoint }}</code></td>
           <td>
             <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
               {% if consul_reachable %}{% trans "En ligne" %}{% else %}{% trans "Mode autonome" %}{% endif %}
@@ -46,7 +49,12 @@
         </tr>
         {% for s in services_status %}
           <tr>
-            <td><b>{{ s.name }}</b></td>
+            <td>
+              <b>{{ s.name }}</b>
+              {% if s.instance_count > 1 %}
+                <span class="tag ok" style="margin-inline-start: 0.35rem;">×{{ s.instance_count }}</span>
+              {% endif %}
+            </td>
             <td>{{ s.description }}</td>
             <td><code>{{ s.endpoint }}</code></td>
             <td>

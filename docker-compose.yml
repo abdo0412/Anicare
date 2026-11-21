@@ -1,5 +1,8 @@
-# Anicar Microservices Stack: Consul + Traefik API Gateway + RabbitMQ + Isolated PostgreSQL DBs + Accounts, Vet & Worker Services
+# Anicar Microservices Stack:
+# Consul (Registry) + Traefik (Reverse Proxy / Load Balancer) + RabbitMQ (Async Broker)
+# + Isolated PostgreSQL DBs + Accounts, Vet & Async Worker Microservices
 # Start everything with:  docker compose up --build -d
+# Load-balancing demo:    docker compose up --build -d --scale accounts=2 --scale vet=2
 services:
 
   consul:
@@ -9,13 +12,13 @@ services:
       - "8500:8500"   # Consul web interface
 
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: rabbitmq:3.13-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: anicare
       RABBITMQ_DEFAULT_PASS: anicare_mq
     ports:
       - "5672:5672"   # AMQP 0-9-1 broker
-      - "15672:15672" # RabbitMQ Management UI
+      - "15672:15672" # RabbitMQ Management UI (anicare / anicare_mq)
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
@@ -57,7 +60,6 @@ services:
     environment:
       SECRET_KEY: anicar-shared-microservice-signing-key
       SERVICE_NAME: accounts
-      SERVICE_ADDRESS: accounts
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       POSTGRES_DB: accounts
@@ -74,9 +76,9 @@ services:
     depends_on:
       consul:
         condition: service_started
-      db_accounts:
-        condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      db_accounts:
         condition: service_healthy
     restart: on-failure
 
@@ -100,7 +102,6 @@ services:
     environment:
       SECRET_KEY: anicar-shared-microservice-signing-key
       SERVICE_NAME: vet
-      SERVICE_ADDRESS: vet
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       DATABASE_ENGINE: postgres
@@ -118,18 +119,17 @@ services:
     depends_on:
       consul:
         condition: service_started
-      db_vet:
-        condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      db_vet:
         condition: service_healthy
     restart: on-failure
 
-  # ── Async Worker (RabbitMQ Consumer) ─────────────────────────────────────────
+  # ── Asynchronous Worker microservice (RabbitMQ consumer) ─────────────────────
   worker:
     build: ./services/worker
     environment:
       SERVICE_NAME: worker
-      SERVICE_ADDRESS: worker
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       RABBITMQ_HOST: rabbitmq

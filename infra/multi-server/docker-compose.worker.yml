@@ -1,0 +1,20 @@
+# SERVER 4 — Asynchronous Worker Microservice Node (RabbitMQ Consumer)
+# Run on Server 4 ($NODE_WORKER_IP):
+#   docker compose --env-file .env -f docker-compose.worker.yml up --build -d
+services:
+  worker:
+    build: ../../services/worker
+    ports:
+      - "8003:8000"
+    environment:
+      SERVICE_NAME: worker
+      SERVICE_ADDRESS: ${NODE_WORKER_IP}
+      SERVICE_PORT: "8003"
+      CONSUL_HOST: ${NODE_INFRA_IP}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${NODE_INFRA_IP}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: ${RABBITMQ_USER:-anicare}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-anicare_mq}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-anicare.events}
+    restart: on-failure

@@ -4,6 +4,7 @@ Uses only the standard library so the container stays small.
 """
 import json
 import os
+import random
 import socket
 import time
 import urllib.error
@@ -63,11 +64,40 @@ def register(retries=30, delay=2):
     raise SystemExit("could not register in Consul")
 
 
-def discover(name):
-    """Return (address, port) of one healthy instance of `name`, or None."""
+def deregister(service_id=None):
+    """Deregister this service instance from Consul."""
+    sid = service_id or build_registration()["ID"]
+    try:
+        _call("PUT", "/v1/agent/service/deregister/{}".format(sid))
+        return True
+    except (urllib.error.URLError, OSError):
+        return False
+
+
+def discover_all(name):
+    """Return a list of all healthy instances of `name`."""
     entries = _call("GET", "/v1/health/service/{}?passing=true".format(name))
     if not entries:
+        return []
+    instances = []
+    for entry in entries:
+        service = entry["Service"]
+        address = service.get("Address") or entry["Node"]["Address"]
+        instances.append(
+            {
+                "id": service.get("ID", ""),
+                "address": address,
+                "port": service["Port"],
+                "node": entry.get("Node", {}).get("Node", ""),
+            }
+        )
+    return instances
+
+
+def discover(name):
+    """Return (address, port) of one healthy instance of `name`, or None."""
+    instances = discover_all(name)
+    if not instances:
         return None
-    service = entries[0]["Service"]
-    address = service.get("Address") or entries[0]["Node"]["Address"]
-    return address, service["Port"]
+    chosen = random.choice(instances)
+    return chosen["address"], chosen["port"]

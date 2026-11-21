@@ -1,4 +1,6 @@
 from functools import wraps
+import os
+import socket
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -374,6 +376,11 @@ def admin_platform_status(request):
     except Exception:
         consul_reachable = False
 
+    consul_host = os.environ.get("CONSUL_HOST", "localhost")
+    consul_port = os.environ.get("CONSUL_PORT", "8500")
+    serving_node = os.environ.get("NODE_NAME") or socket.gethostname()
+    serving_address = os.environ.get("SERVICE_ADDRESS", "")
+
     for svc_name, description in [
         ("vet", _("Service Vétérinaire, Registre & Stock")),
         ("accounts", _("Service Comptes & Authentification")),
@@ -381,16 +388,17 @@ def admin_platform_status(request):
     ]:
         if consul_reachable:
             try:
-                found = consul_client.discover(svc_name)
-                if found:
-                    endpoint_str = f"{found[0]}:{found[1]}"
+                instances = consul_client.discover_all(svc_name)
+                if instances:
+                    endpoints = [f"{inst['address']}:{inst['port']}" for inst in instances]
                     if svc_name == "worker":
-                        worker_endpoint = endpoint_str
+                        worker_endpoint = endpoints[0]
                     services_status.append({
                         "name": svc_name,
                         "description": description,
                         "status": "passing",
-                        "endpoint": endpoint_str,
+                        "endpoint": ", ".join(endpoints),
+                        "instance_count": len(endpoints),
                     })
                 else:
                     services_status.append({
@@ -398,6 +406,7 @@ def admin_platform_status(request):
                         "description": description,
                         "status": "degraded",
                         "endpoint": "Not registered",
+                        "instance_count": 0,
                     })
             except Exception:
                 services_status.append({
@@ -405,6 +414,7 @@ def admin_platform_status(request):
                     "description": description,
                     "status": "degraded",
                     "endpoint": "Unreachable",
+                    "instance_count": 0,
                 })
         else:
             services_status.append({
@@ -412,6 +422,7 @@ def admin_platform_status(request):
                 "description": description,
                 "status": "local" if svc_name == "vet" else "standalone",
                 "endpoint": "127.0.0.1 (Local Dev Mode)" if svc_name == "vet" else "Docker / Consul offline",
+                "instance_count": 1 if svc_name == "vet" else 0,
             })
 
     rabbitmq_status = amqp_client.broker_status(worker_endpoint=worker_endpoint)
@@ -430,6 +441,9 @@ def admin_platform_status(request):
         "admin_portal/status.html",
         {
             "consul_reachable": consul_reachable,
+            "consul_endpoint": f"{consul_host}:{consul_port}",
+            "serving_node": serving_node,
+            "serving_address": serving_address,
             "services_status": services_status,
             "rabbitmq_status": rabbitmq_status,
             "db_ok": db_ok,

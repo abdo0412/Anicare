@@ -9,6 +9,7 @@
 | **Team Leader** | Bengriche Abdellah |
 | **Team Members** | Bengriche Abdellah · Chablaoui Salim · Benterkia Ilyes · Zorgani Abdelmoumen · Osmani Chaima · Obahia Ayoub |
 | **Supported Languages** | English (`EN` — LTR) & Arabic (`عربي` — RTL) |
+| **Technical Report (WAMS)** | [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) · [`docs/TECHNICAL_REPORT.pdf`](docs/TECHNICAL_REPORT.pdf) · [`docs/MULTI_SERVER_DEPLOYMENT.md`](docs/MULTI_SERVER_DEPLOYMENT.md) |
 
 ---
 
@@ -138,6 +139,24 @@ Then open **[http://127.0.0.1:8088/login/](http://127.0.0.1:8088/login/)** in yo
 
 ---
 
+### Option C: Multi-Server Deployment Kit (LAN / Multiple VMs or Laptops)
+
+To deploy Anicar across multiple physical machines or VMs (Core `Consul + Traefik + RabbitMQ`, `Accounts`, `Vet`, and `Worker` nodes), use the modular Compose stacks in [`infra/multi-server/`](infra/multi-server/) and follow the complete guide in [`docs/MULTI_SERVER_DEPLOYMENT.md`](docs/MULTI_SERVER_DEPLOYMENT.md):
+
+```bash
+cd infra/multi-server
+cp .env.example .env      # Set CORE_IP and NODE_IP for this machine
+./start-node.sh core      # Server 1: Consul + Traefik Gateway + RabbitMQ
+./start-node.sh accounts  # Server 2: Accounts + db_accounts
+./start-node.sh vet       # Server 3: Vet + db_vet
+./start-node.sh worker    # Server 4: Async Worker (RabbitMQ consumer)
+
+# Verify cross-server discovery, gateway routing, load balancing & RabbitMQ:
+python verify_cluster.py --core-ip <CORE_IP>
+```
+
+---
+
 ## 🔑 4. Demo Credentials (from `seed_demo`)
 
 | Role | Username | Password | Default Workspace |
@@ -150,7 +169,7 @@ Then open **[http://127.0.0.1:8088/login/](http://127.0.0.1:8088/login/)** in yo
 
 ## 🧪 5. Running the Automated Test Suite
 
-The platform includes **66 automated unit & integration tests** covering the Vaccination Ledger API, Two-Way Ledger Synchronization, Registry DRF API, Clinic Scoping, Idempotent Operations, English/Arabic Translations, Administrator Workflows, Farmer Digital Booklet, FP6 Report Calculations, Accounts Token Authentication, and Consul Service Discovery:
+The platform includes **81 automated unit & integration tests** covering the Vaccination Ledger API, Two-Way Ledger Synchronization, Registry DRF API, Clinic Scoping, Idempotent Operations, English/Arabic Translations, Administrator Workflows, Farmer Digital Booklet, FP6 Report Calculations, Accounts Token Authentication, Consul Multi-Instance Service Discovery, RabbitMQ Async Worker, the Multi-Server Deployment Kit, and Technical Report Deliverables:
 
 ```powershell
 # Vet service
@@ -164,6 +183,10 @@ python manage.py test
 # Async Worker service
 cd ../worker
 python -m unittest tests -v
+
+# Multi-Server Deployment Kit
+cd ../../infra/multi-server
+python -m unittest tests -v
 ```
 
 ---
@@ -172,14 +195,37 @@ python -m unittest tests -v
 
 ```text
 Anicar/
-├── docker-compose.yml              # Consul + Traefik Gateway + PostgreSQL DBs + Microservices
+├── docker-compose.yml              # Single-host stack: Consul + Traefik + RabbitMQ + DBs + Services
 ├── README.md                       # Project documentation
 ├── docs/
+│   ├── TECHNICAL_REPORT.md         # Phase 3 Complete WAMS Technical Report (Markdown + Mermaid)
+│   ├── TECHNICAL_REPORT.html       # Phase 3 Print-styled A4 Technical Report (HTML + SVG)
+│   ├── TECHNICAL_REPORT.pdf        # Phase 3 Official A4 Technical Report (PDF Deliverable)
+│   ├── generate_technical_report_pdf.py # Reproducible HTML/MD -> A4 PDF compiler script
+│   ├── LIVE_DEMO_SCRIPT.md         # Live presentation & defense walkthrough
+│   ├── MULTI_SERVER_DEPLOYMENT.md  # Phase 2 Multi-Server Deployment & Firewall Guide
 │   └── VET_API_CONTRACT.md         # REST contract between Web UI, Registry, and Vaccination Ledger
+├── infra/
+│   └── multi-server/               # Phase 2 Multi-Server Deployment Kit
+│       ├── .env.example            # Shared network & credentials template (CORE_IP, NODE_IP, ports)
+│       ├── docker-compose.core.yml     # Server 1: Consul + Traefik Gateway + RabbitMQ
+│       ├── docker-compose.accounts.yml # Server 2: Accounts + db_accounts
+│       ├── docker-compose.vet.yml      # Server 3: Vet + db_vet
+│       ├── docker-compose.worker.yml   # Server 4: Async Worker
+│       ├── start-node.sh / .ps1    # Linux/macOS & Windows PowerShell node launchers
+│       ├── verify_cluster.py       # Zero-dependency cluster health & load-balancing verifier
+│       └── tests.py                # Automated multi-server kit verification tests
 └── services/
     ├── accounts/                   # Accounts & Identity microservice
     │   ├── config/                 # Django settings & URL routing (/health, /whoami)
-    │   ├── consul_client.py        # Consul registration & service discovery client
+    │   ├── consul_client.py        # Consul registration & multi-instance service discovery
+    │   ├── amqp_client.py          # RabbitMQ event publisher
+    │   ├── Dockerfile
+    │   ├── entrypoint.sh
+    │   └── tests.py
+    ├── worker/                     # Async Worker microservice (RabbitMQ consumer + HTTP API)
+    │   ├── worker_app.py           # Persistent AMQP consumer & /health, /whoami, /events server
+    │   ├── consul_client.py        # Consul registration helper
     │   ├── Dockerfile
     │   ├── entrypoint.sh
     │   └── tests.py

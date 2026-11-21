@@ -1,4 +1,5 @@
 import json
+import os
 import socket
 import urllib.request
 
@@ -19,7 +20,14 @@ def health(request):
 
 
 def whoami(request):
-    return JsonResponse({"service": settings.SERVICE_NAME, "container": socket.gethostname()})
+    return JsonResponse(
+        {
+            "service": settings.SERVICE_NAME,
+            "container": socket.gethostname(),
+            "node": os.environ.get("NODE_NAME") or socket.gethostname(),
+            "address": os.environ.get("SERVICE_ADDRESS", ""),
+        }
+    )
 
 
 def call_accounts(request):

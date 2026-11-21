@@ -57,3 +57,22 @@ class VetTests(SimpleTestCase):
         event_ids = [e["event_id"] for e in status["recent_events"]]
         self.assertIn("worker-ev-1", event_ids)
         self.assertIn(ev["event_id"], event_ids)
+
+    def test_whoami_and_consul_discover_all_multi_server(self):
+        env = {"NODE_NAME": "server-vet-1", "SERVICE_ADDRESS": "192.168.1.12"}
+        with mock.patch.dict(os.environ, env):
+            r = self.client.get("/whoami")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual(data["node"], "server-vet-1")
+        self.assertEqual(data["address"], "192.168.1.12")
+
+        consul_entries = [
+            {"Node": {"Node": "n1", "Address": "192.168.1.12"}, "Service": {"ID": "vet-1", "Address": "192.168.1.12", "Port": 8002}},
+            {"Node": {"Node": "n2", "Address": "192.168.1.14"}, "Service": {"ID": "vet-2", "Address": "192.168.1.14", "Port": 8002}},
+        ]
+        with mock.patch("consul_client._call", return_value=consul_entries):
+            instances = consul_client.discover_all("vet")
+            chosen = consul_client.discover("vet")
+        self.assertEqual(len(instances), 2)
+        self.assertIn(chosen, [("192.168.1.12", 8002), ("192.168.1.14", 8002)])

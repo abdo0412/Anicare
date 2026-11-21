@@ -1,0 +1,42 @@
+# SERVER 1 — Infrastructure Node (Consul Registry + Traefik Reverse Proxy/LB + RabbitMQ Broker)
+# Run on Server 1 ($NODE_INFRA_IP):
+#   docker compose --env-file .env -f docker-compose.infra.yml up -d
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0 -advertise=${NODE_INFRA_IP}
+    ports:
+      - "8500:8500"
+      - "8600:8600/udp"
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-anicare}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-anicare_mq}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  gateway:
+    image: traefik:v3.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=${NODE_INFRA_IP}:8500
+      - --providers.consulcatalog.exposedbydefault=false
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "8000:80"
+      - "8081:8080"
+    depends_on:
+      - consul
+    restart: unless-stopped
