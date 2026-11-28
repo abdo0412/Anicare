@@ -42,13 +42,13 @@ class RoleAwareLoginView(auth_views.LoginView):
         user = self.request.user
         if is_farmer(user) and not is_vet_or_admin(user):
             if not next_url or next_url.startswith("/vet/") or next_url.startswith("/admin-portal/"):
-                return reverse("farmer_booklet")
+                return reverse("farmer_home")
         if is_admin(user):
-            if not next_url or next_url == "/vet/farmers/" or next_url.startswith("/farmer/"):
+            if not next_url or next_url == "/vet/farmers/" or next_url == "/vet/" or next_url.startswith("/farmer/"):
                 return reverse("admin_dashboard")
         if is_vet_or_admin(user) and not is_admin(user):
             if not next_url or next_url.startswith("/admin-portal/") or next_url.startswith("/farmer/"):
-                return reverse("farmer_list")
+                return reverse("vet_home")
         return next_url or reverse("post_login")
 
 
@@ -77,7 +77,7 @@ urlpatterns = [
     path("admin-portal/users/", admin_views.admin_users, name="admin_users"),
     path("admin-portal/clinics/", admin_views.admin_clinics, name="admin_clinics"),
     path("admin-portal/status/", admin_views.admin_platform_status, name="admin_platform_status"),
-    path("farmer/", admin_views.farmer_booklet, name="farmer_home"),
+    path("farmer/", admin_views.farmer_home, name="farmer_home"),
     path("farmer/booklet/", admin_views.farmer_booklet, name="farmer_booklet"),
     path("farmer/animals/", admin_views.farmer_animals, name="farmer_animals"),
     path("farmer/animals/<int:animal_pk>/certificate/", admin_views.farmer_animal_certificate, name="farmer_animal_certificate"),

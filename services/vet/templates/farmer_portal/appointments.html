@@ -17,16 +17,21 @@
   </div>
   <form method="post" style="margin:0">{% csrf_token %}
     <input type="hidden" name="action" value="dismiss_notifications">
-    <button class="btn2">{% trans "Marquer comme lu" %}</button>
+    <button class="btn2 btn-sm">{% trans "Marquer comme lu" %}</button>
   </form>
 </div>
 {% endif %}
 
 <div class="grid2">
   <div class="card">
-    <h2>{% trans "Nouvelle demande de visite vétérinaire" %}</h2>
-    <p class="help">{% trans "Réservez une intervention auprès de votre clinique vétérinaire pour une vaccination, un contrôle sanitaire ou une urgence." %}</p>
-    <form method="post" novalidate style="margin-top:14px">{% csrf_token %}
+    <div class="card-head">
+      <div>
+        <h2>{% trans "Nouvelle demande de visite vétérinaire" %}</h2>
+        <div class="muted">{% if LANG == 'ar' %}يتم إرسال الطلب إلى العيادة ومزامنته عبر RabbitMQ مع خدمة Requests{% else %}Dispatches your request to the clinic and publishes an async case event over RabbitMQ{% endif %}</div>
+      </div>
+      <span class="stamp">AMQP: requests.case_sync</span>
+    </div>
+    <form method="post" novalidate>{% csrf_token %}
       <input type="hidden" name="action" value="create">
       <div class="field">
         <label for="id_req_type">{% trans "Type de demande" %}</label>
@@ -53,7 +58,7 @@
           <select id="id_animal" name="animal">
             <option value="">{% trans "— Tout le cheptel —" %}</option>
             {% for a in animals %}
-              <option value="{{ a.pk }}">#{{ a.tag_number }} — {{ a.species }}</option>
+              <option value="{{ a.pk }}">#{{ a.tag_number }} — {% trans a.species %}</option>
             {% endfor %}
           </select>
         </div>
@@ -69,23 +74,26 @@
       </div>
 
       <div class="field">
-        <label for="id_pref_date">{% trans "Date souhaitée" %}</label>
+        <label for="id_pref_date">{% trans "Date souhaitée" %} *</label>
         <input id="id_pref_date" type="date" name="preferred_date" value="{{ data.preferred_date }}" required>
         {% if errors.preferred_date %}<div class="errorlist">{{ errors.preferred_date }}</div>{% endif %}
       </div>
 
       <div class="field">
-        <label for="id_reason">{% trans "Motif / Symptômes" %}</label>
+        <label for="id_reason">{% trans "Motif / Symptômes" %} *</label>
         <textarea id="id_reason" name="reason" placeholder="{% trans 'Décrivez votre besoin (ex: vaccination FMD, symptômes observés, nombre de têtes)...' %}" required>{{ data.reason }}</textarea>
         {% if errors.reason %}<div class="errorlist">{{ errors.reason }}</div>{% endif %}
       </div>
 
-      <button class="btn">{% trans "Envoyer la demande au vétérinaire" %}</button>
+      <button class="btn" style="width:100%">{% trans "Envoyer la demande au vétérinaire" %}</button>
     </form>
   </div>
 
   <div class="card scroll">
-    <h2>{% trans "Mes demandes & suivi des rendez-vous" %}</h2>
+    <div class="card-head">
+      <h2>{% trans "Mes demandes & suivi des rendez-vous" %}</h2>
+      <span class="stamp">{{ appointments|length }} {% if LANG == 'ar' %}طلبات{% else %}requests{% endif %}</span>
+    </div>
     {% if appointments %}
     <table>
       <thead>
@@ -102,13 +110,13 @@
         <tr>
           <td>
             <strong>{{ appt.get_request_type_display }}</strong>
-            {% if appt.animal %}<div class="muted">{% trans "Animal" %}: <span class="stamp">#{{ appt.animal.tag_number }}</span> ({{ appt.animal.species }})</div>{% else %}<div class="muted">{% trans "Tout le cheptel" %}</div>{% endif %}
+            {% if appt.animal %}<div class="muted">{% trans "Animal" %}: <span class="stamp">#{{ appt.animal.tag_number }}</span> ({% trans appt.animal.species %})</div>{% else %}<div class="muted">{% trans "Tout le cheptel" %}</div>{% endif %}
             <div style="font-size:13px;margin-top:3px">{{ appt.reason }}</div>
           </td>
           <td>{{ appt.clinic.name }}</td>
           <td>
-            <div class="muted">{% trans "Souhaitée" %}: {{ appt.preferred_date|date:"Y-m-d" }}</div>
-            {% if appt.scheduled_date %}<div><strong>{% trans "Confirmée" %}: {{ appt.scheduled_date|date:"Y-m-d" }}</strong></div>{% endif %}
+            <div class="muted">{% trans "Souhaitée" %}: <code>{{ appt.preferred_date|date:"Y-m-d" }}</code></div>
+            {% if appt.scheduled_date %}<div><strong>{% trans "Confirmée" %}: <code>{{ appt.scheduled_date|date:"Y-m-d" }}</code></strong></div>{% endif %}
           </td>
           <td>
             <span class="tag {{ appt.status }}">{{ appt.get_status_display }}</span>
@@ -119,7 +127,7 @@
             <form method="post" style="margin:0">{% csrf_token %}
               <input type="hidden" name="action" value="cancel">
               <input type="hidden" name="appointment_id" value="{{ appt.pk }}">
-              <button class="btn2" style="min-height:32px;padding:0 10px;font-size:12px">{% trans "Annuler" %}</button>
+              <button class="btn2 btn-sm">{% trans "Annuler" %}</button>
             </form>
             {% endif %}
           </td>

@@ -17,7 +17,7 @@ class VetTests(SimpleTestCase):
             p = consul_client.build_registration()
         self.assertIn("traefik.http.routers.vet.rule=PathPrefix(`/vet`)", p["Tags"])
         self.assertIn(
-            "traefik.http.routers.vet-pages.rule=PathPrefix(`/vet/farmers`) || PathPrefix(`/vet/appointments`) || PathPrefix(`/vet/campaigns`) || PathPrefix(`/vet/vaccinations`) || PathPrefix(`/vet/batches`) || PathPrefix(`/vet/reports`)",
+            "traefik.http.routers.vet-pages.rule=PathPrefix(`/vet/home`) || PathPrefix(`/vet/farmers`) || PathPrefix(`/vet/appointments`) || PathPrefix(`/vet/campaigns`) || PathPrefix(`/vet/vaccinations`) || PathPrefix(`/vet/batches`) || PathPrefix(`/vet/reports`)",
             p["Tags"],
         )
 

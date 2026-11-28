@@ -1,9 +1,15 @@
 {% extends "base.html" %}{% load i18n %}
 {% block heading %}{% trans "Cliniques vétérinaires" %}{% endblock %}
 {% block content %}
-<div class="grid2">
+<div class="grid-asymmetric">
   <div class="card scroll">
-    <h2>{% trans "Répertoire des cliniques" %}</h2>
+    <div class="card-head">
+      <div>
+        <h2>{% trans "Répertoire des cliniques" %}</h2>
+        <div class="muted">{% if LANG == 'ar' %}العيادات البيطرية المعتمدة وتغطيتها الميدانية{% else %}Accredited regional veterinary clinics, affiliated farmers, and active campaigns{% endif %}</div>
+      </div>
+      <span class="stamp">{{ clinics|length }} {% trans "Cliniques" %}</span>
+    </div>
     {% if clinics %}
       <table>
         <thead>
@@ -19,9 +25,12 @@
         <tbody>
           {% for c in clinics %}
             <tr>
-              <td><b>{{ c.name }}</b><div class="help">{{ c.address }}</div></td>
-              <td>{{ c.wilaya|default:"—" }}</td>
-              <td>{{ c.phone|default:"—" }}</td>
+              <td>
+                <strong>{{ c.name }}</strong>
+                {% if c.address %}<div class="muted">{{ c.address }}</div>{% endif %}
+              </td>
+              <td><span class="tag active">{{ c.wilaya|default:"—" }}</span></td>
+              <td><code>{{ c.phone|default:"—" }}</code></td>
               <td>{{ c.vet_count }}</td>
               <td>{{ c.farmer_count }}</td>
               <td>{{ c.campaign_count }}</td>
@@ -35,13 +44,16 @@
   </div>
 
   <div class="card">
-    <h2>{% trans "Nouvelle clinique" %}</h2>
+    <div class="card-head">
+      <h2>{% trans "Nouvelle clinique" %}</h2>
+      <span class="stamp">DZ-CLINIC</span>
+    </div>
     <form method="post" novalidate>{% csrf_token %}
-      <div class="field"><label for="id_name">{% trans "Nom" %}</label><input id="id_name" name="name" required></div>
-      <div class="field"><label for="id_wilaya">{% trans "Wilaya" %}</label><input id="id_wilaya" name="wilaya"></div>
-      <div class="field"><label for="id_phone">{% trans "Téléphone" %}</label><input id="id_phone" name="phone"></div>
-      <div class="field"><label for="id_address">{% trans "Adresse" %}</label><input id="id_address" name="address"></div>
-      <button class="btn">{% trans "Enregistrer" %}</button>
+      <div class="field"><label for="id_name">{% trans "Nom" %} *</label><input id="id_name" name="name" placeholder="{% if LANG == 'ar' %}العيادة البيطرية سطيف{% else %}Setif Veterinary Clinic{% endif %}" required></div>
+      <div class="field"><label for="id_wilaya">{% trans "Wilaya" %}</label><input id="id_wilaya" name="wilaya" placeholder="{% if LANG == 'ar' %}سطيف، بومرداس، البليدة{% else %}Setif, Boumerdes, Blida{% endif %}"></div>
+      <div class="field"><label for="id_phone">{% trans "Téléphone" %}</label><input id="id_phone" name="phone" dir="ltr" placeholder="024 81 22 33"></div>
+      <div class="field"><label for="id_address">{% trans "Adresse" %}</label><input id="id_address" name="address" placeholder="{% if LANG == 'ar' %}المنطقة الفلاحية{% else %}Agricultural Zone{% endif %}"></div>
+      <button class="btn" style="width:100%">{% trans "Enregistrer" %}</button>
     </form>
   </div>
 </div>

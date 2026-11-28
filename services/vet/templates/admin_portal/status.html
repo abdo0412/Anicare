@@ -1,9 +1,87 @@
 {% extends "base.html" %}{% load i18n %}
-{% block heading %}{% trans "État de la plateforme" %}{% endblock %}
+{% block heading %}{% trans "État de la plateforme" %} · {% if LANG == 'ar' %}خط الخدمات المصغرة WAMS{% else %}WAMS Pipeline{% endif %}{% endblock %}
 {% block content %}
+
+<!-- Pipeline Architecture Banner & RabbitMQ Interactive Test Bench -->
+<div class="ledger-banner">
+  <div>
+    <div class="row" style="gap:8px;margin-bottom:6px">
+      <span class="stamp">Traefik v3.1 (:8000)</span>
+      <span class="stamp">Consul (:8500)</span>
+      <span class="stamp">RabbitMQ AMQP (:5672 / :15672)</span>
+      <span class="stamp">4× PostgreSQL 16</span>
+    </div>
+    <h2>{% if LANG == 'ar' %}مركز مراقبة الخدمات المصغرة والتراسل غير المتزامن (RabbitMQ){% else %}Microservices Topology, Service Discovery & Asynchronous RabbitMQ Broker{% endif %}</h2>
+    <p>{% if LANG == 'ar' %}اختبر إرسال المهام الثقيلة (توليد تقارير PDF) ومزامنة الحالات عبر RabbitMQ مباشرة من لوحة التحكم{% else %}Trigger asynchronous heavy PDF generation jobs (<code>reports.pdf_jobs</code>) and real-time case sync events (<code>requests.case_sync</code>) over RabbitMQ{% endif %}</p>
+  </div>
+  <div class="row" style="gap:8px">
+    <form method="post" style="margin:0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="async_report">
+      <input type="hidden" name="campaign_id" value="1">
+      <input type="hidden" name="lang" value="{{ LANG|default:'ar' }}">
+      <button type="submit" class="btn">
+        {% if LANG == 'ar' %}توليد تقرير PDF غير متزامن (RabbitMQ){% else %}Trigger Async PDF Job (RabbitMQ){% endif %}
+      </button>
+    </form>
+    <form method="post" style="margin:0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="async_case_event">
+      <button type="submit" class="btn2">
+        {% if LANG == 'ar' %}إرسال حدث ملف بيطري (RabbitMQ){% else %}Publish Async Case Event (RabbitMQ){% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Live Pipeline Nodes Strip -->
+<div class="pipeline-flow">
+  <div class="pipeline-node">
+    <div class="pipeline-node-top">
+      <span class="pipeline-node-title">1. Traefik Gateway</span>
+      <span class="tag ok"><span class="status-dot"></span>:8000 / :8081</span>
+    </div>
+    <div class="pipeline-node-desc">{% if LANG == 'ar' %}توجيه ديناميكي وموازنة حمل عبر كتالوج Consul{% else %}Reverse proxy & load balancer routing <code>/accounts</code>, <code>/vet</code>, <code>/reports</code>, <code>/requests</code>{% endif %}</div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-top">
+      <span class="pipeline-node-title">2. Consul Registry</span>
+      <span class="tag {% if consul_reachable %}ok{% else %}low{% endif %}">
+        <span class="status-dot"></span>{% if consul_reachable %}{% trans "En ligne" %} (:8500){% else %}{% trans "Mode autonome" %}{% endif %}
+      </span>
+    </div>
+    <div class="pipeline-node-desc">{% trans "Registre de services & contrôles de santé" %} (<code>/health</code> 10s)</div>
+  </div>
+
+  <div class="pipeline-node is-broker">
+    <div class="pipeline-node-top">
+      <span class="pipeline-node-title">3. RabbitMQ Broker</span>
+      <span class="tag {% if broker_health.reachable %}ok{% else %}low{% endif %}">
+        <span class="status-dot"></span>{% if broker_health.reachable %}AMQP :5672{% else %}Local Spool{% endif %}
+      </span>
+    </div>
+    <div class="pipeline-node-desc">Exchange <code>{{ broker_health.exchange }}</code> · 3 Durable Queues (<code>reports.pdf_jobs</code>, <code>requests.case_sync</code>)</div>
+  </div>
+
+  <div class="pipeline-node">
+    <div class="pipeline-node-top">
+      <span class="pipeline-node-title">4. Isolated DBs</span>
+      <span class="tag {% if db_ok %}ok{% else %}expired{% endif %}">
+        <span class="status-dot"></span>{{ db_engine|upper }}
+      </span>
+    </div>
+    <div class="pipeline-node-desc"><code>accounts_db</code> · <code>vet_db</code> · <code>reports_db</code> · <code>requests_db</code></div>
+  </div>
+</div>
+
 <div class="grid2">
-  <div class="card">
-    <h2>{% trans "Microservices & Infrastructure" %}</h2>
+  <!-- Microservices & Consul Health Checks -->
+  <div class="card scroll">
+    <div class="card-head">
+      <h2>{% trans "Microservices & Infrastructure" %} (Consul)</h2>
+      <span class="stamp">4 {% if LANG == 'ar' %}خدمات مصغرة{% else %}Microservices{% endif %}</span>
+    </div>
     <table>
       <thead>
         <tr>
@@ -24,6 +102,16 @@
             </span>
           </td>
         </tr>
+        <tr>
+          <td><b>rabbitmq</b></td>
+          <td>{% if LANG == 'ar' %}وسيط الرسائل غير المتزامنة (AMQP 0-9-1){% else %}Asynchronous Message Broker & Management UI{% endif %}</td>
+          <td><code>{{ broker_health.host }}</code></td>
+          <td>
+            <span class="tag {% if broker_health.reachable %}ok{% else %}low{% endif %}">
+              {% if broker_health.reachable %}{% trans "En ligne" %}{% else %}{% if LANG == 'ar' %}طابور محلي{% else %}Local Spool{% endif %}{% endif %}
+            </span>
+          </td>
+        </tr>
         {% for s in services_status %}
           <tr>
             <td><b>{{ s.name }}</b></td>
@@ -39,7 +127,7 @@
         <tr>
           <td><b>db_vet ({{ db_engine }})</b></td>
           <td>{% trans "Base de données isolée du service" %}</td>
-          <td><code>default</code></td>
+          <td><code>vet_db</code></td>
           <td>
             <span class="tag {% if db_ok %}ok{% else %}expired{% endif %}">
               {% if db_ok %}{% trans "En ligne" %}{% else %}{% trans "Erreur" %}{% endif %}
@@ -50,40 +138,72 @@
     </table>
   </div>
 
+  <!-- RabbitMQ Queues & Recent Asynchronous Events -->
   <div class="card scroll">
-    <h2>{% trans "Journal des opérations idempotentes" %}</h2>
-    {% if recent_ops %}
+    <div class="card-head">
+      <div>
+        <h2>{% if LANG == 'ar' %}طوابير RabbitMQ وسجل الرسائل غير المتزامنة{% else %}RabbitMQ Queues & Asynchronous Event Stream{% endif %}</h2>
+        <div class="muted">Exchange: <code>{{ broker_health.exchange }}</code></div>
+      </div>
+      <span class="tag ok">{{ broker_health.queues|length }} Queues</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Queue</th>
+          <th>{% if LANG == 'ar' %}المستهلكون (Workers){% else %}Consumers{% endif %}</th>
+          <th>{% if LANG == 'ar' %}الرسائل{% else %}Messages{% endif %}</th>
+          <th>{% trans "Statut" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in broker_health.queues %}
+        <tr>
+          <td><code>{{ q.name }}</code></td>
+          <td>{{ q.consumers }} worker(s)</td>
+          <td>{{ q.messages }}</td>
+          <td><span class="tag ok">{{ q.state }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 style="margin:16px 0 8px">{% if LANG == 'ar' %}آخر الرسائل المنشورة عبر RabbitMQ{% else %}Recent Published / Consumed AMQP Messages{% endif %}</h3>
+    {% if amqp_events %}
       <table>
         <thead>
           <tr>
-            <th>{% trans "Utilisateur" %}</th>
-            <th>{% trans "Opération" %}</th>
+            <th>ID</th>
+            <th>Routing Key</th>
+            <th>Queue</th>
             <th>{% trans "Statut" %}</th>
-            <th>{% trans "Date" %}</th>
           </tr>
         </thead>
         <tbody>
-          {% for op in recent_ops %}
+          {% for ev in amqp_events %}
             <tr>
-              <td>{{ op.user.username }}</td>
-              <td>{{ op.kind }} · {{ op.summary }}</td>
-              <td><span class="tag {% if op.status == 'succeeded' %}ok{% else %}expired{% endif %}">{{ op.status }}</span></td>
-              <td>{{ op.created_at|date:"d/m/Y H:i" }}</td>
+              <td><code>{{ ev.event_id }}</code></td>
+              <td><strong>{{ ev.routing_key }}</strong><div class="muted">{{ ev.summary }}</div></td>
+              <td><code>{{ ev.queue }}</code></td>
+              <td><span class="tag ok">{{ ev.status }}</span></td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     {% else %}
-      <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
+      <p class="muted" style="margin:8px 0 0">{% if LANG == 'ar' %}اضغط على زر الاختبار أعلاه لإرسال رسالة غير متزامنة عبر RabbitMQ.{% else %}Click one of the RabbitMQ trigger buttons above to publish a live asynchronous task.{% endif %}</p>
     {% endif %}
   </div>
 </div>
 
-<div class="grid2" style="margin-top:16px">
+<div class="grid2">
   <div class="card scroll">
-    <div class="top" style="margin:0 0 10px;padding:0;border:0">
-      <h2 style="margin:0">{% trans "Rapports archivés (service reports)" %}</h2>
-      <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="/reports/campaigns/1?lang=ar" target="_blank">{% trans "Générer rapport #1" %}</a>
+    <div class="card-head">
+      <h2>{% trans "Rapports archivés (service reports)" %}</h2>
+      <div class="row" style="gap:6px">
+        <a class="btn2 btn-sm" href="/reports/campaigns/1?lang=ar" target="_blank">{% trans "Générer rapport #1" %} (AR)</a>
+        <a class="btn2 btn-sm" href="/reports/campaigns/1?lang=en" target="_blank">PDF (EN)</a>
+      </div>
     </div>
     {% if stored_reports %}
       <table>
@@ -91,19 +211,19 @@
           <tr>
             <th>ID</th>
             <th>{% trans "Campagne" %}</th>
-            <th>{% trans "Langue" %}</th>
-            <th>{% trans "Taille" %}</th>
+            <th>Wilaya</th>
+            <th>{% if LANG == 'ar' %}المربون{% else %}Holders{% endif %}</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           {% for r in stored_reports %}
             <tr>
-              <td>#{{ r.id }}</td>
-              <td>{{ r.campaign_name }}</td>
-              <td><span class="tag ok">{{ r.language|upper }}</span></td>
-              <td>{{ r.pdf_size_bytes }} B</td>
-              <td><a href="/reports/stored/{{ r.id }}" target="_blank">{% trans "Télécharger" %}</a></td>
+              <td><span class="stamp">#{{ r.id }}</span></td>
+              <td><strong>{{ r.campaign_name }}</strong><div class="muted">{{ r.generated_by }}</div></td>
+              <td>{{ r.wilaya|default:"—" }}</td>
+              <td>{{ r.holders_count }}</td>
+              <td><a class="btn2 btn-sm" href="/reports/stored/{{ r.id }}" target="_blank">{% trans "Télécharger" %} PDF</a></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -114,7 +234,10 @@
   </div>
 
   <div class="card scroll">
-    <h2>{% trans "Dossiers en cours (service requests)" %}</h2>
+    <div class="card-head">
+      <h2>{% trans "Dossiers en cours (service requests)" %}</h2>
+      <span class="stamp">requests_db</span>
+    </div>
     {% if remote_cases %}
       <table>
         <thead>
@@ -122,17 +245,17 @@
             <th>ID</th>
             <th>{% trans "Agriculteur" %}</th>
             <th>{% trans "Type" %}</th>
-            <th>{% trans "Priorité" %}</th>
+            <th>{% if LANG == 'ar' %}الموضوع{% else %}Subject{% endif %}</th>
             <th>{% trans "Statut" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for c in remote_cases %}
             <tr>
-              <td>#{{ c.id }}</td>
-              <td>{{ c.farmer_name|default:c.farmer_id }}</td>
-              <td>{{ c.case_type }}</td>
-              <td>{{ c.priority }}</td>
+              <td><span class="stamp">#{{ c.id }}</span></td>
+              <td><strong>{{ c.farmer_name|default:c.farmer_id }}</strong></td>
+              <td><code>{{ c.request_type|default:c.case_type }}</code></td>
+              <td>{{ c.subject|default:c.description|truncatechars:42 }}</td>
               <td><span class="tag ok">{{ c.status }}</span></td>
             </tr>
           {% endfor %}
@@ -142,5 +265,36 @@
       <p class="empty">{% trans "Aucun dossier distant trouvé." %}</p>
     {% endif %}
   </div>
+</div>
+
+<div class="card scroll">
+  <div class="card-head">
+    <h2>{% trans "Journal des opérations idempotentes" %} & Audit</h2>
+    <span class="stamp">Idempotency-Key + RabbitMQ</span>
+  </div>
+  {% if recent_ops %}
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Utilisateur" %}</th>
+          <th>{% trans "Opération" %}</th>
+          <th>{% trans "Statut" %}</th>
+          <th>{% trans "Date" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in recent_ops %}
+          <tr>
+            <td><code>{{ op.user.username }}</code></td>
+            <td><strong>{{ op.kind }}</strong> · {{ op.summary }}</td>
+            <td><span class="tag {% if op.status == 'succeeded' %}ok{% else %}expired{% endif %}">{{ op.status }}</span></td>
+            <td>{{ op.created_at|date:"d/m/Y H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">{% trans "Aucune opération récente enregistrée." %}</p>
+  {% endif %}
 </div>
 {% endblock %}

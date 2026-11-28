@@ -4,6 +4,7 @@ from reports import views as report_views
 from . import views
 
 urlpatterns = [
+    path("home/", views.vet_home, name="vet_home"),
     path("farmers/", views.farmer_list, name="farmer_list"),
     path("farmers/new/", views.farmer_form, name="farmer_create"),
     path("farmers/<int:pk>/", views.farmer_detail, name="farmer_detail"),

@@ -2,6 +2,7 @@ import base64
 import csv
 import json
 import urllib.request
+import uuid
 from datetime import date, timedelta
 from functools import wraps
 
@@ -19,8 +20,10 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 import consul_client
 from mock_vet_api.models import MockBatch, MockVaccination
+
 from registry.accounts_auth import issue_local_accounts_token, verify_accounts_token
 from registry.models import Animal, Campaign, Census, CensusLine, Clinic, Farmer, RegistrationRequest, VetAppointment, VetProfile
 from registry.permissions import farmer_for_user, is_admin, is_farmer, is_vet_or_admin
@@ -45,9 +48,9 @@ def post_login(request):
     if is_admin(request.user):
         return redirect("admin_dashboard")
     if is_vet_or_admin(request.user):
-        return redirect("farmer_list")
+        return redirect("vet_home")
     if is_farmer(request.user):
-        return redirect("farmer_booklet")
+        return redirect("farmer_home")
     return redirect("login")
 
 
@@ -201,7 +204,11 @@ def admin_dashboard(request):
         entry = wilaya_map.setdefault(w, {"wilaya": w, "clinics": 0, "vets": 0, "farmers": 0, "animals": 0, "campaigns": 0})
         entry["farmers"] += 1
         entry["animals"] += f.animal_count
-    wilaya_breakdown = sorted(wilaya_map.values(), key=lambda x: x["wilaya"])
+    max_animals = max((row["animals"] for row in wilaya_map.values()), default=1) or 1
+    for row in wilaya_map.values():
+        row["bar_pct"] = max(8, round((row["animals"] * 100) / max_animals)) if row["animals"] else 4
+    wilaya_breakdown = sorted(wilaya_map.values(), key=lambda x: (-x["animals"], x["wilaya"]))
+
 
     q = (request.GET.get("q") or "").strip()
     search_results = None
@@ -269,7 +276,7 @@ def admin_registrations(request):
                     defaults={"wilaya": reg.wilaya, "phone": reg.phone},
                 )
             elif reg.role in (RegistrationRequest.Role.VETERINARIAN, RegistrationRequest.Role.FARMER):
-                clinic = Clinic.objects.first() or Clinic.objects.create(name=f"Clinique {reg.wilaya}", wilaya=reg.wilaya)
+                clinic = Clinic.objects.first() or Clinic.objects.create(name=f"{reg.wilaya} Veterinary Clinic", wilaya=reg.wilaya)
 
             if reg.role in (RegistrationRequest.Role.VETERINARIAN, RegistrationRequest.Role.FARMER):
                 parts = reg.full_name.split(" ", 1)
@@ -416,8 +423,67 @@ def admin_clinics(request):
 
 
 @admin_required
+@require_http_methods(["GET", "POST"])
 def admin_platform_status(request):
-    """UC-ADMIN-03: Inspect platform operational status (microservices, health checks, activity)."""
+    """UC-ADMIN-03: Inspect platform operational status (microservices, RabbitMQ broker, Consul, health checks)."""
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "async_report":
+            camp_id = int(request.POST.get("campaign_id") or 1)
+            lang = request.POST.get("lang") or "ar"
+            pub = amqp_client.publish_event(
+                "reports.generate_pdf",
+                {
+                    "campaign_id": camp_id,
+                    "basis": "presented",
+                    "lang": lang,
+                    "requested_by": request.user.username,
+                    "summary": f"Async PDF generation for Campaign #{camp_id} ({lang.upper()})",
+                },
+                queue_hint=amqp_client.QUEUE_REPORTS_PDF,
+            )
+            OperationLog.objects.create(
+                key=uuid.uuid4(),
+                user=request.user,
+                kind="async_report",
+                summary=f"RabbitMQ reports.generate_pdf (Campaign #{camp_id}, {lang.upper()}) [{pub['transport']}]",
+                status=OperationLog.SUCCEEDED,
+            )
+            messages.success(
+                request,
+                _("Tâche asynchrone de génération PDF publiée sur RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s).")
+                % {"eid": pub["event"]["event_id"]},
+            )
+            return redirect("admin_platform_status")
+        elif action == "async_case_event":
+            farmer = Farmer.objects.select_related("clinic").first()
+            pub = amqp_client.publish_event(
+                "requests.appointment.created",
+                {
+                    "farmer_id": farmer.pk if farmer else 1,
+                    "farmer_name": farmer.full_name if farmer else "Karim Haddad",
+                    "clinic_id": farmer.clinic_id if (farmer and farmer.clinic_id) else 1,
+                    "request_type": "vaccination",
+                    "subject": "Autumn FMD Campaign — Async RabbitMQ Case Request",
+                    "description": "Asynchronous sanitary case sync via RabbitMQ (requests.case_sync)",
+                    "summary": f"Async Case Sync for {farmer.full_name if farmer else 'Karim Haddad'}",
+                },
+                queue_hint=amqp_client.QUEUE_REQUESTS_SYNC,
+            )
+            OperationLog.objects.create(
+                key=uuid.uuid4(),
+                user=request.user,
+                kind="async_case",
+                summary=f"RabbitMQ requests.appointment.created ({farmer.full_name if farmer else 'Farmer #1'}) [{pub['transport']}]",
+                status=OperationLog.SUCCEEDED,
+            )
+            messages.success(
+                request,
+                _("Événement asynchrone de dossier publié sur RabbitMQ (file: requests.case_sync · ID: %(eid)s).")
+                % {"eid": pub["event"]["event_id"]},
+            )
+            return redirect("admin_platform_status")
+
     services_status = []
     consul_reachable = False
     try:
@@ -427,9 +493,9 @@ def admin_platform_status(request):
         consul_reachable = False
 
     for svc_name, description in [
-        ("accounts", _("Service Comptes & Authentification")),
-        ("vet", _("Service Vétérinaire, Registre & Stock")),
-        ("reports", _("Service Rapports PDF & Archives (Arabe/Anglais)")),
+        ("accounts", _("Service d'authentification & jetons signés (JWT / Rôles)")),
+        ("vet", _("Application REST métier, Registre, Stock & UI")),
+        ("reports", _("Service Rapports PDF WeasyPrint & Archives (FP6 / Annexe 1)")),
         ("requests", _("Service Demandes & Suivi des Dossiers (Case / CaseUpdate)")),
     ]:
         if consul_reachable:
@@ -472,16 +538,86 @@ def admin_platform_status(request):
     except Exception:
         db_ok = False
 
-    recent_ops = OperationLog.objects.select_related("user")[:20]
+    broker_health = amqp_client.check_broker_health()
+    amqp_events = amqp_client.get_recent_events()[:12]
+
+    stored_reports = []
+    remote_cases = []
+    if consul_reachable:
+        try:
+            st_code, rep_payload = consul_client.call_service("reports", "stored", timeout=2)
+            if st_code == 200 and isinstance(rep_payload, dict):
+                stored_reports = rep_payload.get("reports", [])[:8]
+        except Exception:
+            pass
+        try:
+            tok = issue_local_accounts_token(request.user, role="administrator", clinic_id=None, status="active")
+            st_code, req_payload = consul_client.call_service(
+                "requests",
+                "cases",
+                headers={"Authorization": f"Bearer {tok}"},
+                timeout=2,
+            )
+            if st_code == 200 and isinstance(req_payload, dict):
+                remote_cases = req_payload.get("cases", [])[:8]
+        except Exception:
+            pass
+
+    recent_ops = OperationLog.objects.select_related("user")[:15]
     return render(
         request,
         "admin_portal/status.html",
         {
             "consul_reachable": consul_reachable,
             "services_status": services_status,
+            "broker_health": broker_health,
+            "amqp_events": amqp_events,
+            "stored_reports": stored_reports,
+            "remote_cases": remote_cases,
+            "campaigns": Campaign.objects.all()[:6],
             "db_ok": db_ok,
             "db_engine": db_engine,
             "recent_ops": recent_ops,
+        },
+    )
+
+
+
+@login_required
+def farmer_home(request):
+    """Dedicated DrPaws-style Botanical Sage Farmer Home Page before entering the daily workplace."""
+    farmer = farmer_for_user(request.user)
+    if not farmer and is_vet_or_admin(request.user):
+        farmer_id = request.GET.get("farmer_id")
+        farmer = Farmer.objects.filter(pk=farmer_id).first() if farmer_id else Farmer.objects.first()
+    if not farmer:
+        raise PermissionDenied
+
+    animals = list(farmer.animals.all())
+    animal_ids = {str(a.pk) for a in animals}
+    animal_tags = {a.tag_number for a in animals}
+    vaccs = list(MockVaccination.objects.filter(farmer_id=farmer.pk))
+    vaccinated = set()
+    for v in vaccs:
+        key = str(v.animal_id)
+        if key in animal_ids or key in animal_tags:
+            vaccinated.add(key)
+    coverage_pct = round((len(vaccinated) * 100) / len(animals)) if animals else 0
+    upcoming_appts = VetAppointment.objects.filter(
+        farmer=farmer,
+        status__in=[VetAppointment.Status.PENDING, VetAppointment.Status.SCHEDULED],
+    ).count()
+    return render(
+        request,
+        "farmer_portal/home.html",
+        {
+            "farmer": farmer,
+            "stats": {
+                "animals": len(animals),
+                "vaccinations": len(vaccs),
+                "coverage_pct": min(coverage_pct, 100),
+                "upcoming_appts": upcoming_appts,
+            },
         },
     )
 
@@ -650,7 +786,7 @@ def farmer_animals(request):
             "animals": farmer.animals.all(),
             "errors": errors,
             "data": data,
-            "species_choices": ["Bovin", "Ovin", "Caprin", "Camelin"],
+            "species_choices": ["Cattle", "Sheep", "Goat", "Camel"],
         },
     )
 
@@ -710,7 +846,26 @@ def farmer_appointments(request):
                     reason=reason,
                     status=VetAppointment.Status.PENDING,
                 )
+                # Publish asynchronous event to RabbitMQ (`requests.case_sync`) for the Requests worker
+                amqp_client.publish_event(
+                    "requests.appointment.created",
+                    {
+                        "farmer_id": farmer.pk,
+                        "farmer_user_id": request.user.pk,
+                        "farmer_name": farmer.full_name,
+                        "clinic_id": clinic.pk if clinic else 1,
+                        "animal_tag": animal_obj.tag_number if animal_obj else "",
+                        "species": animal_obj.species if animal_obj else "",
+                        "request_type": request_type,
+                        "subject": f"{request_type.title()} — {farmer.full_name}",
+                        "description": reason,
+                        "preferred_date": str(preferred_date),
+                        "summary": f"Farmer visit request ({request_type}) for {farmer.full_name}",
+                    },
+                    queue_hint=amqp_client.QUEUE_REQUESTS_SYNC,
+                )
                 # Also sync to the standalone Requests microservice (`services/requests`) via Consul when running
+
                 try:
                     found_req = consul_client.discover("requests")
                     if found_req:

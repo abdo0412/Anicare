@@ -7,8 +7,10 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 import token_auth
 from .models import AccountProfile
+
 
 User = get_user_model()
 
@@ -92,7 +94,13 @@ def invite_farmer_view(request):
     except IntegrityError:
         return JsonResponse({"error": "username already exists."}, status=409)
 
-    return JsonResponse(_profile_payload(user, profile), status=201)
+    payload = _profile_payload(user, profile)
+    amqp_client.publish_event(
+        "notify.account.invited",
+        {"summary": f"Farmer account invited: {username}", "account": payload},
+    )
+    return JsonResponse(payload, status=201)
+
 
 
 @csrf_exempt
@@ -174,7 +182,13 @@ def register_view(request):
     except IntegrityError:
         return JsonResponse({"error": "username already exists."}, status=409)
 
-    return JsonResponse(_profile_payload(user, profile), status=201)
+    payload = _profile_payload(user, profile)
+    amqp_client.publish_event(
+        "notify.account.invited",
+        {"summary": f"Farmer account invited: {username}", "account": payload},
+    )
+    return JsonResponse(payload, status=201)
+
 
 
 @csrf_exempt
@@ -266,7 +280,13 @@ def status_update_view(request, user_id):
         profile.rejection_reason = str(data.get("rejection_reason") or "")[:250]
     profile.save()
 
-    return JsonResponse(_profile_payload(user, profile))
+    payload = _profile_payload(user, profile)
+    amqp_client.publish_event(
+        "notify.account.status_updated",
+        {"summary": f"Account {user.username} status -> {new_status}", "account": payload},
+    )
+    return JsonResponse(payload)
+
 
 
 @require_http_methods(["GET"])

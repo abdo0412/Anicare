@@ -1,0 +1,43 @@
+# Server 1 (INFRA_IP): Consul Service Registry + RabbitMQ Broker + Traefik Reverse Proxy / Load Balancer
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: agent -dev -client=0.0.0.0 -ui
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-anicar}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-anicar_mq_2026}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  gateway:
+    image: traefik:v3.1
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.consulcatalog=true
+      - --providers.consulcatalog.endpoint.address=consul:8500
+      - --providers.consulcatalog.exposedbydefault=false
+      - --providers.consulcatalog.refreshInterval=5s
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "8000:80"
+      - "8081:8080"
+    depends_on:
+      consul:
+        condition: service_healthy

@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
@@ -207,7 +209,8 @@ class CensusAndInvitedFarmerTests(RegistryBase):
         self.assertEqual(list_res.status_code, 200)
         self.assertEqual(list_res.json()["count"], 1)
 
-    def test_farmer_cannot_read_another_farmers_booklet(self):
+    @mock.patch("consul_client.discover", return_value=None)
+    def test_farmer_cannot_read_another_farmers_booklet(self, _mock_disc):
         self.farmer_a.accounts_user_id = 501
         self.farmer_a.save(update_fields=["accounts_user_id"])
         self.farmer_b.accounts_user_id = 502

@@ -2,28 +2,33 @@
 {% block heading %}{% if batch %}{{ batch.vaccine_name }} · {{ batch.lot_number }}{% else %}{% trans "Lot de vaccins" %}{% endif %}{% endblock %}
 {% block content %}
 {% if unavailable %}<div class="msg error" role="alert">{% trans "Le service de stock est indisponible." %}</div>{% else %}
-<div class="grid2">
-  <div class="card"><h2>{% trans "État du lot" %}</h2>
+<div class="grid-asymmetric">
+  <div class="card">
+    <div class="card-head">
+      <h2>{% trans "État du lot" %}</h2>
+      <span class="tag {{ batch.status }}">{% if batch.status == "ok" %}{% trans "Normal" %}{% elif batch.status == "low" %}{% trans "Stock faible" %}{% else %}{% trans "Expiré" %}{% endif %}</span>
+    </div>
     <div class="stats">
-      <div class="stat"><b>{{ batch.balance_doses }}</b>{% trans "Solde (doses)" %}</div>
-      <div class="stat"><b>{{ batch.doses_per_vial }}</b>{% trans "Doses par flacon" %}</div>
+      <div class="stat accent-stat"><b>{{ batch.balance_doses }}</b><span>{% trans "Solde (doses)" %}</span></div>
+      <div class="stat"><b>{{ batch.doses_per_vial }}</b><span>{% trans "Doses par flacon" %}</span></div>
       {% if reconciliation %}
-      <div class="stat"><b>{{ reconciliation.doses_used }}</b>{% trans "Doses administrées" %}</div>
-      <div class="stat"><b>{{ reconciliation.estimated_vials_remaining }}</b>{% trans "Flacons restants (est.)" %}</div>
+      <div class="stat"><b>{{ reconciliation.doses_used }}</b><span>{% trans "Doses administrées" %}</span></div>
+      <div class="stat"><b>{{ reconciliation.estimated_vials_remaining }}</b><span>{% trans "Flacons restants (est.)" %}</span></div>
       {% endif %}
     </div>
-    <p>{% trans "Expiration" %} : {{ batch.expiration_date }} · <span class="tag {{ batch.status }}">{% if batch.status == "ok" %}{% trans "Normal" %}{% elif batch.status == "low" %}{% trans "Stock faible" %}{% else %}{% trans "Expiré" %}{% endif %}</span></p>
+    <p>{% trans "Expiration" %} : <code>{{ batch.expiration_date }}</code> · Lot <code>{{ batch.lot_number }}</code></p>
     <p class="help">{% trans "Les soldes et les ajustements sont gérés uniquement par le registre de stock." %}</p>
-    <a class="btn2" href="{% url 'report_index' %}">{% trans "Rapports" %}</a>
+    <a class="btn2 btn-sm" href="{% url 'report_index' %}">{% trans "Rapports" %}</a>
+
     {% if stock_ops %}
-    <h3 style="margin-top:16px;font-size:.95rem">{% trans "Historique des ajustements" %}</h3>
+    <h3 style="margin-top:20px">{% trans "Historique des ajustements" %}</h3>
     <table>
       <thead><tr><th>{% trans "Opération" %}</th><th>{% trans "Doses" %}</th><th>{% trans "Motif" %}</th></tr></thead>
       <tbody>
         {% for op in stock_ops %}
         <tr>
           <td><span class="tag {% if op.delta_doses > 0 %}ok{% else %}low{% endif %}">{{ op.kind }}</span></td>
-          <td>{% if op.delta_doses > 0 %}+{{ op.delta_doses }}{% else %}{{ op.delta_doses }}{% endif %}</td>
+          <td><code>{% if op.delta_doses > 0 %}+{{ op.delta_doses }}{% else %}{{ op.delta_doses }}{% endif %}</code></td>
           <td>{{ op.reason }}</td>
         </tr>
         {% endfor %}
@@ -31,17 +36,33 @@
     </table>
     {% endif %}
   </div>
+
   <div>
-    <div class="card"><h2>{% trans "Retour de flacons" %}</h2><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="return">
-      {{ return_form.non_field_errors }}{{ return_form.submission_id }}
-      <div class="field"><label for="{{ return_form.vials.id_for_label }}">{{ return_form.vials.label }}</label>{{ return_form.vials }}{{ return_form.vials.errors }}</div>
-      <div class="field"><label for="{{ return_form.reason.id_for_label }}">{{ return_form.reason.label }}</label>{{ return_form.reason }}{{ return_form.reason.errors }}</div>
-      <button class="btn">{% trans "Envoyer" %}</button></form></div>
-    <div class="card"><h2>{% trans "Correction de stock" %}</h2><form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="correction">
-      {{ correction_form.non_field_errors }}{{ correction_form.submission_id }}
-      <div class="field"><label for="{{ correction_form.delta_doses.id_for_label }}">{{ correction_form.delta_doses.label }}</label>{{ correction_form.delta_doses }}{{ correction_form.delta_doses.errors }}</div>
-      <div class="field"><label for="{{ correction_form.reason.id_for_label }}">{{ correction_form.reason.label }}</label>{{ correction_form.reason }}{{ correction_form.reason.errors }}</div>
-      <button class="btn">{% trans "Envoyer" %}</button></form></div>
+    <div class="card">
+      <div class="card-head">
+        <h2>{% trans "Retour de flacons" %}</h2>
+        <span class="stamp">VialReturn</span>
+      </div>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="return">
+        {{ return_form.non_field_errors }}{{ return_form.submission_id }}
+        <div class="field"><label for="{{ return_form.vials.id_for_label }}">{{ return_form.vials.label }}</label>{{ return_form.vials }}{{ return_form.vials.errors }}</div>
+        <div class="field"><label for="{{ return_form.reason.id_for_label }}">{{ return_form.reason.label }}</label>{{ return_form.reason }}{{ return_form.reason.errors }}</div>
+        <button class="btn">{% trans "Envoyer" %}</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>{% trans "Correction de stock" %}</h2>
+        <span class="stamp">Delta Doses</span>
+      </div>
+      <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="correction">
+        {{ correction_form.non_field_errors }}{{ correction_form.submission_id }}
+        <div class="field"><label for="{{ correction_form.delta_doses.id_for_label }}">{{ correction_form.delta_doses.label }}</label>{{ correction_form.delta_doses }}{{ correction_form.delta_doses.errors }}</div>
+        <div class="field"><label for="{{ correction_form.reason.id_for_label }}">{{ correction_form.reason.label }}</label>{{ correction_form.reason }}{{ correction_form.reason.errors }}</div>
+        <button class="btn">{% trans "Envoyer" %}</button>
+      </form>
+    </div>
   </div>
-</div>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

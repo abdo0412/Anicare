@@ -1,31 +1,41 @@
 {% extends "base.html" %}{% load i18n %}
 {% block heading %}{% trans "Validation des inscriptions" %}{% endblock %}
 {% block content %}
+
 <div class="card">
-  <form method="get" class="row">
-    <div class="field inline">
-      <label for="st">{% trans "Statut" %}</label>
-      <select id="st" name="status">
-        <option value="all" {% if status_filter == "all" %}selected{% endif %}>{% trans "Tous" %}</option>
-        {% for val, label in statuses %}
-          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
+  <form method="get" class="row" style="justify-content:space-between;align-items:flex-end">
+    <div class="row" style="flex:1">
+      <div class="field inline">
+        <label for="st">{% trans "Statut" %}</label>
+        <select id="st" name="status">
+          <option value="all" {% if status_filter == "all" %}selected{% endif %}>{% trans "Tous" %}</option>
+          {% for val, label in statuses %}
+            <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field inline">
+        <label for="rl">{% trans "Rôle" %}</label>
+        <select id="rl" name="role">
+          <option value="">{% trans "Tous" %}</option>
+          {% for val, label in roles %}
+            <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn">{% trans "Filtrer" %}</button>
     </div>
-    <div class="field inline">
-      <label for="rl">{% trans "Rôle" %}</label>
-      <select id="rl" name="role">
-        <option value="">{% trans "Tous" %}</option>
-        {% for val, label in roles %}
-          <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button class="btn">{% trans "Filtrer" %}</button>
+    <span class="stamp">UC-ADMIN-01 · {{ registrations|length }} {% if LANG == 'ar' %}طلب{% else %}requests{% endif %}</span>
   </form>
 </div>
 
 <div class="card scroll">
+  <div class="card-head">
+    <div>
+      <h2>{% if LANG == 'ar' %}سجل طلبات التسجيل والشهادات الممسوحة{% else %}Registration Requests & Certificate Verification Ledger{% endif %}</h2>
+      <div class="muted">{% if LANG == 'ar' %}افحص الشهادة الممسوحة قبل قبول حساب الطبيب البيطري أو العيادة{% else %}Inspect uploaded veterinary diplomas/authorizations before activating practitioner accounts{% endif %}</div>
+    </div>
+  </div>
   {% if registrations %}
     <table>
       <thead>
@@ -64,7 +74,7 @@
             </td>
             <td>
               {% if r.certificate_data %}
-                <button type="button" class="btn2" style="min-height:32px;padding:0 10px;font-size:12.5px"
+                <button type="button" class="btn2 btn-sm"
                   onclick="openCertModal('{{ r.full_name|escapejs }}', '{{ r.license_number|default:''|escapejs }}', '{% url 'admin_registration_certificate' r.pk %}', '{{ r.certificate_mime|default:'image/svg+xml'|escapejs }}')">
                   {% if LANG == 'ar' %}عرض الشهادة{% else %}View Certificate{% endif %}
                 </button>
@@ -86,17 +96,17 @@
                   <form method="post" style="margin:0">{% csrf_token %}
                     <input type="hidden" name="reg_id" value="{{ r.pk }}">
                     <input type="hidden" name="action" value="approve">
-                    <button class="btn" style="min-height:34px;padding:0 12px;font-size:.82rem">{% trans "Approuver" %}</button>
+                    <button class="btn btn-sm">{% trans "Approuver" %}</button>
                   </form>
                   <form method="post" class="row" style="gap:4px;margin:0">{% csrf_token %}
                     <input type="hidden" name="reg_id" value="{{ r.pk }}">
                     <input type="hidden" name="action" value="reject">
-                    <input name="rejection_reason" placeholder="{% trans 'Motif du rejet' %}" style="width:125px;min-height:34px;padding:4px 8px;font-size:.82rem">
-                    <button class="btn2" style="min-height:34px;padding:0 10px;font-size:.82rem">{% trans "Rejeter" %}</button>
+                    <input name="rejection_reason" placeholder="{% trans 'Motif du rejet' %}" style="width:128px;min-height:32px;padding:4px 8px;font-size:12.5px">
+                    <button class="btn2 btn-sm">{% trans "Rejeter" %}</button>
                   </form>
                 </div>
               {% elif r.reviewed_by %}
-                <span class="help">{{ r.reviewed_by.username }} · {{ r.reviewed_at|date:"d/m/Y H:i" }}</span>
+                <span class="help"><code>{{ r.reviewed_by.username }}</code> · {{ r.reviewed_at|date:"d/m/Y H:i" }}</span>
               {% endif %}
             </td>
           </tr>
@@ -121,7 +131,7 @@
         <button type="button" class="btn" onclick="closeCertModal()">{% if LANG == 'ar' %}إغلاق{% else %}Close{% endif %}</button>
       </div>
     </div>
-    <div id="cert-modal-body" style="text-align:center;background:#F8FAF9;padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
+    <div id="cert-modal-body" style="text-align:center;background:var(--surface-warm);padding:16px;border-radius:12px;border:1px solid var(--line);max-height:70vh;overflow:auto"></div>
   </div>
 </div>
 
@@ -134,7 +144,7 @@ function openCertModal(name, license, url, mime) {
   if (mime && mime.indexOf("pdf") !== -1) {
     body.innerHTML = '<iframe src="' + url + '" style="width:100%;height:500px;border:0;border-radius:8px"></iframe>';
   } else {
-    body.innerHTML = '<img src="' + url + '" alt="Certificat scanné" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.12)">';
+    body.innerHTML = '<img src="' + url + '" alt="{% if LANG == "ar" %}الشهادة الممسوحة{% else %}Scanned certificate{% endif %}" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.12)">';
   }
   document.getElementById("cert-modal").style.display = "flex";
 }

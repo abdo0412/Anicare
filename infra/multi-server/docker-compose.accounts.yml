@@ -1,0 +1,44 @@
+# Server 2 (ACCOUNTS_IP): Dedicated Authentication & Roles Microservice
+services:
+  accounts_db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: accounts_user
+      POSTGRES_PASSWORD: accounts_pass
+      POSTGRES_DB: accounts_db
+    volumes:
+      - accounts_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accounts_user -d accounts_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  accounts:
+    build: ../../services/accounts
+    ports:
+      - "8001:8000"
+    environment:
+      SERVICE_NAME: accounts
+      SERVICE_ADDRESS: ${ACCOUNTS_IP:?Set ACCOUNTS_IP}
+      SERVICE_PORT: "8001"
+      CONSUL_HOST: ${INFRA_IP:?Set INFRA_IP}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${INFRA_IP:?Set INFRA_IP}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: ${RABBITMQ_USER:-anicar}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-anicar_mq_2026}
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: accounts_db
+      DATABASE_USER: accounts_user
+      DATABASE_PASSWORD: accounts_pass
+      DATABASE_HOST: accounts_db
+      DATABASE_PORT: "5432"
+    depends_on:
+      accounts_db:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  accounts_pg_data:

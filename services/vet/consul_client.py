@@ -45,7 +45,7 @@ def build_registration():
             "traefik.http.routers.{}-root.priority=10".format(name),
         ])
     if name == "vet":
-        page_paths = ("farmers", "appointments", "campaigns", "vaccinations", "batches", "reports")
+        page_paths = ("home", "farmers", "appointments", "campaigns", "vaccinations", "batches", "reports")
         page_rules = " || ".join(
             "PathPrefix(`{}/{}`)".format(prefix.rstrip("/"), path) for path in page_paths
         )

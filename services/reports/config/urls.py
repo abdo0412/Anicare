@@ -26,7 +26,10 @@ urlpatterns = [
     path("sample/", report_views.sample_report_view),
     path("campaigns/<int:campaign_id>", report_views.campaign_report_view),
     path("campaigns/<int:campaign_id>/", report_views.campaign_report_view),
+    path("async/campaigns/<int:campaign_id>", report_views.enqueue_async_report_view),
+    path("async/campaigns/<int:campaign_id>/", report_views.enqueue_async_report_view),
     path("stored", report_views.stored_reports_list_view),
+
     path("stored/", report_views.stored_reports_list_view),
     path("stored/<int:report_id>", report_views.stored_report_detail_view),
     path("stored/<int:report_id>/", report_views.stored_report_detail_view),

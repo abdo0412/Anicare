@@ -3,41 +3,14 @@
 {% block title %}{% trans "Mon cheptel (Animaux)" %} — AniCare{% endblock %}
 {% block heading %}{% trans "Mon cheptel (Animaux)" %}{% endblock %}
 {% block content %}
-<div class="grid2">
-  <div class="card">
-    <h2>+ {% trans "Ajouter un animal à mon exploitation" %}</h2>
-    <p class="help">{% trans "Enregistrez directement vos animaux pour faciliter le suivi sanitaire et les demandes de vaccination." %}</p>
-    <form method="post" novalidate style="margin-top:12px">{% csrf_token %}
-      <div class="field">
-        <label for="id_tag">{% trans "N° d'identification" %}</label>
-        <input id="id_tag" name="tag_number" value="{{ data.tag_number }}" placeholder="ex: 0144" required>
-        {% if errors.tag_number %}<div class="errorlist">{{ errors.tag_number }}</div>{% endif %}
-      </div>
-      <div class="field">
-        <label for="id_species">{% trans "Espèce" %}</label>
-        <select id="id_species" name="species" required>
-          {% for sp in species_choices %}
-            <option value="{{ sp }}" {% if data.species == sp %}selected{% endif %}>{{ sp }}</option>
-          {% endfor %}
-        </select>
-        {% if errors.species %}<div class="errorlist">{{ errors.species }}</div>{% endif %}
-      </div>
-      <div class="field">
-        <label for="id_breed">{% trans "Race" %}</label>
-        <input id="id_breed" name="breed" value="{{ data.breed }}" placeholder="ex: Ouled Djellal, Montbéliarde">
-      </div>
-      <div class="field">
-        <label for="id_birth">{% trans "Date de naissance" %}</label>
-        <input id="id_birth" type="date" name="birth_date" value="{{ data.birth_date }}">
-      </div>
-      <button class="btn">{% trans "Enregistrer l'animal" %}</button>
-    </form>
-  </div>
-
+<div class="grid-asymmetric">
   <div class="card scroll">
-    <div class="top" style="margin:0 0 12px;padding:0;border:0">
-      <h2 style="margin:0">{% trans "Animaux de l'exploitation" %} ({{ animals|length }})</h2>
-      <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
+    <div class="card-head">
+      <div>
+        <h2>{% trans "Animaux de l'exploitation" %} ({{ animals|length }})</h2>
+        <div class="muted">{% if LANG == 'ar' %}الحيوانات المرقمة والشهادات الصحية الرسمية القابلة للطباعة{% else %}Ear-tagged animals registered under your holding with printable A4 health certificates{% endif %}</div>
+      </div>
+      <a class="btn2 btn-sm" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
     </div>
     {% if animals %}
     <table>
@@ -54,10 +27,10 @@
         {% for a in animals %}
         <tr>
           <td><span class="stamp">#{{ a.tag_number }}</span></td>
-          <td><span class="tag ok">{{ a.species }}</span></td>
+          <td><span class="tag ok">{% trans a.species %}</span></td>
           <td>{{ a.breed|default:"—" }}</td>
-          <td>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</td>
-          <td><a href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
+          <td><code>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</code></td>
+          <td style="text-align:end"><a class="btn2 btn-sm" href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -65,6 +38,39 @@
     {% else %}
     <p class="empty">{% trans "Aucun animal enregistré." %}</p>
     {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>+ {% trans "Ajouter un animal à mon exploitation" %}</h2>
+      <span class="stamp">EAR-TAG</span>
+    </div>
+    <p class="help">{% trans "Enregistrez directement vos animaux pour faciliter le suivi sanitaire et les demandes de vaccination." %}</p>
+    <form method="post" novalidate style="margin-top:12px">{% csrf_token %}
+      <div class="field">
+        <label for="id_tag">{% trans "N° d'identification" %} *</label>
+        <input id="id_tag" name="tag_number" value="{{ data.tag_number }}" placeholder="{% if LANG == 'ar' %}مثال: 0144{% else %}e.g. 0144{% endif %}" required>
+        {% if errors.tag_number %}<div class="errorlist">{{ errors.tag_number }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label for="id_species">{% trans "Espèce" %} *</label>
+        <select id="id_species" name="species" required>
+          {% for sp in species_choices %}
+            <option value="{{ sp }}" {% if data.species == sp %}selected{% endif %}>{% trans sp %}</option>
+          {% endfor %}
+        </select>
+        {% if errors.species %}<div class="errorlist">{{ errors.species }}</div>{% endif %}
+      </div>
+      <div class="field">
+        <label for="id_breed">{% trans "Race" %}</label>
+        <input id="id_breed" name="breed" value="{{ data.breed }}" placeholder="{% if LANG == 'ar' %}مثال: أولاد جلال، هولشتاين{% else %}e.g. Ouled Djellal, Holstein{% endif %}">
+      </div>
+      <div class="field">
+        <label for="id_birth">{% trans "Date de naissance" %}</label>
+        <input id="id_birth" type="date" name="birth_date" value="{{ data.birth_date }}">
+      </div>
+      <button class="btn" style="width:100%">{% trans "Enregistrer l'animal" %}</button>
+    </form>
   </div>
 </div>
 {% endblock %}

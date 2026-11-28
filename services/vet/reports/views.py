@@ -43,11 +43,10 @@ def campaign_fp6_report_view(request, pk):
                     resp["Content-Disposition"] = f'attachment; filename="report-campaign-{campaign.pk}.pdf"'
                     return resp
                 return HttpResponse(body if isinstance(body, bytes) else str(body).encode("utf-8"))
-        except consul_client.ServiceDiscoveryError as exc:
-            return JsonResponse(
-                {"error": "reports_service_unavailable", "message": f"Report microservice is unreachable: {exc}"},
-                status=503,
-            )
+        except consul_client.ServiceDiscoveryError:
+            # Graceful degradation: the Reports service is registered but unreachable from
+            # this node, so render the FP6 report locally from vet_db instead of failing.
+            pass
 
     vaccs = list(MockVaccination.objects.filter(campaign_id=campaign.pk).select_related("batch"))
     ledger_vaccs = list(Vaccination.objects.filter(campaign__campaign_id=campaign.pk).select_related("batch"))

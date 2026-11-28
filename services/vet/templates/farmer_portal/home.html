@@ -1,0 +1,109 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block title %}{% if LANG == 'ar' %}فضاء الفلاح{% else %}Farmer Home{% endif %} — AniCare{% endblock %}
+{% block heading %}{% if LANG == 'ar' %}مرحباً {{ farmer.full_name }}{% else %}Welcome, {{ farmer.full_name }}{% endif %}{% endblock %}
+{% block content %}
+
+<!-- ================= BOTANICAL SAGE DRPAWS-STYLE FARMER HERO ================= -->
+<section class="role-home-hero">
+  <div class="role-hero-copy">
+    <h2>
+      {% if LANG == 'ar' %}
+        أفضل مكان لحماية قطيعك ومتابعة صحته
+      {% else %}
+        Best place to protect your herd &amp; health booklet
+      {% endif %}
+    </h2>
+    <p>
+      {% if LANG == 'ar' %}
+        مستثمرة {{ farmer.wilaya }}{% if farmer.clinic %} · مرتبطة بعيادة {{ farmer.clinic.name }}{% endif %}. راقب تغطية التلقيح، حمّل الشهادات الصحية PDF، واحجز زيارة بيطرية في أي وقت.
+      {% else %}
+        {{ farmer.wilaya }} holding{% if farmer.clinic %} · linked to {{ farmer.clinic.name }}{% endif %}. Track vaccination coverage, download A4 sanitary certificates, and book on-farm vet visits in seconds.
+      {% endif %}
+    </p>
+    <div class="role-hero-actions">
+      <a class="btn" href="{% url 'farmer_booklet' %}">{% if LANG == 'ar' %}فتح دفتري الصحي{% else %}Open My Booklet{% endif %}</a>
+      <a class="btn2" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
+    </div>
+  </div>
+
+  <div class="role-hero-media">
+    <div class="role-blob-frame">
+      <img src="{% static 'img/farmer-home-hero.jpg' %}" alt="{% if LANG == 'ar' %}قطيع الماشية{% else %}Healthy livestock herd{% endif %}">
+    </div>
+    <div class="float-stat pos-tl">
+      <b>{{ stats.animals|default:0 }}</b>
+      <span>{% trans "Animaux" %}</span>
+    </div>
+    <div class="float-stat pos-mr">
+      <b>{{ stats.coverage_pct|default:0 }}%</b>
+      <span>{% if LANG == 'ar' %}نسبة التلقيح{% else %}Vaccinated{% endif %}</span>
+    </div>
+    <div class="float-stat pos-bl">
+      <b>{{ stats.upcoming_appts|default:0 }}</b>
+      <span>{% if LANG == 'ar' %}مواعيد قادمة{% else %}Upcoming visits{% endif %}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MANAGE YOUR FARM (3x2 SERVICE CARDS) ================= -->
+<div class="role-services-head">
+  <h2>{% if LANG == 'ar' %}استكشف خدمات مستثمرتك{% else %}Discover your farm tools{% endif %}</h2>
+  <p>{% if LANG == 'ar' %}كل ما تحتاجه لمتابعة صحة قطيعك في مكان واحد{% else %}Everything you need to keep your animals healthy and documented.{% endif %}</p>
+</div>
+
+<div class="role-services-grid">
+  <a class="role-svc-card" href="{% url 'farmer_booklet' %}">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+    <h3>{% if LANG == 'ar' %}الدفتر الصحي الرقمي{% else %}Digital Health Booklet{% endif %}</h3>
+    <p>{% if LANG == 'ar' %}سجل كامل للتلقيحات، التعدادات الرسمية، وتنبيهات الجرعات التذكيرية.{% else %}Full vaccination history, official censuses, and 30-day booster reminders.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}فتح الدفتر ←{% else %}Open booklet →{% endif %}</span>
+  </a>
+
+  <a class="role-svc-card" href="{% url 'farmer_animals' %}">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    </span>
+    <h3>{% if LANG == 'ar' %}قطيعي وأرقام الحلقات{% else %}My Herd &amp; Ear Tags{% endif %}</h3>
+    <p>{% if LANG == 'ar' %}أضف حيواناتك المرقّمة وتابع حالة كل رأس ماشية على حدة.{% else %}Register tagged animals and download individual A4 sanitary certificates.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}إدارة القطيع ←{% else %}Manage herd →{% endif %}</span>
+  </a>
+
+  <a class="role-svc-card" href="{% url 'farmer_appointments' %}">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h3>{% trans "Demander un vétérinaire" %}</h3>
+    <p>{% if LANG == 'ar' %}اطلب زيارة تلقيح أو فحص طارئ في مستثمرتك وتابع تأكيد العيادة.{% else %}Request an on-farm vaccination, consultation, or emergency visit.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}حجز موعد ←{% else %}Book visit →{% endif %}</span>
+  </a>
+
+  <a class="role-svc-card" href="{% url 'farmer_booklet' %}?format=pdf">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </span>
+    <h3>{% if LANG == 'ar' %}تحميل الدفتر PDF{% else %}Download Booklet PDF{% endif %}</h3>
+    <p>{% if LANG == 'ar' %}نسخة رسمية جاهزة للطباعة للتنقل أو المراقبة البيطرية في الأسواق.{% else %}Print-ready A4 PDF booklet for market transport or sanitary checks.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}تحميل PDF ←{% else %}Download PDF →{% endif %}</span>
+  </a>
+
+  <a class="role-svc-card" href="{% url 'farmer_profile' %}">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </span>
+    <h3>{% trans "Profil" %}</h3>
+    <p>{% if LANG == 'ar' %}عرض معلومات المستثمرة والعيادة البيطرية المعتمدة في ولايتك.{% else %}View your holding details, contact phone, and assigned veterinary clinic.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}عرض الملف ←{% else %}View profile →{% endif %}</span>
+  </a>
+
+  <a class="role-svc-card" href="{% url 'farmer_booklet' %}">
+    <span class="role-svc-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </span>
+    <h3>{% if LANG == 'ar' %}تنبيهات الجرعات القادمة{% else %}Booster Reminders{% endif %}</h3>
+    <p>{% if LANG == 'ar' %}اطّلع على التلقيحات المستحقة خلال 30 يوماً القادمة لحماية قطيعك.{% else %}Check upcoming vaccinations due within the next 30 days.{% endif %}</p>
+    <span class="role-svc-go">{% if LANG == 'ar' %}مراجعة التنبيهات ←{% else %}Check boosters →{% endif %}</span>
+  </a>
+</div>
+{% endblock %}

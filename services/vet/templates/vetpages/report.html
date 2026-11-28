@@ -1,20 +1,72 @@
 {% extends "base.html" %}{% load i18n %}
 {% block heading %}{% trans "Rapports de vaccination" %}{% endblock %}
 {% block content %}
-<div class="card"><form method="get" class="row">
-  <div class="field inline"><label for="{{ form.campaign.id_for_label }}">{{ form.campaign.label }}</label>{{ form.campaign }}</div>
-  <div class="field inline"><label for="{{ form.farmer.id_for_label }}">{{ form.farmer.label }}</label>{{ form.farmer }}</div>
-  <div class="field inline"><label for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>{{ form.date_from }}{{ form.date_from.errors }}</div>
-  <div class="field inline"><label for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>{{ form.date_to }}{{ form.date_to.errors }}</div>
-  <div class="field inline"><label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>{{ form.status }}{{ form.status.errors }}</div>
-  <button class="btn">{% trans "Générer" %}</button>
-  {% if searched and not unavailable %}<button class="btn2" name="download" value="1">{% trans "Télécharger (CSV)" %}</button>{% endif %}
-</form></div>
-{% if unavailable %}<div class="msg error" role="alert">{% trans "Le service de vaccination est indisponible : le rapport ne peut pas être généré." %}</div>
+
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2>{% if LANG == 'ar' %}تصفية وتصدير سجلات التلقيح (CSV & FP6 PDF){% else %}Vaccination Ledger Filter & Official Report Generator{% endif %}</h2>
+      <div class="muted">{% if LANG == 'ar' %}استخرج تقارير CSV أو تقارير FP6 و الملحق 1 بصيغة PDF عبر خدمة Reports{% else %}Filter vaccinations by campaign, holding, and date or open official FP6 & Annex 1 PDFs{% endif %}</div>
+    </div>
+    <div class="row" style="gap:6px">
+      <a class="btn2 btn-sm" href="{% url 'sample_fp6_report' %}" target="_blank">{% if LANG == 'ar' %}نموذج FP6{% else %}FP6 Sample{% endif %}</a>
+      <a class="btn2 btn-sm" href="/reports/campaigns/1?lang=ar" target="_blank">PDF #1 (AR)</a>
+      <a class="btn2 btn-sm" href="/reports/campaigns/1?lang=en" target="_blank">PDF #1 (EN)</a>
+    </div>
+  </div>
+  <form method="get" class="row">
+    <div class="field inline"><label for="{{ form.campaign.id_for_label }}">{{ form.campaign.label }}</label>{{ form.campaign }}</div>
+    <div class="field inline"><label for="{{ form.farmer.id_for_label }}">{{ form.farmer.label }}</label>{{ form.farmer }}</div>
+    <div class="field inline"><label for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>{{ form.date_from }}{{ form.date_from.errors }}</div>
+    <div class="field inline"><label for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>{{ form.date_to }}{{ form.date_to.errors }}</div>
+    <div class="field inline"><label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>{{ form.status }}{{ form.status.errors }}</div>
+    <button class="btn">{% trans "Générer" %}</button>
+    {% if searched and not unavailable %}<button class="btn2" name="download" value="1">{% trans "Télécharger (CSV)" %}</button>{% endif %}
+  </form>
+</div>
+
+{% if unavailable %}
+  <div class="msg error" role="alert">{% trans "Le service de vaccination est indisponible : le rapport ne peut pas être généré." %}</div>
 {% elif searched %}
-  <div class="stats"><div class="stat"><b>{{ stats.count }}</b>{% trans "Vaccinations" %}</div><div class="stat"><b>{{ stats.doses }}</b>{% trans "Doses administrées" %}</div></div>
-  <div class="card scroll">{% if rows %}<table><thead><tr><th>{% trans "Date" %}</th><th>{% trans "Agriculteur" %}</th><th>{% trans "N° animal" %}</th><th>{% trans "Espèce" %}</th><th>{% trans "Campagne" %}</th><th>{% trans "Vaccin" %}</th><th>{% trans "Lot" %}</th><th>{% trans "Doses" %}</th><th>{% trans "Statut" %}</th></tr></thead><tbody>
-  {% for r in rows %}<tr><td>{{ r.vaccination_date }}</td><td>{{ r.farmer_name }}</td><td>{{ r.animal_tag }}</td><td>{{ r.species }}</td><td>{{ r.campaign_name|default:"—" }}</td><td>{{ r.vaccine_name }}</td><td>{{ r.lot_number }}</td><td>{{ r.doses_administered }}</td><td>{{ r.status }}</td></tr>{% endfor %}</tbody></table>
-  {% else %}<p class="empty">{% trans "Aucune donnée pour ces filtres." %}</p>{% endif %}</div>
+  <div class="stats">
+    <div class="stat accent-stat"><b>{{ stats.count }}</b><span>{% trans "Vaccinations" %}</span></div>
+    <div class="stat"><b>{{ stats.doses }}</b><span>{% trans "Doses administrées" %}</span></div>
+  </div>
+  <div class="card scroll">
+    {% if rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Date" %}</th>
+            <th>{% trans "Agriculteur" %}</th>
+            <th>{% trans "N° animal" %}</th>
+            <th>{% trans "Espèce" %}</th>
+            <th>{% trans "Campagne" %}</th>
+            <th>{% trans "Vaccin" %}</th>
+            <th>{% trans "Lot" %}</th>
+            <th>{% trans "Doses" %}</th>
+            <th>{% trans "Statut" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.vaccination_date }}</code></td>
+              <td><strong>{{ r.farmer_name }}</strong></td>
+              <td><span class="stamp">#{{ r.animal_tag }}</span></td>
+              <td>{% trans r.species %}</td>
+              <td>{{ r.campaign_name|default:"—" }}</td>
+              <td>{% trans r.vaccine_name %}</td>
+              <td><code>{{ r.lot_number }}</code></td>
+              <td>{{ r.doses_administered }}</td>
+              <td><span class="tag ok">{% trans r.status %}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">{% trans "Aucune donnée pour ces filtres." %}</p>
+    {% endif %}
+  </div>
 {% endif %}
 {% endblock %}

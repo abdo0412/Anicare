@@ -1,0 +1,71 @@
+# Server 4 (REPORTS_IP): Official FP6 / Annex 1 PDF Reports Microservice + Async RabbitMQ Worker
+services:
+  reports_db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reports_user
+      POSTGRES_PASSWORD: reports_pass
+      POSTGRES_DB: reports_db
+    volumes:
+      - reports_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reports_user -d reports_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  reports:
+    build: ../../services/reports
+    ports:
+      - "8003:8000"
+    environment:
+      SERVICE_NAME: reports
+      SERVICE_ADDRESS: ${REPORTS_IP:?Set REPORTS_IP}
+      SERVICE_PORT: "8003"
+      CONSUL_HOST: ${INFRA_IP:?Set INFRA_IP}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${INFRA_IP:?Set INFRA_IP}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: ${RABBITMQ_USER:-anicar}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-anicar_mq_2026}
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-anicar-internal-service-token-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: reports_db
+      DATABASE_PORT: "5432"
+    depends_on:
+      reports_db:
+        condition: service_healthy
+    restart: on-failure
+
+  reports-worker:
+    build: ../../services/reports
+    command: ["python", "worker.py"]
+    environment:
+      SERVICE_NAME: reports-worker
+      CONSUL_HOST: ${INFRA_IP:?Set INFRA_IP}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${INFRA_IP:?Set INFRA_IP}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: ${RABBITMQ_USER:-anicar}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-anicar_mq_2026}
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-anicar-internal-service-token-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: reports_db
+      DATABASE_PORT: "5432"
+    depends_on:
+      reports_db:
+        condition: service_healthy
+      reports:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  reports_pg_data:

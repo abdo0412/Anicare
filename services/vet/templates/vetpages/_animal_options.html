@@ -1,2 +1,2 @@
 {% load i18n %}<option value="">{% trans "— Choisir un animal —" %}</option>
-{% for a in animals %}<option value="{{ a.pk }}">{{ a.tag_number }} · {{ a.species }}</option>{% endfor %}
+{% for a in animals %}<option value="{{ a.pk }}">{{ a.tag_number }} · {% trans a.species %}</option>{% endfor %}

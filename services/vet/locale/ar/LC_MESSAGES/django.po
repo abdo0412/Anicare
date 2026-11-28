@@ -1379,3 +1379,165 @@ msgstr "— اختر دفعة لقاح —"
 
 msgid "— Tout le cheptel —"
 msgstr "— كل القطيع —"
+
+msgid "Registre Sanitaire & Vaccination Vétérinaire"
+msgstr "السجل الصحي والتلقيح البيطري"
+
+msgid "Supervision Nationale"
+msgstr "الإشراف الوطني"
+
+msgid "Exploitation"
+msgstr "المستثمرة"
+
+msgid "Praticien Vétérinaire"
+msgstr "طبيب بيطري ممارس"
+
+msgid "Session authentifiée"
+msgstr "جلسة موثقة"
+
+msgid "Pipeline & Microservices"
+msgstr "خط المعالجة والخدمات المصغرة"
+
+msgid "Portail public"
+msgstr "البوابة العامة"
+
+msgid "Supervision Nationale & Pipeline Microservices"
+msgstr "الإشراف الوطني وخط الخدمات المصغرة"
+
+msgid "Registre Sanitaire de l'Exploitation"
+msgstr "السجل الصحي للمستثمرة"
+
+msgid "Registre Clinique & Campagnes de Vaccination"
+msgstr "سجل العيادة وحملات التلقيح"
+
+msgid "Registre National de Santé Animale & Traçabilité Vétérinaire"
+msgstr "السجل الوطني لصحة الحيوان والتتبع البيطري"
+
+msgid "Trois espaces"
+msgstr "ثلاث مساحات"
+
+msgid "Pipeline Microservices"
+msgstr "خط الخدمات المصغرة"
+
+msgid "Campagnes & Cliniques"
+msgstr "الحملات والعيادات"
+
+msgid "Traçabilité"
+msgstr "التتبع"
+
+msgid "Accès Vétérinaire & Démo"
+msgstr "دخول البيطري والتجربة"
+
+msgid "Tâche asynchrone de génération PDF publiée sur RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s)."
+msgstr "تم نشر مهمة توليد PDF غير المتزامنة على RabbitMQ (الطابور: reports.pdf_jobs · المعرف: %(eid)s)."
+
+msgid "Événement asynchrone de dossier publié sur RabbitMQ (file: requests.case_sync · ID: %(eid)s)."
+msgstr "تم نشر حدث الملف غير المتزامن على RabbitMQ (الطابور: requests.case_sync · المعرف: %(eid)s)."
+
+msgid "Service d'authentification & jetons signés (JWT / Rôles)"
+msgstr "خدمة المصادقة والرموز الموقعة (JWT / الأدوار)"
+
+msgid "Application REST métier, Registre, Stock & UI"
+msgstr "تطبيق REST الأساسي، السجل، المخزون والواجهة"
+
+msgid "Service Rapports PDF WeasyPrint & Archives (FP6 / Annexe 1)"
+msgstr "خدمة تقارير PDF WeasyPrint والأرشيف (FP6 / الملحق 1)"
+
+msgid "Service Demandes & Suivi des Dossiers (Case / CaseUpdate)"
+msgstr "خدمة الطلبات ومتابعة الملفات (Case / CaseUpdate)"
+
+msgid "Admin"
+msgstr "مدير النظام"
+
+msgid "Inscriptions"
+msgstr "التسجيلات"
+
+msgid "Carnet"
+msgstr "الدفتر"
+
+msgid "Cheptel"
+msgstr "القطيع"
+
+msgid "Rendez-vous"
+msgstr "المواعيد"
+
+msgid "Profil"
+msgstr "الملف الشخصي"
+
+msgid "Lots"
+msgstr "الدفعات"
+
+msgid "Connectivité réseau"
+msgstr "حالة الاتصال بالشبكة"
+
+msgid "Se déconnecter"
+msgstr "تسجيل الخروج"
+
+msgid "Aucune campagne active."
+msgstr "لا توجد حملات نشطة."
+
+msgid "Aucune clinique."
+msgstr "لا توجد عيادات مسجلة."
+
+msgid "Nom d'utilisateur ou mot de passe incorrect."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "Note pour éleveur..."
+msgstr "ملاحظة للمربي..."
+
+msgid "Rendez-vous confirmé et notification envoyée à l'agriculteur (RabbitMQ)."
+msgstr "تم تأكيد الموعد وإرسال الإشعار إلى الفلاح (RabbitMQ)."
+
+msgid "Génération asynchrone du rapport PDF lancée via RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s)."
+msgstr "تم إطلاق التوليد غير المتزامن لتقرير PDF عبر RabbitMQ (الطابور: reports.pdf_jobs · المعرف: %(eid)s)."
+
+msgid "Presented animals cannot exceed target count."
+msgstr "لا يمكن أن يتجاوز عدد الحيوانات المقدمة العدد المستهدف."
+
+msgid "Cattle"
+msgstr "أبقار"
+
+msgid "Bovin"
+msgstr "أبقار"
+
+msgid "Sheep"
+msgstr "أغنام"
+
+msgid "Ovin"
+msgstr "أغنام"
+
+msgid "Goat"
+msgstr "ماعز"
+
+msgid "Caprin"
+msgstr "ماعز"
+
+msgid "Camel"
+msgstr "إبل"
+
+msgid "Camelin"
+msgstr "إبل"
+
+msgid "FMD"
+msgstr "الحمى القلاعية"
+
+msgid "Brucellosis"
+msgstr "الحمى المالطية"
+
+msgid "Brucellose"
+msgstr "الحمى المالطية"
+
+msgid "Sheep Pox"
+msgstr "جدري الأغنام"
+
+msgid "Clavelée ovine"
+msgstr "جدري الأغنام"
+
+msgid "PPR"
+msgstr "طاعون المجترات الصغيرة"
+
+msgid "recorded"
+msgstr "مسجلة"
+
+msgid "succeeded"
+msgstr "ناجحة"

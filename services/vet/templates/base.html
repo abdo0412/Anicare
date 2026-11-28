@@ -1,163 +1,142 @@
-{% load i18n static %}{% get_current_language as LANG %}{% get_current_language_bidi as BIDI %}<!doctype html>
-<html lang="{{ LANG }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}">
+{% load static i18n %}{% get_current_language as LANG %}{% get_current_language_bidi as BIDI %}<!doctype html>
+<html lang="{{ LANG|default:'en' }}" dir="{% if BIDI %}rtl{% else %}ltr{% endif %}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}AniCare{% endblock %}</title>
+<meta name="theme-color" content="#15803D">
 <link rel="manifest" href="{% static 'manifest.json' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/vetpages.css' %}?v=20261117unslop">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/vetpages.css' %}?v=20261128farmer">
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <script src="{% static 'js/offline-queue.js' %}" defer></script>
-{% block extra_head %}{% endblock %}</head>
+{% block extra_head %}{% endblock %}
+</head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% block body %}
-{% with n=request.resolver_match.url_name %}
-<div class="shell">
-  <aside class="side">
-    <a href="{% url 'home' %}" class="logo">
-      <span class="logo-badge" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 8.5v5M9.5 11h5"/></svg>
-      </span>
-      <span>AniCare</span>
-    </a>
-    <nav class="nav" aria-label="{% trans 'Navigation' %}">
-      {% if request.user.is_staff or request.user.is_superuser %}
-        <div class="nav-section">{% trans "Espace Administrateur" %}</div>
-        <a href="{% url 'admin_dashboard' %}" class="{% if n == 'admin_dashboard' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>{% trans "Tableau de bord" %}</span>
-        </a>
-        <a href="{% url 'admin_registrations' %}" class="{% if n == 'admin_registrations' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>{% trans "Inscriptions en attente" %}</span>
-        </a>
-        <a href="{% url 'admin_users' %}" class="{% if n == 'admin_users' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>{% trans "Utilisateurs" %}</span>
-        </a>
-        <a href="{% url 'admin_clinics' %}" class="{% if n == 'admin_clinics' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M12 7v4"/><path d="M10 9h4"/></svg>
-          <span>{% trans "Cliniques" %}</span>
-        </a>
-        <a href="{% url 'admin_platform_status' %}" class="{% if n == 'admin_platform_status' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span>{% trans "État de la plateforme" %}</span>
-        </a>
-        <div class="nav-section">{% trans "Opérations vétérinaires" %}</div>
-        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>{% trans "Rendez-vous & Demandes" %}</span>
-        </a>
-        <a href="{% url 'farmer_list' %}" class="{% if 'farmer_list' in n or 'farmer_detail' in n or 'farmer_create' in n or 'farmer_edit' in n or n == 'animal_create' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>{% trans "Agriculteurs" %}</span>
-        </a>
-        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span>{% trans "Campagnes" %}</span>
-        </a>
-        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>
-          <span>{% trans "Vaccination" %}</span>
-        </a>
-        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><line x1="5.52" y1="16" x2="18.48" y2="16"/></svg>
-          <span>{% trans "Lots de vaccins" %}</span>
-        </a>
-        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>{% trans "Rapports" %}</span>
-        </a>
-      {% elif request.user.farmer_profile %}
-        <div class="nav-section">{% trans "Espace Agriculteur" %}</div>
-        <a href="{% url 'farmer_booklet' %}" class="{% if n == 'farmer_booklet' or n == 'farmer_home' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>{% trans "Mon carnet de vaccination" %}</span>
-        </a>
-        <a href="{% url 'farmer_appointments' %}" class="{% if n == 'farmer_appointments' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>{% trans "Demander un vétérinaire" %}</span>
-        </a>
-        <a href="{% url 'farmer_animals' %}" class="{% if n == 'farmer_animals' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-          <span>{% trans "Mon cheptel (Animaux)" %}</span>
-        </a>
-        <a href="{% url 'farmer_profile' %}" class="{% if n == 'farmer_profile' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>{% trans "Mon profil" %}</span>
-        </a>
-      {% else %}
-        <div class="nav-section">{% trans "Espace Vétérinaire" %}</div>
-        <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>{% trans "Rendez-vous & Demandes" %}</span>
-        </a>
-        <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>{% trans "Agriculteurs" %}</span>
-        </a>
-        <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span>{% trans "Campagnes" %}</span>
-        </a>
-        <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>
-          <span>{% trans "Vaccination" %}</span>
-        </a>
-        <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><line x1="5.52" y1="16" x2="18.48" y2="16"/></svg>
-          <span>{% trans "Lots de vaccins" %}</span>
-        </a>
-        <a href="{% url 'report_index' %}" class="{% if 'report' in n %}on{% endif %}">
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>{% trans "Rapports" %}</span>
-        </a>
-      {% endif %}
-      <div class="nav-divider"></div>
-      <a href="{% url 'home' %}">
-        <svg class="nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span>{% trans "Page d'accueil" %}</span>
-      </a>
-      <form action="{% url 'logout' %}" method="post" style="margin-top:4px">{% csrf_token %}
-        <button>
-          <svg class="nav-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>{% trans "Déconnexion" %}</span>
-        </button>
-      </form>
-    </nav>
-  </aside>
-  <main class="main">
-    <div class="top">
-      <h1>{% block heading %}{% endblock %}</h1>
-      <div class="row" style="align-items:center;gap:12px">
-        {% if request.user.is_authenticated %}
-          <span id="net-status-badge" class="tag ok" data-online-label="{% trans 'En ligne' %}" data-offline-label="{% trans 'Hors ligne (file locale)' %}">
-            <span class="status-dot"></span>{% trans "En ligne" %}
+<div class="app-shell theme-farmer {% if request.user.is_authenticated %}{% if request.user.is_staff or request.user.is_superuser %}theme-admin{% elif not request.user.farmer_profile %}theme-vet{% endif %}{% endif %}">
+  <!-- ================= MODERN TOP HORIZONTAL PILL NAVBAR ================= -->
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="topnav-left">
+        <a href="{% url 'home' %}" class="brand-pill">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
           </span>
+          <span class="brand-name">AniCare</span>
+        </a>
+        {% if request.user.is_authenticated %}
           {% if request.user.is_staff or request.user.is_superuser %}
-            <span class="meta-role">{% trans "Administrateur" %} · <bdi>{{ request.user.username }}</bdi></span>
+            <span class="role-chip is-admin">{% trans "Admin" %}</span>
           {% elif request.user.farmer_profile %}
-            <span class="meta-role">{% trans "Agriculteur" %} · <bdi>{{ request.user.farmer_profile.full_name }}</bdi> ({{ request.user.farmer_profile.wilaya }})</span>
+            <span class="role-chip is-farmer">{% trans "Éleveur" %}</span>
           {% else %}
-            <span class="meta-role">{% trans "Vétérinaire" %} · <bdi>{{ request.user.username }}</bdi>{% if request.user.vet_profile %} ({{ request.user.vet_profile.clinic.name }}){% endif %}</span>
+            <span class="role-chip is-vet">{% trans "Vétérinaire" %}</span>
           {% endif %}
         {% endif %}
-        <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+      </div>
+
+      {% if request.user.is_authenticated %}
+      {% with n=request.resolver_match.url_name %}
+      <nav class="topnav-links" id="topnav-links" aria-label="{% trans 'Navigation' %}">
+        {% if request.user.is_staff or request.user.is_superuser %}
+          <a href="{% url 'admin_dashboard' %}" class="{% if n == 'admin_dashboard' %}on{% endif %}">{% trans "Tableau de bord" %}</a>
+          <a href="{% url 'admin_registrations' %}" class="{% if n == 'admin_registrations' %}on{% endif %}">{% trans "Inscriptions" %}</a>
+          <a href="{% url 'admin_users' %}" class="{% if n == 'admin_users' %}on{% endif %}">{% trans "Utilisateurs" %}</a>
+          <a href="{% url 'admin_clinics' %}" class="{% if n == 'admin_clinics' %}on{% endif %}">{% trans "Cliniques" %}</a>
+          <a href="{% url 'admin_platform_status' %}" class="{% if n == 'admin_platform_status' %}on{% endif %}">{% trans "État de la plateforme" %}</a>
+        {% elif request.user.farmer_profile %}
+          <a href="{% url 'farmer_home' %}" class="{% if n == 'farmer_home' %}on{% endif %}">{% if LANG == 'ar' %}الرئيسية{% else %}Home{% endif %}</a>
+          <a href="{% url 'farmer_booklet' %}" class="{% if n == 'farmer_booklet' %}on{% endif %}">{% trans "Carnet" %}</a>
+          <a href="{% url 'farmer_animals' %}" class="{% if n == 'farmer_animals' %}on{% endif %}">{% trans "Cheptel" %}</a>
+          <a href="{% url 'farmer_appointments' %}" class="{% if n == 'farmer_appointments' %}on{% endif %}">{% trans "Rendez-vous" %}</a>
+          <a href="{% url 'farmer_profile' %}" class="{% if n == 'farmer_profile' %}on{% endif %}">{% trans "Profil" %}</a>
+        {% else %}
+          <a href="{% url 'vet_home' %}" class="{% if n == 'vet_home' %}on{% endif %}">{% if LANG == 'ar' %}الرئيسية{% else %}Home{% endif %}</a>
+          <a href="{% url 'farmer_list' %}" class="{% if 'farmer' in n or n == 'animal_create' %}on{% endif %}">{% trans "Agriculteurs" %}</a>
+          <a href="{% url 'vet_appointments' %}" class="{% if n == 'vet_appointments' %}on{% endif %}">{% trans "Rendez-vous" %}</a>
+          <a href="{% url 'campaign_list' %}" class="{% if 'campaign' in n %}on{% endif %}">{% trans "Campagnes" %}</a>
+          <a href="{% url 'vaccination_create' %}" class="{% if 'vaccination' in n %}on{% endif %}">{% trans "Vaccination" %}</a>
+          <a href="{% url 'batch_list' %}" class="{% if 'batch' in n %}on{% endif %}">{% trans "Lots" %}</a>
+        {% endif %}
+      </nav>
+      {% endwith %}
+      {% endif %}
+
+      <div class="topnav-right">
+        <span class="net-pill" id="net-pill" title="{% trans 'Connectivité réseau' %}">
+          <span class="status-dot"></span>
+          <span class="net-label">{% if LANG == 'ar' %}متصل{% else %}Live{% endif %}</span>
+        </span>
+        <form action="{% url 'set_language' %}" method="post" class="lang-pill" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
           <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
         </form>
+        {% if request.user.is_authenticated %}
+          <form action="{% url 'logout' %}" method="post" style="margin:0">{% csrf_token %}
+            <button class="btn-signout" title="{% trans 'Se déconnecter' %}">
+              <span>{{ request.user.username }}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </form>
+          <button type="button" class="nav-burger" aria-label="Menu" onclick="document.getElementById('topnav-links').classList.toggle('is-open')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        {% else %}
+          <a class="btn2 btn-sm" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
+        {% endif %}
       </div>
     </div>
-    <div id="offline-queue-banner" class="msg warning" style="display:none;justify-content:space-between;align-items:center">
-      <span><strong id="offline-queue-count">0</strong> {% trans "vaccination(s) en attente de synchronisation." %}</span>
-      <button type="button" id="offline-sync-btn" class="btn2">{% trans "Synchroniser maintenant" %}</button>
+  </header>
+
+  <!-- ================= PAGE HEADER & CONTENT WORKSPACE ================= -->
+  <div class="workspace-wrap">
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">
+          {% if request.user.is_staff or request.user.is_superuser %}
+            {% if LANG == 'ar' %}إدارة النظام{% else %}Administration{% endif %}
+          {% elif request.user.farmer_profile %}
+            {% if LANG == 'ar' %}مساحة الفلاح{% else %}Farmer Portal{% endif %}
+          {% elif request.user.is_authenticated %}
+            {% if LANG == 'ar' %}العيادة البيطرية{% else %}Veterinary Clinic{% endif %}
+          {% else %}
+            AniCare
+          {% endif %}
+        </div>
+        <h1>{% block heading %}{% endblock %}</h1>
+      </div>
+      {% if request.user.is_authenticated and request.user.vet_profile and request.user.vet_profile.clinic %}
+        <span class="clinic-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          {{ request.user.vet_profile.clinic.name }} · {{ request.user.vet_profile.clinic.wilaya }}
+        </span>
+      {% endif %}
     </div>
-    {% for m in messages %}<div class="msg {{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+
+    <div id="offline-bar" class="offline-bar" hidden></div>
+
+    <main>
+      {% for m in messages %}
+        <div class="msg {{ m.tags|default:'info' }}">{{ m }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </div>
-{% endwith %}
+
+<script>
+(function(){
+  var pill = document.getElementById('net-pill');
+  if (!pill) return;
+  function syncNet(){
+    pill.classList.toggle('is-offline', !navigator.onLine);
+  }
+  window.addEventListener('online', syncNet);
+  window.addEventListener('offline', syncNet);
+  syncNet();
+})();
+</script>
 {% endblock %}
 </body></html>

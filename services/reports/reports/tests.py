@@ -192,3 +192,12 @@ class ReportMicroserviceIntegrationTests(TestCase):
         self.assertEqual(data["error"], "service_unavailable")
         self.assertEqual(data["service"], "vet")
         self.assertIn("Vet service is down", data["message"])
+
+    def test_async_campaign_report_enqueues_rabbitmq_job(self):
+        r = self.client.post("/async/campaigns/7?basis=presented&lang=ar")
+        self.assertEqual(r.status_code, 202)
+        data = r.json()
+        self.assertTrue(data["queued"])
+        self.assertEqual(data["campaign_id"], 7)
+        self.assertEqual(data["queue"], "reports.pdf_jobs")
+        self.assertTrue(data["event"].get("event_id"))

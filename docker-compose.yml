@@ -1,4 +1,4 @@
-# Anicar microservices compose file
+# Anicar — Full WAMS Microservices & Asynchronous RabbitMQ Pipeline
 # Start all services: docker compose up --build
 
 services:
@@ -13,6 +13,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: anicar
+      RABBITMQ_DEFAULT_PASS: anicar_mq_2026
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
 
   gateway:
     image: traefik:v3.1
@@ -56,6 +70,10 @@ services:
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       TOKEN_SECRET: anicar-shared-token-secret-2026
       DATABASE_ENGINE: postgres
       DATABASE_NAME: accounts_db
@@ -67,6 +85,8 @@ services:
       consul:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     restart: on-failure
 
@@ -80,6 +100,10 @@ services:
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       EXPOSE_ROOT_ROUTE: "1"
       TOKEN_SECRET: anicar-shared-token-secret-2026
       REGISTRY_SERVICE_TOKEN: anicar-internal-service-token-2026
@@ -94,6 +118,8 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     restart: on-failure
 
   reports:
@@ -106,6 +132,10 @@ services:
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       TOKEN_SECRET: anicar-shared-token-secret-2026
       REGISTRY_SERVICE_TOKEN: anicar-internal-service-token-2026
       DATABASE_ENGINE: postgres
@@ -119,6 +149,40 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  reports-worker:
+    build: ./services/reports
+    command: ["python", "worker.py"]
+    volumes:
+      - ./services/reports:/app
+    environment:
+      SERVICE_NAME: reports-worker
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      REGISTRY_SERVICE_TOKEN: anicar-internal-service-token-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      reports:
+        condition: service_started
     restart: on-failure
 
   requests:
@@ -131,6 +195,10 @@ services:
       SERVICE_PORT: "8000"
       CONSUL_HOST: consul
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       TOKEN_SECRET: anicar-shared-token-secret-2026
       DATABASE_ENGINE: postgres
       DATABASE_NAME: requests_db
@@ -143,6 +211,39 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  requests-worker:
+    build: ./services/requests
+    command: ["python", "worker.py"]
+    volumes:
+      - ./services/requests:/app
+    environment:
+      SERVICE_NAME: requests-worker
+      CONSUL_HOST: consul
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
+      TOKEN_SECRET: anicar-shared-token-secret-2026
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: requests_db
+      DATABASE_USER: requests_user
+      DATABASE_PASSWORD: requests_pass
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+    depends_on:
+      consul:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      requests:
+        condition: service_started
     restart: on-failure
 
 volumes:

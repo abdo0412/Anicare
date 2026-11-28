@@ -2,6 +2,13 @@
 {% block heading %}{% trans "Utilisateurs & Comptes" %}{% endblock %}
 {% block content %}
 <div class="card scroll">
+  <div class="card-head">
+    <div>
+      <h2>{% if LANG == 'ar' %}سجل الحسابات والأدوار (Accounts & Identity){% else %}Platform Accounts & Role Permissions Ledger{% endif %}</h2>
+      <div class="muted">{% if LANG == 'ar' %}إدارة حالة الحسابات (نشط / معلق) وربط الأطباء البيطريين بالعيادات{% else %}Manage account activation status and inspect clinic affiliations & license numbers{% endif %}</div>
+    </div>
+    <span class="stamp">UC-ADMIN-02 · {{ user_rows|length }} {% trans "Utilisateurs" %}</span>
+  </div>
   <table>
     <thead>
       <tr>
@@ -17,11 +24,11 @@
     <tbody>
       {% for row in user_rows %}
         <tr>
-          <td><b>{{ row.user.username }}</b></td>
-          <td>{{ row.full_name }}</td>
-          <td>{{ row.role_label }}</td>
+          <td><code>{{ row.user.username }}</code></td>
+          <td><strong>{{ row.full_name }}</strong></td>
+          <td><span class="tag active">{{ row.role_label }}</span></td>
           <td>{{ row.clinic_name }}</td>
-          <td>{{ row.license_no }}</td>
+          <td>{% if row.license_no != "—" %}<code>{{ row.license_no }}</code>{% else %}<span class="muted">—</span>{% endif %}</td>
           <td>
             <span class="tag {% if row.user.is_active %}ok{% else %}expired{% endif %}">
               {% if row.user.is_active %}{% trans "Actif" %}{% else %}{% trans "Suspendu" %}{% endif %}
@@ -29,14 +36,14 @@
           </td>
           <td>
             {% if not row.user.is_superuser %}
-              <form method="post">{% csrf_token %}
+              <form method="post" style="margin:0">{% csrf_token %}
                 <input type="hidden" name="user_id" value="{{ row.user.pk }}">
-                <button class="btn2" style="padding:4px 10px;font-size:.82rem">
+                <button class="btn2 btn-sm">
                   {% if row.user.is_active %}{% trans "Suspendre" %}{% else %}{% trans "Réactiver" %}{% endif %}
                 </button>
               </form>
             {% else %}
-              <span class="help">—</span>
+              <span class="stamp">SUPERADMIN</span>
             {% endif %}
           </td>
         </tr>

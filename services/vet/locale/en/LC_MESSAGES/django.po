@@ -1379,3 +1379,165 @@ msgstr "— Select a vaccine batch —"
 
 msgid "— Tout le cheptel —"
 msgstr "— Entire Herd —"
+
+msgid "Registre Sanitaire & Vaccination Vétérinaire"
+msgstr "Sanitary Registry & Veterinary Vaccination"
+
+msgid "Supervision Nationale"
+msgstr "National supervision"
+
+msgid "Exploitation"
+msgstr "Holding"
+
+msgid "Praticien Vétérinaire"
+msgstr "Veterinary practitioner"
+
+msgid "Session authentifiée"
+msgstr "Authenticated session"
+
+msgid "Pipeline & Microservices"
+msgstr "Pipeline & microservices"
+
+msgid "Portail public"
+msgstr "Public portal"
+
+msgid "Supervision Nationale & Pipeline Microservices"
+msgstr "National supervision & microservices pipeline"
+
+msgid "Registre Sanitaire de l'Exploitation"
+msgstr "Holding sanitary registry"
+
+msgid "Registre Clinique & Campagnes de Vaccination"
+msgstr "Clinic registry & vaccination campaigns"
+
+msgid "Registre National de Santé Animale & Traçabilité Vétérinaire"
+msgstr "National livestock health registry & veterinary traceability"
+
+msgid "Trois espaces"
+msgstr "Three workspaces"
+
+msgid "Pipeline Microservices"
+msgstr "Microservices pipeline"
+
+msgid "Campagnes & Cliniques"
+msgstr "Campaigns & clinics"
+
+msgid "Traçabilité"
+msgstr "Traceability"
+
+msgid "Accès Vétérinaire & Démo"
+msgstr "Veterinarian & demo access"
+
+msgid "Tâche asynchrone de génération PDF publiée sur RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s)."
+msgstr "Asynchronous PDF generation task published to RabbitMQ (queue: reports.pdf_jobs · ID: %(eid)s)."
+
+msgid "Événement asynchrone de dossier publié sur RabbitMQ (file: requests.case_sync · ID: %(eid)s)."
+msgstr "Asynchronous case event published to RabbitMQ (queue: requests.case_sync · ID: %(eid)s)."
+
+msgid "Service d'authentification & jetons signés (JWT / Rôles)"
+msgstr "Authentication & signed tokens service (JWT / Roles)"
+
+msgid "Application REST métier, Registre, Stock & UI"
+msgstr "Core REST business app, Registry, Stock & UI"
+
+msgid "Service Rapports PDF WeasyPrint & Archives (FP6 / Annexe 1)"
+msgstr "WeasyPrint PDF Reports & Archives service (FP6 / Annex 1)"
+
+msgid "Service Demandes & Suivi des Dossiers (Case / CaseUpdate)"
+msgstr "Requests & Case Tracking service (Case / CaseUpdate)"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Inscriptions"
+msgstr "Registrations"
+
+msgid "Carnet"
+msgstr "Booklet"
+
+msgid "Cheptel"
+msgstr "Herd"
+
+msgid "Rendez-vous"
+msgstr "Appointments"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Lots"
+msgstr "Batches"
+
+msgid "Connectivité réseau"
+msgstr "Network connectivity"
+
+msgid "Se déconnecter"
+msgstr "Sign out"
+
+msgid "Aucune campagne active."
+msgstr "No active campaigns."
+
+msgid "Aucune clinique."
+msgstr "No clinics registered."
+
+msgid "Nom d'utilisateur ou mot de passe incorrect."
+msgstr "Invalid username or password."
+
+msgid "Note pour éleveur..."
+msgstr "Note for farmer..."
+
+msgid "Rendez-vous confirmé et notification envoyée à l'agriculteur (RabbitMQ)."
+msgstr "Appointment confirmed and notification sent to the farmer (RabbitMQ)."
+
+msgid "Génération asynchrone du rapport PDF lancée via RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s)."
+msgstr "Asynchronous PDF report generation queued via RabbitMQ (queue: reports.pdf_jobs · ID: %(eid)s)."
+
+msgid "Presented animals cannot exceed target count."
+msgstr "Presented animals cannot exceed target count."
+
+msgid "Cattle"
+msgstr "Cattle"
+
+msgid "Bovin"
+msgstr "Cattle"
+
+msgid "Sheep"
+msgstr "Sheep"
+
+msgid "Ovin"
+msgstr "Sheep"
+
+msgid "Goat"
+msgstr "Goat"
+
+msgid "Caprin"
+msgstr "Goat"
+
+msgid "Camel"
+msgstr "Camel"
+
+msgid "Camelin"
+msgstr "Camel"
+
+msgid "FMD"
+msgstr "FMD"
+
+msgid "Brucellosis"
+msgstr "Brucellosis"
+
+msgid "Brucellose"
+msgstr "Brucellosis"
+
+msgid "Sheep Pox"
+msgstr "Sheep Pox"
+
+msgid "Clavelée ovine"
+msgstr "Sheep Pox"
+
+msgid "PPR"
+msgstr "PPR"
+
+msgid "recorded"
+msgstr "Recorded"
+
+msgid "succeeded"
+msgstr "Succeeded"

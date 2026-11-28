@@ -1,365 +1,259 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% block title %}AniCare — {% trans "Plateforme Nationale de Santé Animale & Vaccination" %}{% endblock %}
+{% block title %}AniCare — {% trans "Registre National de Santé Animale & Traçabilité Vétérinaire" %}{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261117unslop">
-<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261128farmer">
 {% endblock %}
 {% block body %}
 <div class="lp">
 
-  <!-- ================= NAVBAR ================= -->
-  <header class="lp-nav" id="lp-nav">
-    <div class="lp-container lp-nav-inner">
+  <!-- ================= FLOATING FROSTED PILL NAVBAR ================= -->
+  <div class="lp-header">
+    <header class="lp-nav">
       <a href="{% url 'home' %}" class="lp-brand">
         <span class="lp-brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
         </span>
-        AniCare
+        <span>AniCare</span>
       </a>
+
       <nav class="lp-links">
-        <a href="#roles">{% trans "Pour qui ?" %}</a>
-        <a href="#how">{% trans "Comment ça marche" %}</a>
-        <a href="#features">{% trans "Fonctionnalités" %}</a>
-        <a href="#live">{% trans "Campagnes" %}</a>
+        <a href="#workspaces">{% if LANG == 'ar' %}المساحات{% else %}Workspaces{% endif %}</a>
+        <a href="#live">{% if LANG == 'ar' %}الحملات والعيادات{% else %}Campaigns & Clinics{% endif %}</a>
+        <a href="{% url 'login' %}">{% if LANG == 'ar' %}دخول سريع{% else %}Demo Access{% endif %}</a>
       </nav>
+
       <div class="lp-actions">
-        <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
+        <form action="{% url 'set_language' %}" method="post" class="lang-pill" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
           <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
         </form>
         {% if request.user.is_authenticated %}
-          <a class="lp-btn lp-btn-primary" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %}</a>
+          <a class="lp-btn lp-btn-pri" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %}</a>
         {% else %}
-          <a class="lp-link-quiet" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
-          <a class="lp-btn lp-btn-primary" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+          <a class="lp-btn lp-btn-ghost" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
+          <a class="lp-btn lp-btn-pri" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
         {% endif %}
       </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
-  <!-- ================= HERO ================= -->
+  <!-- ================= CENTERED EDITORIAL HERO ================= -->
   <section class="lp-hero">
-    <div class="lp-container lp-hero-grid">
-      <div class="reveal">
-        <span class="lp-eyebrow">
-          <span class="lp-eyebrow-dot"></span>
-          {% trans "Santé Animale & Traçabilité Vétérinaire" %}
-        </span>
-        <h1 class="lp-title">{% trans "Protégez votre cheptel," %}<br><span class="hl">{% trans "réservez votre vétérinaire en un clic." %}</span></h1>
-        <p class="lp-lead">{% trans "AniCare connecte directement les éleveurs algériens aux cliniques vétérinaires agréées : gérez vos animaux, demandez une visite ou une vaccination à la ferme, et suivez votre carnet sanitaire numérique." %}</p>
-        <div class="lp-cta-row">
-          {% if request.user.is_authenticated %}
-            <a class="lp-btn lp-btn-primary lp-btn-lg" href="{% url 'post_login' %}">
-              <span>{% trans "Aller à mon espace" %}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="{% if BIDI %}transform:scaleX(-1){% endif %}"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-          {% else %}
-            <a class="lp-btn lp-btn-primary lp-btn-lg" href="{% url 'register' %}">{% trans "Je suis Éleveur — S'inscrire" %}</a>
-            <a class="lp-btn lp-btn-ghost lp-btn-lg" href="{% url 'login' %}">{% trans "Je suis Vétérinaire" %}</a>
-          {% endif %}
-        </div>
-        <div class="lp-trust">
-          <span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            {% trans "Comptes validés par l'administration" %}
-          </span>
-          <span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
-            {% trans "Arabe & Anglais" %}
-          </span>
-          <span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-            {% trans "Fonctionne hors ligne sur le terrain" %}
-          </span>
-        </div>
+    <div class="lp-wrap">
+      <div class="lp-pill-badge">
+        <span class="lp-pill-dot"></span>
+        {% if LANG == 'ar' %}منصة التتبع الصحي البيطري · الجزائر{% else %}National Veterinary Sanitary Platform · Algeria{% endif %}
       </div>
 
-      <div class="lp-visual reveal d2">
-        <div class="lp-visual-frame">
-          <img src="{% static 'img/hero.jpg' %}" width="600" height="450" fetchpriority="high" alt="{% trans 'Vétérinaire et éleveur avec leur cheptel' %}">
-        </div>
-        <div class="lp-record-card">
-          <div class="lp-record-top">
-            <div class="lp-record-title">
-              <span class="lp-stamp">#0142</span>
-              <span>Bovin · Karim Haddad</span>
-            </div>
-            <span class="tag ok"><span class="status-dot"></span>{% trans "Carnet mis à jour automatiquement" %}</span>
+      <h1 class="lp-title">
+        {% if LANG == 'ar' %}
+          احمِ قطيعك، وأدِر <span class="hl">كل حملة تلقيح</span> بوضوح تام
+        {% else %}
+          Protect Your Livestock, manage <span class="hl">every vaccination</span> in one place
+        {% endif %}
+      </h1>
+
+      <p class="lp-lead">
+        {% if LANG == 'ar' %}
+          منصة عصرية تربط المربين بالعيادات البيطرية المعتمدة عبر بنية خدمات مصغرة (Traefik, Consul, RabbitMQ) لمتابعة التلقيح، مراقبة المخزون، وإصدار تقارير FP6 والشهادات الرقمية.
+        {% else %}
+          A modern veterinary platform connecting Algerian livestock holders, clinics, and inspectors over a distributed microservices pipeline — ear-tag traceability, cold-chain vaccine stock, and instant FP6 PDF reports.
+        {% endif %}
+      </p>
+
+      <div class="lp-cta-row">
+        {% if request.user.is_authenticated %}
+          <a class="lp-btn lp-btn-pri lp-btn-lg" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %}</a>
+        {% else %}
+          <a class="lp-btn lp-btn-pri lp-btn-lg" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+          <a class="lp-btn lp-btn-dark lp-btn-lg" href="{% url 'login' %}">{% if LANG == 'ar' %}تجربة الحسابات الجاهزة{% else %}Open Demo Workspace{% endif %}</a>
+        {% endif %}
+      </div>
+
+      <!-- ================= BENTO COMMAND DECK (3-CARD LIVE SHOWCASE) ================= -->
+      <div class="bento-deck">
+        <!-- Card 1: Herd Coverage Ring -->
+        <div class="bento-card">
+          <div class="bento-kicker">
+            <span>{% if LANG == 'ar' %}تغطية التلقيح{% else %}Herd Immunity Coverage{% endif %}</span>
+            <span class="tag ok">{% if LANG == 'ar' %}نشط{% else %}Live{% endif %}</span>
           </div>
-          <div class="lp-record-meta">
+          <div class="bento-ring-wrap">
+            <svg width="78" height="78" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#EBF1E6" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="#15803D" stroke-width="8" stroke-dasharray="188 201" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+              <text x="40" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#143325" font-family="JetBrains Mono, monospace">94%</text>
+            </svg>
             <div>
-              <small>{% trans "Dose enregistrée" %}</small>
-              <strong><span class="lp-stamp">LOT-A1</span> · FMD</strong>
-            </div>
-            <div>
-              <small>{% trans "Rendez-vous confirmé" %}</small>
-              <strong><bdi>09:30</bdi> · Dr. Benali</strong>
-            </div>
-            <div>
-              <small>Wilaya</small>
-              <strong>Boumerdès</strong>
+              <div class="bento-big">{{ stats.animals|default:0 }}</div>
+              <div class="bento-sub">{% if LANG == 'ar' %}حيوان مرقّم ومسجّل{% else %}Ear-tagged animals{% endif %}</div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= STATS ================= -->
-  <section class="lp-stats">
-    <div class="lp-container">
-      <div class="lp-stats-card reveal">
-        <div class="lp-stat">
-          <div class="lp-stat-num">{{ stats.farmers }}</div>
-          <div class="lp-stat-label">{% trans "Exploitations inscrites" %}</div>
-        </div>
-        <div class="lp-stat">
-          <div class="lp-stat-num">{{ stats.animals }}</div>
-          <div class="lp-stat-label">{% trans "Animaux identifiés" %}</div>
-        </div>
-        <div class="lp-stat">
-          <div class="lp-stat-num">{{ stats.clinics }}</div>
-          <div class="lp-stat-label">{% trans "Cliniques partenaires" %}</div>
-        </div>
-        <div class="lp-stat">
-          <div class="lp-stat-num">{{ stats.vaccinations }}</div>
-          <div class="lp-stat-label">{% trans "Vaccinations certifiées" %}</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= ROLES ================= -->
-  <section class="lp-section" id="roles">
-    <div class="lp-container">
-      <div class="lp-head reveal">
-        <span class="lp-kicker">{% trans "Pour qui ?" %}</span>
-        <h2 class="lp-h2">{% trans "Une plateforme, trois espaces" %}</h2>
-        <p class="lp-sub">{% trans "Chaque acteur dispose d'un espace adapté à son rôle." %}</p>
-      </div>
-      <div class="lp-roles">
-        <div class="lp-role featured reveal d1">
-          <span class="lp-role-badge">{% trans "Au cœur d'AniCare" %}</span>
-          <div class="lp-role-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">
+            <span class="muted">{{ stats.clinics|default:0 }} {% trans "Cliniques" %}</span>
+            <span class="muted">{{ stats.farmers|default:0 }} {% trans "Agriculteurs" %}</span>
           </div>
-          <h3>{% trans "Éleveur" %}</h3>
-          <p>{% trans "Gérez votre cheptel, demandez un vétérinaire et suivez la santé de chaque animal depuis votre téléphone." %}</p>
-          <ul>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Gérer son cheptel" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Réserver une visite vétérinaire" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Carnet numérique imprimable" %}</li>
-          </ul>
         </div>
-        <div class="lp-role reveal d2">
-          <div class="lp-role-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+
+        <!-- Card 2: Deep Botanical Forest Digital Sanitary Passport -->
+        <div class="bento-card is-dark">
+          <div class="bento-kicker">
+            <span>{% if LANG == 'ar' %}الدفتر الصحي الرقمي{% else %}Digital Sanitary Passport{% endif %}</span>
+            <span class="stamp" style="background:rgba(34,197,94,0.18);color:#86EFAC;border-color:rgba(134,239,172,0.3)">#DZ-0142</span>
           </div>
-          <h3>{% trans "Vétérinaire" %}</h3>
-          <p>{% trans "Recevez les demandes des éleveurs, planifiez les visites et enregistrez chaque dose administrée." %}</p>
-          <ul>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "File de rendez-vous des éleveurs" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Vaccination en un clic" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Stock et rapport FP6" %}</li>
-          </ul>
+          <div>
+            <div style="font-size:20px;font-weight:700;margin-bottom:4px">{% if LANG == 'ar' %}أبقار · Karim Haddad{% else %}Cattle · Karim Haddad{% endif %}</div>
+            <div class="bento-sub">{% if LANG == 'ar' %}عيادة بومرداس البيطرية · سجل FP6 موثق{% else %}Boumerdes Veterinary Clinic · Verified FP6 Ledger{% endif %}</div>
+          </div>
+          <div class="bento-meta-grid">
+            <div class="bento-tile">
+              <small>{% if LANG == 'ar' %}اللقاح والدفعة{% else %}Vaccine Batch{% endif %}</small>
+              <strong>FMD · LOT-A1</strong>
+            </div>
+            <div class="bento-tile">
+              <small>{% if LANG == 'ar' %}التقرير الرسمي{% else %}Official Export{% endif %}</small>
+              <strong>PDF A4 · AR/EN</strong>
+            </div>
+          </div>
         </div>
-        <div class="lp-role reveal d3">
-          <div class="lp-role-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+
+        <!-- Card 3: Microservices Pipeline Pulse -->
+        <div class="bento-card">
+          <div class="bento-kicker">
+            <span>{% if LANG == 'ar' %}بنية الخدمات المصغرة{% else %}WAMS Pipeline Telemetry{% endif %}</span>
+            <span class="tag info">{% if LANG == 'ar' %}4 خدمات{% else %}4 Services{% endif %}</span>
           </div>
-          <h3>{% trans "Administrateur" %}</h3>
-          <p>{% trans "Supervisez les inscriptions, les cliniques et l'état de la plateforme dans toutes les wilayas." %}</p>
-          <ul>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Validation des inscriptions" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "Suivi par wilaya" %}</li>
-            <li><span class="lp-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>{% trans "État des microservices" %}</li>
-          </ul>
+          <div class="pipe-list">
+            <div class="pipe-item">
+              <span>Traefik Gateway</span>
+              <span class="pipe-dot">:8000</span>
+            </div>
+            <div class="pipe-item">
+              <span>Consul Registry</span>
+              <span class="pipe-dot">:8500</span>
+            </div>
+            <div class="pipe-item">
+              <span>RabbitMQ Async</span>
+              <span class="pipe-dot">:5672</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= HOW IT WORKS ================= -->
-  <section class="lp-section lp-section-alt" id="how">
-    <div class="lp-container">
-      <div class="lp-head reveal">
-        <span class="lp-kicker">{% trans "En 3 étapes" %}</span>
-        <h2 class="lp-h2">{% trans "Comment fonctionne AniCare pour l'éleveur ?" %}</h2>
+  <!-- ================= THREE SIMPLE WORKSPACES ================= -->
+  <section class="lp-sec" id="workspaces">
+    <div class="lp-wrap">
+      <div class="lp-sec-head">
+        <h2>{% if LANG == 'ar' %}ثلاث مساحات عمل واضحة وبسيطة{% else %}Three focused workspaces, zero clutter{% endif %}</h2>
+        <p>{% if LANG == 'ar' %}كل مستخدم يحصل على واجهة مخصصة لمهامه اليومية فقط{% else %}Every role lands directly on the tools they need — one click away.{% endif %}</p>
       </div>
-      <div class="lp-steps">
-        <div class="lp-step reveal d1">
-          <div class="lp-step-num">01</div>
-          <h3>{% trans "Enregistrez votre cheptel" %}</h3>
-          <p>{% trans "Créez votre compte éleveur, rattachez votre exploitation à la clinique de votre wilaya et ajoutez vos bovins, ovins, caprins ou camelins." %}</p>
-        </div>
-        <div class="lp-step reveal d2">
-          <div class="lp-step-num">02</div>
-          <h3>{% trans "Demandez une visite vétérinaire" %}</h3>
-          <p>{% trans "Réservez un rendez-vous pour une campagne de vaccination, un contrôle sanitaire ou une urgence animale, et recevez la confirmation du vétérinaire." %}</p>
-        </div>
-        <div class="lp-step reveal d3">
-          <div class="lp-step-num">03</div>
-          <h3>{% trans "Carnet de vaccination numérique" %}</h3>
-          <p>{% trans "Chaque dose administrée met automatiquement à jour votre carnet officiel avec le numéro de lot, la date de rappel et le téléchargement PDF." %}</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ================= FEATURES ================= -->
-  <section class="lp-section" id="features">
-    <div class="lp-container">
-      <div class="lp-head reveal">
-        <span class="lp-kicker">{% trans "Fonctionnalités" %}</span>
-        <h2 class="lp-h2">{% trans "Tout ce qu'il faut pour un cheptel en bonne santé" %}</h2>
-      </div>
-      <div class="lp-features">
-        <div class="lp-feature reveal d1">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></div>
-          <h3>{% trans "Réservation en ligne" %}</h3>
-          <p>{% trans "Vaccination, contrôle ou urgence : le vétérinaire confirme la date et vous êtes notifié." %}</p>
-        </div>
-        <div class="lp-feature reveal d2">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
-          <h3>{% trans "Carnet sanitaire numérique" %}</h3>
-          <p>{% trans "Historique complet des doses, numéros de lot et rappels, exportable en PDF." %}</p>
-        </div>
-        <div class="lp-feature reveal d3">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
-          <h3>{% trans "Mode hors ligne" %}</h3>
-          <p>{% trans "Les vaccinations saisies sans réseau sont synchronisées dès le retour de la connexion." %}</p>
-        </div>
-        <div class="lp-feature reveal d1">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-          <h3>{% trans "Alertes de stock" %}</h3>
-          <p>{% trans "Lots en stock faible, proches de l'expiration ou expirés signalés automatiquement." %}</p>
-        </div>
-        <div class="lp-feature reveal d2">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg></div>
-          <h3>{% trans "Bilingue arabe / anglais" %}</h3>
-          <p>{% trans "Interface complète en arabe (RTL) et en anglais, en un seul clic." %}</p>
-        </div>
-        <div class="lp-feature reveal d3">
-          <div class="lp-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
-          <h3>{% trans "Rapport officiel FP6" %}</h3>
-          <p>{% trans "Couverture par espèce et rapprochement des flacons, prêt à imprimer en A4." %}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= LIVE BOARD ================= -->
-  <section class="lp-section lp-section-alt" id="live">
-    <div class="lp-container">
-      <div class="lp-head reveal">
-        <span class="lp-kicker">{% trans "Sur le terrain" %}</span>
-        <h2 class="lp-h2">{% trans "Campagnes de vaccination en cours" %}</h2>
-      </div>
-      <div class="lp-board">
-        <div class="lp-panel reveal d1">
-          <div class="lp-panel-head">
-            <h3>{% trans "Campagnes de vaccination en cours" %}</h3>
-            <span class="lp-live"><span class="lp-pulse"></span>{% trans "En ligne" %}</span>
+      <div class="role-grid">
+        <div class="role-bento">
+          <div>
+            <span class="role-icon teal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <h3>{% if LANG == 'ar' %}فضاء الفلاح{% else %}Farmer Portal{% endif %}</h3>
+            <p>{% if LANG == 'ar' %}تتبع دفتر التلقيح الرقمي، تحميل الشهادات الصحية PDF، وحجز موعد بيطري بضغطة زر.{% else %}Track your herd's digital vaccination booklet, download individual PDF certificates, and book clinic visits.{% endif %}</p>
           </div>
-          {% for c in active_campaigns %}
-            <div class="lp-camp">
-              <div class="lp-camp-body">
-                <b>{{ c.name }}</b>
-                <small>{{ c.location|default:c.clinic.wilaya|default:"—" }} · <bdi>{{ c.start_date|date:"d/m" }} – {{ c.end_date|date:"d/m/Y" }}</bdi></small>
+          <a class="lp-btn lp-btn-ghost" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+        </div>
+
+        <div class="role-bento">
+          <div>
+            <span class="role-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/></svg>
+            </span>
+            <h3>{% if LANG == 'ar' %}فضاء البيطري{% else %}Veterinarian Desk{% endif %}</h3>
+            <p>{% if LANG == 'ar' %}تسجيل التلقيح الجماعي، إدارة مخزون اللقاحات، العمل دون إنترنت، وإصدار تقارير FP6.{% else %}Batch-vaccinate herds, monitor vaccine lot expiry &amp; stock, work offline in the field, and generate FP6 reports.{% endif %}</p>
+          </div>
+          <a class="lp-btn lp-btn-pri" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
+        </div>
+
+        <div class="role-bento">
+          <div>
+            <span class="role-icon navy">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+            </span>
+            <h3>{% if LANG == 'ar' %}لوحة الإدارة{% else %}Admin Command{% endif %}</h3>
+            <p>{% if LANG == 'ar' %}اعتماد الشهادات البيطرية، مراقبة Consul و RabbitMQ، وتصدير الإحصائيات الوطنية.{% else %}Approve veterinary credentials, monitor Consul &amp; RabbitMQ queues live, and export national coverage CSVs.{% endif %}</p>
+          </div>
+          <a class="lp-btn lp-btn-ghost" href="{% url 'login' %}">{% if LANG == 'ar' %}دخول الإدارة{% else %}Admin Sign In{% endif %}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIVE CAMPAIGNS & CLINICS ================= -->
+  <section class="lp-sec" id="live">
+    <div class="lp-wrap">
+      <div class="live-grid">
+        <div class="live-card">
+          <div class="card-head" style="margin-bottom:4px">
+            <h2>{% if LANG == 'ar' %}الحملات النشطة{% else %}Active Vaccination Campaigns{% endif %}</h2>
+            <span class="tag ok">{{ active_campaigns|length }} {% if LANG == 'ar' %}نشطة{% else %}Active{% endif %}</span>
+          </div>
+          <div class="live-list">
+            {% for c in active_campaigns %}
+              <div class="live-row">
+                <div>
+                  <strong>{{ c.name }}</strong>
+                  <div class="muted">{% trans c.target_species %} · {{ c.location|default:c.clinic.wilaya }}</div>
+                </div>
+                <span class="stamp">{{ c.start_date|date:"Y-m-d" }}</span>
               </div>
-              <span class="tag {{ c.status }}">{{ c.get_status_display }}</span>
-            </div>
-          {% empty %}
-            <p class="lp-empty">{% trans "Aucune campagne trouvée." %}</p>
-          {% endfor %}
-        </div>
-        <div class="lp-panel reveal d2">
-          <div class="lp-panel-head">
-            <h3>{% trans "Cliniques vétérinaires agréées" %}</h3>
+            {% empty %}
+              <p class="empty">{% trans "Aucune campagne active." %}</p>
+            {% endfor %}
           </div>
-          {% for cl in clinics %}
-            <div class="lp-clinic">
-              <div class="lp-clinic-av">{{ cl.name|slice:":1" }}</div>
-              <div style="flex:1;min-width:0">
-                <b>{{ cl.name }}</b>
-                <small>{{ cl.wilaya|default:"—" }}{% if cl.phone %} · <bdi dir="ltr">{{ cl.phone }}</bdi>{% endif %}</small>
+        </div>
+
+        <div class="live-card">
+          <div class="card-head" style="margin-bottom:4px">
+            <h2>{% if LANG == 'ar' %}العيادات المعتمدة{% else %}Accredited Veterinary Clinics{% endif %}</h2>
+            <span class="tag info">{{ clinics|length }} {% trans "Cliniques" %}</span>
+          </div>
+          <div class="live-list">
+            {% for cl in clinics %}
+              <div class="live-row">
+                <div>
+                  <strong>{{ cl.name }}</strong>
+                  <div class="muted">{{ cl.wilaya }}{% if cl.phone %} · {{ cl.phone }}{% endif %}</div>
+                </div>
+                <span class="tag ok">{% if LANG == 'ar' %}معتمدة{% else %}Verified{% endif %}</span>
               </div>
-            </div>
-          {% empty %}
-            <p class="lp-empty">{% trans "Aucune clinique enregistrée." %}</p>
-          {% endfor %}
+            {% empty %}
+              <p class="empty">{% trans "Aucune clinique." %}</p>
+            {% endfor %}
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= CTA ================= -->
-  <section class="lp-section">
-    <div class="lp-container">
-      <div class="lp-cta reveal">
-        <div>
-          <h2>{% trans "Prêt à protéger votre cheptel ?" %}</h2>
-          <p>{% trans "Créez votre compte gratuitement et rejoignez la clinique de votre wilaya." %}</p>
-        </div>
-        <div class="lp-cta-actions">
-          {% if request.user.is_authenticated %}
-            <a class="lp-btn lp-btn-white lp-btn-lg" href="{% url 'post_login' %}">{% trans "Aller à mon espace" %}</a>
-          {% else %}
-            <a class="lp-btn lp-btn-white lp-btn-lg" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
-            <a class="lp-btn lp-btn-outline-white lp-btn-lg" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= FOOTER ================= -->
+  <!-- ================= CLEAN MIDNIGHT NAVY FOOTER ================= -->
   <footer class="lp-footer">
-    <div class="lp-container">
-      <div class="lp-footer-grid">
+    <div class="lp-wrap">
+      <div class="lp-footer-top">
         <div>
-          <a href="{% url 'home' %}" class="lp-brand">
-            <span class="lp-brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg></span>
-            AniCare
-          </a>
-          <p>{% trans "Plateforme de santé animale et de vaccination pour l'Algérie." %}</p>
+          <h2>{% if LANG == 'ar' %}جاهز لتجربة منصة AniCare؟{% else %}Ready to explore AniCare?{% endif %}</h2>
+          <div>{% if LANG == 'ar' %}سجّل حسابك أو استخدم حسابات العرض الجاهزة فوراً.{% else %}Create an account or launch directly into the demo workspaces.{% endif %}</div>
         </div>
-        <div class="lp-footer-links">
-          <a href="#roles">{% trans "Pour qui ?" %}</a>
-          <a href="#how">{% trans "Comment ça marche" %}</a>
-          <a href="#features">{% trans "Fonctionnalités" %}</a>
-          <a href="{% url 'login' %}">{% trans "Se connecter" %}</a>
-          <a href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+        <div class="row">
+          <a class="lp-btn lp-btn-pri" href="{% url 'register' %}">{% trans "Créer un compte" %}</a>
+          <a class="lp-btn lp-btn-ghost" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2)" href="{% url 'login' %}">{% trans "Se connecter" %}</a>
         </div>
       </div>
-      <div class="lp-footer-bottom">
-        <span>© 2026 AniCare · {% trans "Tous droits réservés" %}</span>
-        <span>{% trans "Projet universitaire encadré par Dr. YAHIATENE" %}</span>
+      <div class="lp-footer-bot">
+        <span>© 2026 AniCare · UMBB ING4 GL — WAMS Microservices Pipeline</span>
+        <span>{% if LANG == 'ar' %}تحت إشراف د. ياحياتن{% else %}Supervised by Dr. YAHIATENE{% endif %}</span>
       </div>
     </div>
   </footer>
 </div>
-
-<script>
-(function () {
-  var nav = document.getElementById('lp-nav');
-  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 8); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  var items = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    items.forEach(function (el) { el.classList.add('in'); });
-    return;
-  }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  items.forEach(function (el) { io.observe(el); });
-})();
-</script>
 {% endblock %}

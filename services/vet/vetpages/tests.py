@@ -1,6 +1,7 @@
 import json
 import uuid
 from datetime import date, timedelta
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -69,9 +70,9 @@ class VetpagesAndLedgerTests(TestCase):
         self.client.post("/i18n/setlang/", {"language": "en"})
 
     def test_role_based_post_login_redirect(self):
-        # Vet redirects to farmer_list
+        # Vet redirects to vet_home
         resp_vet = self.client.get(reverse("post_login"))
-        self.assertRedirects(resp_vet, reverse("farmer_list"))
+        self.assertRedirects(resp_vet, reverse("vet_home"))
 
         # Admin redirects to admin_dashboard
         self.client.force_login(self.admin)
@@ -205,7 +206,8 @@ class VetpagesAndLedgerTests(TestCase):
         self.assertIn("Karim Haddad", body)
         self.assertIn("LOT-100", body)
 
-    def test_fp6_campaign_and_sample_reports(self):
+    @mock.patch("consul_client.discover", return_value=None)
+    def test_fp6_campaign_and_sample_reports(self, _mock_disc):
         resp_sample = self.client.get(reverse("sample_fp6_report"))
         self.assertEqual(resp_sample.status_code, 200)
         self.assertContains(resp_sample, "CAMP-2026-01")
@@ -229,10 +231,10 @@ class VetpagesAndLedgerTests(TestCase):
             veterinarian_id=self.vet.pk,
         )
         self.client.force_login(farmer_user)
-        # post_login routes Farmer to farmer_booklet
+        # post_login routes Farmer to farmer_home
         redir = self.client.get(reverse("post_login"))
         self.assertEqual(redir.status_code, 302)
-        self.assertEqual(redir.url, reverse("farmer_booklet"))
+        self.assertEqual(redir.url, reverse("farmer_home"))
 
         booklet = self.client.get(reverse("farmer_booklet"))
         self.assertEqual(booklet.status_code, 200)
@@ -259,7 +261,8 @@ class VetpagesAndLedgerTests(TestCase):
         self.assertEqual(r.status_code, 201)
         self.assertTrue(MockBatch.objects.filter(lot_number="FMD-SYNC-99", balance_doses=50).exists())
 
-    def test_accounts_bearer_token_authentication(self):
+    @mock.patch("consul_client.discover", return_value=None)
+    def test_accounts_bearer_token_authentication(self, _mock_disc):
         self.client.logout()
         token = issue_local_accounts_token(self.vet)
         res = self.client.get("/api/registry/farmers/", HTTP_AUTHORIZATION=f"Bearer {token}")
@@ -336,6 +339,27 @@ class VetpagesAndLedgerTests(TestCase):
         self.assertEqual(appt.status, VetAppointment.Status.SCHEDULED)
         self.assertTrue(appt.farmer_notified)
         self.assertEqual(appt.vet_notes, "Confirmed for Thursday 10:00")
+
+    def test_admin_platform_status_rabbitmq_async_test_bench(self):
+        admin_user = User.objects.create_superuser(username="admin_mq_test", email="a@test.dz", password="pw")
+        self.client.force_login(admin_user)
+
+        get_res = self.client.get(reverse("admin_platform_status"))
+        self.assertEqual(get_res.status_code, 200)
+
+        r1 = self.client.post(
+            reverse("admin_platform_status"),
+            {"action": "async_report", "campaign_id": self.campaign.pk, "lang": "ar"},
+        )
+        self.assertEqual(r1.status_code, 302)
+        self.assertTrue(OperationLog.objects.filter(kind="async_report").exists())
+
+        r2 = self.client.post(
+            reverse("admin_platform_status"),
+            {"action": "async_case_event"},
+        )
+        self.assertEqual(r2.status_code, 302)
+        self.assertTrue(OperationLog.objects.filter(kind="async_case").exists())
 
 
 

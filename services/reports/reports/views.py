@@ -1,13 +1,16 @@
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 import consul_client
 from .calculations import SPECIES, campaign_balance, pad, species_results
 from .models import StoredReport
 from .pdf import render_pdf, render_pdf_bytes
 from .sample_data import build_context
+
 
 
 def _build_context_from_vet_data(data, basis="presented"):
@@ -211,3 +214,34 @@ def stored_report_detail_view(request, report_id):
     response = HttpResponse(bytes(report.pdf_bytes), content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="stored-report-{report.id}-campaign-{report.campaign_id}.pdf"'
     return response
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def enqueue_async_report_view(request, campaign_id):
+    """Publish an asynchronous report generation task to RabbitMQ (`reports.pdf_jobs`)."""
+    basis = request.GET.get("basis", "presented")
+    lang = request.GET.get("lang", "ar")
+    payload = {
+        "campaign_id": campaign_id,
+        "basis": basis,
+        "lang": lang,
+        "requested_by": request.GET.get("by", "api"),
+        "summary": f"Async FP6 & Annex 1 PDF job for Campaign #{campaign_id} ({lang.upper()})",
+    }
+    pub = amqp_client.publish_event(
+        "reports.generate_pdf",
+        payload,
+        queue_hint=amqp_client.QUEUE_REPORTS_PDF,
+    )
+    return JsonResponse(
+        {
+            "queued": True,
+            "campaign_id": campaign_id,
+            "transport": pub["transport"],
+            "queue": amqp_client.QUEUE_REPORTS_PDF,
+            "event": pub["event"],
+        },
+        status=202,
+    )
+

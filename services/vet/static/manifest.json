@@ -4,6 +4,6 @@
   "description": "Veterinary vaccination tracking, stock ledger, and digital farmer booklet.",
   "start_url": "/login/",
   "display": "standalone",
-  "background_color": "#f6f8f7",
-  "theme_color": "#1b6b4a"
+  "background_color": "#F5F7F2",
+  "theme_color": "#15803D"
 }

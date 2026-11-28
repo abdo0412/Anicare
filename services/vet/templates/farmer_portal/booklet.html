@@ -3,8 +3,9 @@
 {% block title %}{% trans "Mon carnet de vaccination" %} — AniCare{% endblock %}
 {% block heading %}{% trans "Mon carnet de vaccination" %}{% endblock %}
 {% block content %}
+
 {% if notifications %}
-<div class="msg info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div class="msg info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
   <div>
     <strong>{% trans "Nouvelle mise à jour de votre vétérinaire :" %}</strong>
     {% for n in notifications %}
@@ -15,13 +16,20 @@
       </div>
     {% endfor %}
   </div>
-  <a class="btn2" href="{% url 'farmer_appointments' %}">{% trans "Voir mes rendez-vous" %}</a>
+  <a class="btn2 btn-sm" href="{% url 'farmer_appointments' %}">{% trans "Voir mes rendez-vous" %}</a>
 </div>
 {% endif %}
 
-<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px">
-  <div class="muted">
-    <strong>{{ farmer.full_name }}</strong> · {{ farmer.wilaya }} · {% trans "Clinique" %}: <strong>{{ farmer.clinic.name }}</strong>
+<!-- Official Sanitary Passport Banner -->
+<div class="ledger-banner">
+  <div>
+    <div class="row" style="gap:8px;margin-bottom:6px">
+      <span class="stamp">{% if LANG == 'ar' %}دفتر{% else %}BOOKLET{% endif %} #DZ-{{ farmer.pk|stringformat:"03d" }}</span>
+      <span class="stamp">{{ farmer.wilaya }}</span>
+      <span class="stamp">{{ farmer.clinic.name }}</span>
+    </div>
+    <h2>{{ farmer.full_name }} · {% if LANG == 'ar' %}الدفتر الصحي الرقمي للمستثمرة{% else %}Official Holding Sanitary & Vaccination Passport{% endif %}</h2>
+    <p>{% if LANG == 'ar' %}تغطية التلقيح الحالية للقطيع:{% else %}Current herd vaccination immunity coverage:{% endif %} <strong>{{ coverage_pct }}%</strong> ({{ vaccinated_animals_count }}/{{ total_animals }} {% trans "Animaux" %})</p>
   </div>
   <div class="row" style="gap:8px">
     <a class="btn" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
@@ -31,22 +39,27 @@
   </div>
 </div>
 
+<!-- KPI Strip with Visual Coverage Meter -->
 <div class="kpis">
   <div>
     <div class="muted">{% trans "Animaux enregistrés" %}</div>
     <div class="n">{{ total_animals }}</div>
+    <span class="stat-sub">{% if LANG == 'ar' %}ماشية مرقّمة{% else %}Ear-tagged livestock{% endif %}</span>
   </div>
-  <div>
+  <div class="accent-stat">
     <div class="muted">{% trans "Animaux vaccinés" %}</div>
     <div class="n">{{ vaccinated_animals_count }} ({{ coverage_pct }}%)</div>
+    <div class="meter-track"><div class="meter-fill" style="width:{{ coverage_pct }}%"></div></div>
   </div>
   <div>
     <div class="muted">{% trans "Doses administrées" %}</div>
     <div class="n">{{ total_doses }}</div>
+    <span class="stat-sub">{% if LANG == 'ar' %}دفعات معتمدة{% else %}Certified batches{% endif %}</span>
   </div>
   <div>
     <div class="muted">{% trans "Rendez-vous actifs" %}</div>
     <div class="n">{{ upcoming_appointments|length }}</div>
+    <span class="stat-sub">{% if LANG == 'ar' %}متزامن عبر RabbitMQ{% else %}RabbitMQ synced{% endif %}</span>
   </div>
 </div>
 
@@ -55,7 +68,7 @@
   <strong>{% trans "Rappels de vaccination à prévoir (dans les 30 jours) :" %}</strong>
   {% for b in booster_alerts %}
     <div style="margin-top:4px">
-      • {% trans "Animal" %} <strong>#{{ b.animal_tag }}</strong> ({{ b.vaccine_name }}) — {% trans "échéance :" %} <strong>{{ b.next_due_date|date:"Y-m-d" }}</strong>
+      • {% trans "Animal" %} <strong>#{{ b.animal_tag }}</strong> ({% trans b.vaccine_name %}) — {% trans "échéance :" %} <strong>{{ b.next_due_date|date:"Y-m-d" }}</strong>
     </div>
   {% endfor %}
 </div>
@@ -63,7 +76,10 @@
 
 <div class="grid2">
   <div class="card">
-    <h2>{% trans "Recensement du cheptel par espèce" %}</h2>
+    <div class="card-head">
+      <h2>{% trans "Recensement du cheptel par espèce" %}</h2>
+      <span class="stamp">UC-FARM-01</span>
+    </div>
     {% if species_summary %}
     <table>
       <thead>
@@ -76,7 +92,7 @@
       <tbody>
         {% for row in species_summary %}
         <tr>
-          <td><strong>{{ row.species }}</strong></td>
+          <td><strong>{% trans row.species %}</strong></td>
           <td>{{ row.total }}</td>
           <td><span class="tag ok">{{ row.vaccinated }} / {{ row.total }}</span></td>
         </tr>
@@ -87,7 +103,7 @@
     <p class="muted">{% trans "Aucun animal enregistré." %}</p>
     {% endif %}
     {% if censuses %}
-    <h3 style="margin:16px 0 8px;font-size:14px">{% trans "Recensements officiels (Census & Lignes)" %}</h3>
+    <h3 style="margin:20px 0 8px">{% trans "Recensements officiels (Census & Lignes)" %}</h3>
     <table>
       <thead>
         <tr>
@@ -102,9 +118,9 @@
         {% for c in censuses %}
           {% for line in c.lines.all %}
           <tr>
-            <td>{{ c.census_date|date:"Y-m-d" }}</td>
+            <td><code>{{ c.census_date|date:"Y-m-d" }}</code></td>
             <td>{{ c.campaign.name|default:"—" }}</td>
-            <td><strong>{{ line.species }}</strong></td>
+            <td><strong>{% trans line.species %}</strong></td>
             <td>{{ line.target_count }}</td>
             <td><span class="tag ok">{{ line.presented_count }}</span></td>
           </tr>
@@ -116,9 +132,9 @@
   </div>
 
   <div class="card">
-    <div class="top" style="margin:0 0 10px;padding:0;border:0">
-      <h2 style="margin:0">{% trans "Prochains rendez-vous vétérinaires" %}</h2>
-      <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
+    <div class="card-head">
+      <h2>{% trans "Prochains rendez-vous vétérinaires" %}</h2>
+      <a class="btn2 btn-sm" href="{% url 'farmer_appointments' %}">{% trans "Demander un vétérinaire" %}</a>
     </div>
     {% if upcoming_appointments %}
     <table>
@@ -134,24 +150,24 @@
         <tr>
           <td>
             <strong>{{ appt.get_request_type_display }}</strong>
-            {% if appt.animal %}<div class="muted">#{{ appt.animal.tag_number }} ({{ appt.animal.species }})</div>{% endif %}
+            {% if appt.animal %}<div class="muted"><span class="stamp">#{{ appt.animal.tag_number }}</span> ({% trans appt.animal.species %})</div>{% endif %}
           </td>
-          <td>{{ appt.scheduled_date|default:appt.preferred_date|date:"Y-m-d" }}</td>
+          <td><code>{{ appt.scheduled_date|default:appt.preferred_date|date:"Y-m-d" }}</code></td>
           <td><span class="tag {{ appt.status }}">{{ appt.get_status_display }}</span></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
     {% else %}
-    <p class="muted">{% trans "Aucun rendez-vous en cours." %}</p>
+    <p class="empty">{% trans "Aucun rendez-vous en cours." %}</p>
     {% endif %}
   </div>
 </div>
 
-<div class="card">
-  <div class="top" style="margin:0 0 10px;padding:0;border:0">
-    <h2 style="margin:0">{% trans "Animaux de l'exploitation" %}</h2>
-    <a class="btn2" style="min-height:34px;padding:0 12px;font-size:13px" href="{% url 'farmer_animals' %}">+ {% trans "Gérer mon cheptel" %}</a>
+<div class="card scroll">
+  <div class="card-head">
+    <h2>{% trans "Animaux de l'exploitation" %} ({{ animals|length }})</h2>
+    <a class="btn2 btn-sm" href="{% url 'farmer_animals' %}">+ {% trans "Gérer mon cheptel" %}</a>
   </div>
   {% if animals %}
   <table>
@@ -161,28 +177,31 @@
         <th>{% trans "Espèce" %}</th>
         <th>{% trans "Race" %}</th>
         <th>{% trans "Date de naissance" %}</th>
-        <th>{% trans "Certificat" %}</th>
+        <th style="text-align:end">{% trans "Certificat" %}</th>
       </tr>
     </thead>
     <tbody>
       {% for a in animals %}
       <tr>
         <td><span class="stamp">#{{ a.tag_number }}</span></td>
-        <td>{{ a.species }}</td>
+        <td><strong>{% trans a.species %}</strong></td>
         <td>{{ a.breed|default:"—" }}</td>
-        <td>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</td>
-        <td><a href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
+        <td><code>{{ a.birth_date|date:"Y-m-d"|default:"—" }}</code></td>
+        <td style="text-align:end"><a class="btn2 btn-sm" href="{% url 'farmer_animal_certificate' a.pk %}?format=pdf">{% trans "Certificat PDF" %}</a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
-  <p class="muted">{% trans "Aucun animal enregistré." %}</p>
+  <p class="empty">{% trans "Aucun animal enregistré." %}</p>
   {% endif %}
 </div>
 
-<div class="card">
-  <h2>{% trans "Historique des vaccinations" %}</h2>
+<div class="card scroll">
+  <div class="card-head">
+    <h2>{% trans "Historique des vaccinations" %}</h2>
+    <span class="stamp">{{ vaccinations|length }} {% trans "Vaccinations" %}</span>
+  </div>
   {% if vaccinations %}
   <table>
     <thead>
@@ -201,21 +220,21 @@
     <tbody>
       {% for v in vaccinations %}
       <tr>
-        <td>{{ v.vaccination_date|date:"Y-m-d" }}</td>
+        <td><code>{{ v.vaccination_date|date:"Y-m-d" }}</code></td>
         <td><span class="stamp">#{{ v.animal_tag }}</span></td>
-        <td>{{ v.species }}</td>
-        <td>{{ v.vaccine_name }}</td>
+        <td>{% trans v.species %}</td>
+        <td><strong>{% trans v.vaccine_name %}</strong></td>
         <td><code>{{ v.lot_number }}</code></td>
         <td>{{ v.campaign_name }}</td>
         <td>{{ v.doses_administered }}</td>
-        <td>{{ v.next_due_date|date:"Y-m-d"|default:"—" }}</td>
-        <td><span class="tag ok">{{ v.status }}</span></td>
+        <td><code>{{ v.next_due_date|date:"Y-m-d"|default:"—" }}</code></td>
+        <td><span class="tag ok">{% trans v.status %}</span></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
-  <p class="muted">{% trans "Aucune vaccination enregistrée pour cette exploitation." %}</p>
+  <p class="empty">{% trans "Aucune vaccination enregistrée pour cette exploitation." %}</p>
   {% endif %}
 </div>
 {% endblock %}

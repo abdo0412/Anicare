@@ -1,22 +1,25 @@
 {% extends "base.html" %}{% load i18n %}
 {% block extra_head %}
 <style>
-  /* ── Unslopped Registration Showcase (Warm Paper & Deep Ledger Ramp) ── */
+  /* ── Registration Showcase (Warm Botanical Sage & Meadow Emerald Bento) ── */
   .reg-page {
-    background: var(--bg);
+    background:
+      radial-gradient(ellipse 60% 35% at 12% 0%, rgba(34, 197, 94, 0.10), transparent 60%),
+      radial-gradient(ellipse 45% 35% at 92% 8%, rgba(217, 119, 6, 0.07), transparent 60%),
+      var(--bg);
     min-height: 100vh;
   }
 
   .reg-container {
-    max-width: 1040px;
+    max-width: 1080px;
     width: 100%;
     margin: 0 auto;
-    padding: 32px 24px 64px;
+    padding: 36px 24px 72px;
   }
 
   /* ── Hero Header ── */
   .reg-hero {
-    max-width: 640px;
+    max-width: 660px;
     margin: 0 0 28px;
   }
 
@@ -24,29 +27,30 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 12px;
-    border-radius: 6px;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    color: var(--tx2);
-    font-size: 12px;
-    font-weight: 500;
-    margin-bottom: 12px;
+    padding: 6px 14px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--g-border);
+    color: var(--g-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
   }
 
   .reg-step-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--g);
   }
 
   .reg-hero h1 {
     font-size: 32px;
-    font-weight: 500;
-    color: var(--tx);
+    font-weight: 700;
+    color: var(--navy);
     margin: 0 0 8px;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     line-height: 1.15;
   }
 
@@ -57,7 +61,7 @@
     line-height: 1.6;
   }
 
-  /* ── 3 Side-by-Side Interactive Role Cards ── */
+  /* ── 3 Side-by-Side Interactive Bento Role Cards ── */
   .role-cards-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -68,9 +72,9 @@
   .role-card {
     position: relative;
     background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 26px;
     text-align: start;
     cursor: pointer;
     display: flex;
@@ -80,30 +84,32 @@
     transition:
       background-color 180ms var(--ease),
       border-color 180ms var(--ease),
+      box-shadow 180ms var(--ease),
       color 180ms var(--ease),
       transform 180ms var(--ease),
       opacity 180ms var(--ease);
   }
 
   .role-card:hover {
-    border-color: var(--tx);
-    transform: translateY(-2px);
+    border-color: var(--g-border);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
   }
 
   .role-card:active {
     transform: scale(0.99);
   }
 
-  /* Selected / Active Role Card State (Deep Warm Graphite Surface Step) */
+  /* Selected / Active Role Card State (Deep Botanical Forest) */
   .role-card.is-selected {
-    background: #12110F;
-    border-color: #12110F;
-    color: #EFE9DE;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--shadow-md);
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #F5F7F2;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-md);
   }
 
   .role-cards-grid.has-selection .role-card:not(.is-selected) {
-    opacity: 0.72;
+    opacity: 0.78;
   }
 
   .role-cards-grid.has-selection .role-card:not(.is-selected):hover {
@@ -118,12 +124,12 @@
   }
 
   .role-orb {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    color: var(--tx);
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--gl);
+    border: 1px solid var(--g-border);
+    color: var(--g);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -131,15 +137,15 @@
   }
 
   .role-card.is-selected .role-orb {
-    background: #262421;
-    border-color: rgba(239, 233, 222, 0.12);
-    color: #EFE9DE;
+    background: var(--navy-soft);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #86EFAC;
   }
 
   .role-check-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--r-pill);
     border: 1px solid var(--line-strong);
     display: flex;
     align-items: center;
@@ -150,8 +156,8 @@
   }
 
   .role-card.is-selected .role-check-badge {
-    background: #14532D;
-    border-color: #4CC38A;
+    background: var(--g);
+    border-color: #86EFAC;
     color: #FFFFFF;
   }
 
@@ -159,30 +165,31 @@
     display: inline-block;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    font-weight: 400;
-    color: var(--muted);
-    background: var(--surface-warm);
-    border: 1px solid var(--line);
-    padding: 2px 8px;
-    border-radius: 4px;
-    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--g-deep);
+    background: var(--gl);
+    border: 1px solid var(--g-border);
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    margin-bottom: 10px;
   }
 
   .role-card.is-selected .role-card-tag {
-    background: #262421;
-    border-color: rgba(239, 233, 222, 0.12);
-    color: #AAA398;
+    background: var(--navy-soft);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #B8CEC2;
   }
 
   .role-card h2 {
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--tx);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--navy);
     margin: 0 0 8px;
+    letter-spacing: -0.02em;
   }
 
   .role-card.is-selected h2 {
-    color: #EFE9DE;
+    color: #FFFFFF;
   }
 
   .role-card-desc {
@@ -193,7 +200,7 @@
   }
 
   .role-card.is-selected .role-card-desc {
-    color: #AAA398;
+    color: #B8CEC2;
   }
 
   .role-perks {
@@ -209,42 +216,43 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    font-weight: 400;
+    font-weight: 500;
     color: var(--tx);
   }
 
   .role-card.is-selected .role-perks li {
-    color: #EFE9DE;
+    color: #E6F4EA;
   }
 
   .role-perk-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--r-pill);
     background: var(--gl);
     color: var(--g);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
+    font-weight: 700;
     flex-shrink: 0;
   }
 
   .role-card.is-selected .role-perk-dot {
-    background: rgba(76, 195, 138, 0.16);
-    color: #4CC38A;
+    background: rgba(34, 197, 94, 0.22);
+    color: #86EFAC;
   }
 
   .role-card-cta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: 8px;
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
     background: var(--raised);
-    color: var(--tx);
+    color: var(--navy);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     transition: background-color 150ms var(--ease), color 150ms var(--ease);
   }
 
@@ -254,8 +262,9 @@
   }
 
   .role-card.is-selected .role-card-cta {
-    background: #262421;
-    color: #EFE9DE;
+    background: var(--g);
+    color: #FFFFFF;
+    box-shadow: var(--btn-shadow);
   }
 
   .role-card-arrow {
@@ -280,7 +289,7 @@
   }
 
   .role-cards-grid.docked .role-card {
-    padding: 16px 20px;
+    padding: 18px 20px;
   }
 
   .role-cards-grid.docked .role-perks {
@@ -306,9 +315,9 @@
   .form-stage {
     display: none;
     background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 16px;
-    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 34px;
     box-shadow: var(--shadow-md);
   }
 
@@ -346,21 +355,23 @@
   }
 
   .selected-role-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    background: var(--g);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #15803D 0%, #0D9488 100%);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.24);
   }
 
   .selected-role-banner h3 {
     font-size: 18px;
-    font-weight: 500;
-    color: var(--tx);
+    font-weight: 700;
+    color: var(--navy);
     margin: 0;
   }
 
@@ -375,22 +386,22 @@
     align-items: center;
     gap: 8px;
     font-size: 12.5px;
-    font-weight: 500;
-    color: var(--tx);
-    background: var(--surface-warm);
-    border: 1px solid var(--line);
-    padding: 4px 12px;
-    border-radius: 6px;
+    font-weight: 600;
+    color: var(--g-deep);
+    background: var(--gl);
+    border: 1px solid var(--g-border);
+    padding: 5px 14px;
+    border-radius: var(--r-pill);
     margin: 8px 0 16px;
   }
 
   /* ── Interactive File Upload Box ("Add File" Box) ── */
   .file-upload-box {
     position: relative;
-    border: 1.5px dashed var(--line-strong);
-    border-radius: 12px;
+    border: 1.5px dashed var(--g-border);
+    border-radius: 18px;
     background: var(--surface-warm);
-    padding: 24px;
+    padding: 26px;
     text-align: center;
     cursor: pointer;
     transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
@@ -403,13 +414,13 @@
   }
 
   .file-upload-icon-ring {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     margin: 0 auto 12px;
-    border-radius: 8px;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    color: var(--tx);
+    border-radius: 14px;
+    background: var(--gl);
+    border: 1px solid var(--g-border);
+    color: var(--g);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -417,8 +428,8 @@
 
   .file-upload-title {
     font-size: 15px;
-    font-weight: 500;
-    color: var(--tx);
+    font-weight: 600;
+    color: var(--navy);
     margin-bottom: 4px;
   }
 
@@ -432,13 +443,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
-    padding: 0 16px;
-    border-radius: 8px;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: var(--r-pill);
     background: var(--g);
     color: #FFFFFF;
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: var(--btn-shadow);
   }
 
   .file-format-pills {
@@ -446,14 +458,14 @@
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 12px;
+    margin-top: 14px;
   }
 
   .file-format-pills span {
     font-family: var(--font-mono);
     font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
     background: var(--surface);
     border: 1px solid var(--line);
     color: var(--muted);
@@ -463,7 +475,7 @@
     display: none;
     margin-top: 16px;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--surface);
     border: 1px solid var(--g);
   }
@@ -485,22 +497,26 @@
 {% endblock %}
 
 {% block body %}
-<div class="landing-wrap reg-page">
-  <header class="landing-header">
-    <a href="{% url 'home' %}" class="landing-brand">
-      <span class="auth-brand-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
-      </span>
-      <span>AniCare</span>
-    </a>
-    <div class="row" style="align-items:center;gap:12px">
-      <a class="btn2" href="{% url 'login' %}">{% if LANG == 'ar' %}تسجيل الدخول{% else %}Sign in{% endif %}</a>
-      <a class="btn2" href="{% url 'home' %}">{% if LANG == 'ar' %}الصفحة الرئيسية{% else %}Home page{% endif %}</a>
-      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="Language">{% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
-        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
-      </form>
+<div class="app-shell theme-farmer reg-page">
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="topnav-left">
+        <a href="{% url 'home' %}" class="brand-pill">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+          </span>
+          <span class="brand-name">AniCare</span>
+        </a>
+      </div>
+      <div class="topnav-right">
+        <a class="btn2 btn-sm" href="{% url 'login' %}">{% if LANG == 'ar' %}تسجيل الدخول{% else %}Sign in{% endif %}</a>
+        <a class="btn2 btn-sm" href="{% url 'home' %}">{% if LANG == 'ar' %}الصفحة الرئيسية{% else %}Home page{% endif %}</a>
+        <form action="{% url 'set_language' %}" method="post" class="lang-pill" aria-label="Language">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+          <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+        </form>
+      </div>
     </div>
   </header>
 
@@ -658,7 +674,7 @@
           </div>
           <div class="field">
             <label for="id_wilaya">{% if LANG == 'ar' %}الولاية{% else %}Wilaya / Province{% endif %} *</label>
-            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="Boumerdès, Blida, Sétif" required>
+            <input id="id_wilaya" name="wilaya" value="{{ data.wilaya }}" placeholder="{% if LANG == 'ar' %}بومرداس، البليدة، سطيف{% else %}Boumerdes, Blida, Setif{% endif %}" required>
             {% if errors.wilaya %}<div class="errorlist">{{ errors.wilaya }}</div>{% endif %}
           </div>
           <div class="field">
@@ -690,7 +706,7 @@
             </div>
             <div class="field">
               <label for="id_clinic_vet" id="lbl_clinic_vet">{% if LANG == 'ar' %}العيادة البيطرية{% else %}Practice clinic / cabinet name{% endif %}</label>
-              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="Clinique Vétérinaire Boumerdès">
+              <input id="id_clinic_vet" name="clinic_name" list="clinics-list" value="{{ data.clinic_name }}" placeholder="{% if LANG == 'ar' %}العيادة البيطرية بومرداس{% else %}Boumerdes Veterinary Clinic{% endif %}">
             </div>
           </div>
 
@@ -767,7 +783,7 @@
           <div class="grid2">
             <div class="field">
               <label for="id_farm_address">{% if LANG == 'ar' %}عنوان المزرعة / المستثمرة{% else %}Farm / holding address{% endif %} *</label>
-              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% if LANG == 'ar' %}المنطقة الفلاحية زموري، بومرداس{% else %}Agricultural Zone Zemouri, Boumerdès{% endif %}">
+              <input id="id_farm_address" name="farm_address" value="{{ data.farm_address }}" placeholder="{% if LANG == 'ar' %}المنطقة الفلاحية زموري، بومرداس{% else %}Agricultural Zone Zemouri, Boumerdes{% endif %}">
             </div>
             <div class="field">
               <label for="id_clinic_farmer">{% if LANG == 'ar' %}العيادة البيطرية المعتمدة{% else %}Preferred veterinary clinic{% endif %}</label>
@@ -775,7 +791,7 @@
             </div>
             <div class="field">
               <label for="id_livestock_species">{% if LANG == 'ar' %}أنواع المواشي الرئيسية{% else %}Main livestock species raised{% endif %}</label>
-              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="{% if LANG == 'ar' %}أبقار، أغنام، ماعز{% else %}Cattle (Bovin), Sheep (Ovin), Goats (Caprin){% endif %}">
+              <input id="id_livestock_species" name="livestock_species" value="{{ data.livestock_species }}" placeholder="{% if LANG == 'ar' %}أبقار، أغنام، ماعز{% else %}Cattle, Sheep, Goats{% endif %}">
             </div>
             <div class="field">
               <label for="id_herd_size">{% if LANG == 'ar' %}عدد الرؤوس التقريبي{% else %}Approximate herd size (head count){% endif %}</label>

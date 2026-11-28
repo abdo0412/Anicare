@@ -377,9 +377,10 @@ class CampaignReportDataView(APIView):
             if not animal_obj and str(lv.animal_id).isdigit():
                 animal_obj, mapped = animal_by_id.get(int(lv.animal_id), (None, "Cattle"))
                 key = f"id:{lv.animal_id}"
-            if key not in vaccinated_keys:
-                vaccinated_keys.add(key)
-                counts[mapped]["vaccinated"] += 1
+            if key in vaccinated_keys:
+                continue
+            vaccinated_keys.add(key)
+            counts[mapped]["vaccinated"] += 1
             farmer_obj = (
                 animal_obj.farmer
                 if animal_obj
@@ -403,7 +404,7 @@ class CampaignReportDataView(APIView):
                 h["vaccinated_count"] += 1
                 h["doses_administered"] += eff_doses
                 h["batches"].add(lv.batch.batch_number)
-                h["tags"].add(str(lv.animal_id))
+                h["tags"].add(animal_obj.tag_number if animal_obj else str(lv.animal_id))
 
         for s in self.SPECIES_NAMES:
             if counts[s]["vaccinated"] > counts[s]["presented"]:
@@ -416,17 +417,19 @@ class CampaignReportDataView(APIView):
         # 4. Aggregate batch balances & vial returns
         batch_inputs = []
         seen_lots = set()
+        mock_by_lot = {mb.lot_number: mb for mb in MockBatch.objects.filter(campaign_id=campaign.pk)}
 
         for vb in VaccineBatch.objects.filter(campaign__campaign_id=campaign.pk).select_related("campaign"):
             seen_lots.add(vb.batch_number)
+            mb_match = mock_by_lot.get(vb.batch_number) or MockBatch.objects.filter(lot_number=vb.batch_number).first()
             vr = VialReturn.objects.filter(batch=vb).first()
             broken_lost = (vr.broken_vials + vr.lost_vials) if vr else 0
             sealed_ret = vr.unused_vials if vr else 0
             empty_ret = vr.empty_vials if vr else 0
             batch_inputs.append({
-                "vaccine": campaign.target_species or "Vaccine",
+                "vaccine": mb_match.vaccine_name if mb_match else (campaign.target_species or "Vaccine"),
                 "batch_no": vb.batch_number,
-                "expiry": "—",
+                "expiry": mb_match.expiration_date.strftime("%d/%m/%Y") if mb_match else "—",
                 "vials_received": vb.vial_count,
                 "doses_per_vial": vb.doses_per_vial,
                 "doses_used": vb.doses_administered,
@@ -487,7 +490,7 @@ class CampaignReportDataView(APIView):
                 "status": campaign.status,
                 "status_display": campaign.get_status_display(),
                 "clinic_name": campaign.clinic.name if campaign.clinic else "—",
-                "responsible": f"Service Vétérinaire ({campaign.clinic.name})" if campaign.clinic else "Service Vétérinaire",
+                "responsible": f"Veterinary Service ({campaign.clinic.name})" if campaign.clinic else "Veterinary Service",
             },
             "species_rows": species_rows,
             "totals": totals,

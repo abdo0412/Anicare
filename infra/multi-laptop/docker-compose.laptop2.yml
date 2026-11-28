@@ -1,5 +1,5 @@
-# Multi-Laptop Run (Laptop 2): joins Laptop 1's Consul & Gateway
-# Usage on Laptop 2:
+# Multi-Laptop / Multi-Server Run (Server 2): joins Server 1's Consul, RabbitMQ & Traefik Gateway
+# Usage on Server 2 / Laptop 2:
 #   export LAPTOP1_IP=192.168.1.10
 #   export LAPTOP2_IP=192.168.1.20
 #   docker compose -f infra/multi-laptop/docker-compose.laptop2.yml up --build
@@ -30,7 +30,12 @@ services:
       SERVICE_PORT: "8003"
       CONSUL_HOST: ${LAPTOP1_IP:-localhost}
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${LAPTOP1_IP:-localhost}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-anicar-internal-service-token-2026}
       DATABASE_ENGINE: postgres
       DATABASE_NAME: reports_db
       DATABASE_USER: reports_user
@@ -40,6 +45,32 @@ services:
     depends_on:
       postgres_laptop2:
         condition: service_healthy
+    restart: on-failure
+
+  reports-worker:
+    build: ../../services/reports
+    command: ["python", "worker.py"]
+    environment:
+      SERVICE_NAME: reports-worker
+      CONSUL_HOST: ${LAPTOP1_IP:-localhost}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${LAPTOP1_IP:-localhost}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      REGISTRY_SERVICE_TOKEN: ${REGISTRY_SERVICE_TOKEN:-anicar-internal-service-token-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: reports_db
+      DATABASE_USER: reports_user
+      DATABASE_PASSWORD: reports_pass
+      DATABASE_HOST: postgres_laptop2
+      DATABASE_PORT: "5432"
+    depends_on:
+      postgres_laptop2:
+        condition: service_healthy
+      reports:
+        condition: service_started
     restart: on-failure
 
   requests:
@@ -52,6 +83,10 @@ services:
       SERVICE_PORT: "8004"
       CONSUL_HOST: ${LAPTOP1_IP:-localhost}
       CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${LAPTOP1_IP:-localhost}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
       TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
       DATABASE_ENGINE: postgres
       DATABASE_NAME: requests_db
@@ -62,6 +97,31 @@ services:
     depends_on:
       postgres_laptop2:
         condition: service_healthy
+    restart: on-failure
+
+  requests-worker:
+    build: ../../services/requests
+    command: ["python", "worker.py"]
+    environment:
+      SERVICE_NAME: requests-worker
+      CONSUL_HOST: ${LAPTOP1_IP:-localhost}
+      CONSUL_PORT: "8500"
+      RABBITMQ_HOST: ${LAPTOP1_IP:-localhost}
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: anicar
+      RABBITMQ_PASSWORD: anicar_mq_2026
+      TOKEN_SECRET: ${TOKEN_SECRET:-anicar-shared-token-secret-2026}
+      DATABASE_ENGINE: postgres
+      DATABASE_NAME: requests_db
+      DATABASE_USER: requests_user
+      DATABASE_PASSWORD: requests_pass
+      DATABASE_HOST: postgres_laptop2
+      DATABASE_PORT: "5432"
+    depends_on:
+      postgres_laptop2:
+        condition: service_healthy
+      requests:
+        condition: service_started
     restart: on-failure
 
 volumes:

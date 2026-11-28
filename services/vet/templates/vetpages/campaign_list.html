@@ -1,16 +1,60 @@
 {% extends "base.html" %}{% load i18n %}
 {% block heading %}{% trans "Campagnes" %}{% endblock %}
 {% block content %}
-<div class="card"><form method="get" class="row">
-  <div class="field inline" style="flex:2"><label for="q">{% trans "Rechercher" %}</label><input id="q" name="q" value="{{ request.GET.q }}"></div>
-  <div class="field inline"><label for="st">{% trans "Statut" %}</label><select id="st" name="status"><option value="">{% trans "Tous" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-  <div class="field inline"><label for="df">{% trans "Du" %}</label><input id="df" type="date" name="date_from" value="{{ request.GET.date_from }}"></div>
-  <div class="field inline"><label for="dt">{% trans "Au" %}</label><input id="dt" type="date" name="date_to" value="{{ request.GET.date_to }}"></div>
-  <button class="btn">{% trans "Filtrer" %}</button><a class="btn2" href="{% url 'campaign_create' %}">+ {% trans "Nouvelle campagne" %}</a>
-</form></div>
-<div class="card scroll">{% if page.object_list %}
-<table><thead><tr><th>{% trans "Nom" %}</th><th>{% trans "Espèce ciblée" %}</th><th>{% trans "Début" %}</th><th>{% trans "Fin" %}</th><th>{% trans "Lieu" %}</th><th>{% trans "Statut" %}</th><th></th></tr></thead><tbody>
-{% for c in page %}<tr><td><a href="{% url 'campaign_detail' c.pk %}">{{ c.name }}</a></td><td>{{ c.target_species|default:"—" }}</td><td>{{ c.start_date|date:"d/m/Y" }}</td><td>{{ c.end_date|date:"d/m/Y" }}</td><td>{{ c.location|default:"—" }}</td>
-<td><span class="tag {{ c.status }}">{{ c.get_status_display }}</span></td><td>{% if c.can_edit %}<a href="{% url 'campaign_edit' c.pk %}">{% trans "Modifier" %}</a>{% endif %}</td></tr>{% endfor %}
-</tbody></table>{% include "vetpages/_pager.html" %}{% else %}<p class="empty">{% trans "Aucune campagne trouvée." %}</p>{% endif %}</div>
+<div class="card">
+  <form method="get" class="row">
+    <div class="field inline" style="flex:2"><label for="q">{% trans "Rechercher" %}</label><input id="q" name="q" value="{{ request.GET.q }}" placeholder="{% if LANG == 'ar' %}الحمى القلاعية، جدري الأغنام، الحمى المالطية{% else %}FMD, Sheep Pox, Brucellosis{% endif %}"></div>
+    <div class="field inline"><label for="st">{% trans "Statut" %}</label><select id="st" name="status"><option value="">{% trans "Tous" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field inline"><label for="df">{% trans "Du" %}</label><input id="df" type="date" name="date_from" value="{{ request.GET.date_from }}"></div>
+    <div class="field inline"><label for="dt">{% trans "Au" %}</label><input id="dt" type="date" name="date_to" value="{{ request.GET.date_to }}"></div>
+    <button class="btn">{% trans "Filtrer" %}</button>
+    <a class="btn2" href="{% url 'campaign_create' %}">+ {% trans "Nouvelle campagne" %}</a>
+  </form>
+</div>
+
+<div class="card scroll">
+  <div class="card-head">
+    <div>
+      <h2>{% if LANG == 'ar' %}سجل حملات التلقيح الرسمية (FP6 والملحق 1){% else %}Official Sanitary Vaccination Campaigns{% endif %}</h2>
+      <div class="muted">{% if LANG == 'ar' %}إدارة حصص اللقاحات، إرجاع القوارير، وتوليد تقارير PDF عبر خدمة Reports و RabbitMQ{% else %}Manage campaign vaccine batches, reconcile returned vials, and generate FP6 & Annex 1 PDFs{% endif %}</div>
+    </div>
+    <span class="stamp">UC-VET-05</span>
+  </div>
+  {% if page.object_list %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>{% trans "Nom" %}</th>
+          <th>{% trans "Espèce ciblée" %}</th>
+          <th>{% trans "Début" %}</th>
+          <th>{% trans "Fin" %}</th>
+          <th>{% trans "Lieu" %}</th>
+          <th>{% trans "Statut" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in page %}
+          <tr>
+            <td><span class="stamp">#{{ c.pk }}</span></td>
+            <td><strong><a href="{% url 'campaign_detail' c.pk %}">{{ c.name }}</a></strong></td>
+            <td><span class="tag active">{% if c.target_species %}{% trans c.target_species %}{% else %}—{% endif %}</span></td>
+            <td><code>{{ c.start_date|date:"d/m/Y" }}</code></td>
+            <td><code>{{ c.end_date|date:"d/m/Y" }}</code></td>
+            <td>{{ c.location|default:"—" }}</td>
+            <td><span class="tag {{ c.status }}">{{ c.get_status_display }}</span></td>
+            <td style="text-align:end">
+              <a class="btn2 btn-sm" href="{% url 'campaign_detail' c.pk %}">{% if LANG == 'ar' %}التفاصيل{% else %}Manage{% endif %}</a>
+              {% if c.can_edit %}<a class="btn2 btn-sm" href="{% url 'campaign_edit' c.pk %}">{% trans "Modifier" %}</a>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% include "vetpages/_pager.html" %}
+  {% else %}
+    <p class="empty">{% trans "Aucune campagne trouvée." %}</p>
+  {% endif %}
+</div>
 {% endblock %}

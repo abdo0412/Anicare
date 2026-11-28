@@ -1,100 +1,69 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Se connecter" %} — AniCare{% endblock %}
 {% block body %}
-<div class="landing-wrap auth-page">
-  <header class="landing-header">
-    <a href="{% url 'home' %}" class="landing-brand">
-      <span class="auth-brand-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
+<div class="auth-page">
+  <div class="auth-topbar">
+    <a href="{% url 'home' %}" class="brand-pill">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg>
       </span>
       <span>AniCare</span>
     </a>
-    <div class="row" style="align-items:center;gap:12px">
-      <a class="btn2" href="{% url 'home' %}">{% trans "Page d'accueil" %}</a>
-      <form action="{% url 'set_language' %}" method="post" class="lang" aria-label="{% trans 'Choisir la langue' %}">{% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
-        <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
-      </form>
+    <form action="{% url 'set_language' %}" method="post" class="lang-pill">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button name="language" value="en" class="{% if LANG == 'en' %}cur{% endif %}">EN</button>
+      <button name="language" value="ar" class="{% if LANG == 'ar' %}cur{% endif %}">عربي</button>
+    </form>
+  </div>
+
+  <div class="auth-card">
+    <h1>{% trans "Se connecter" %}</h1>
+    <p class="auth-sub">{% if LANG == 'ar' %}اختر حساب عرض سريع أو أدخل بياناتك للدخول{% else %}Pick a 1-click demo role below or enter your credentials{% endif %}</p>
+
+    <!-- Horizontal 3-Pill Quick Demo Switcher -->
+    <div class="demo-pills" role="group" aria-label="{% if LANG == 'ar' %}حسابات العرض السريع{% else %}Quick demo accounts{% endif %}">
+      <button type="button" class="demo-pill-btn" onclick="fillDemo('admin','admin12345',this)">
+        {% trans "Admin" %}<small>admin</small>
+      </button>
+      <button type="button" class="demo-pill-btn" onclick="fillDemo('vet1','vet12345',this)">
+        {% trans "Vétérinaire" %}<small>vet1</small>
+      </button>
+      <button type="button" class="demo-pill-btn" onclick="fillDemo('farmer1','farmer12345',this)">
+        {% trans "Éleveur" %}<small>farmer1</small>
+      </button>
     </div>
-  </header>
 
-  <div class="auth-shell">
-    <div class="auth-grid">
-      <div class="card auth-card">
-        <h1 style="font-size:24px;margin:0 0 6px">{% trans "Connexion" %}</h1>
-        <p class="help" style="margin:0 0 16px">{% trans "Accédez à votre espace Éleveur, Vétérinaire ou Administrateur." %}</p>
+    {% if form.errors %}
+      <div class="msg error">{% trans "Nom d'utilisateur ou mot de passe incorrect." %}</div>
+    {% endif %}
 
-        {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
-
-        <form method="post" id="login-form" class="field" style="margin-top:8px">{% csrf_token %}
-          {{ form.non_field_errors }}
-          <div class="field">
-            <label for="{{ form.username.id_for_label }}">{% trans "Nom d'utilisateur" %}</label>
-            {{ form.username }}
-          </div>
-          <div class="field">
-            <label for="{{ form.password.id_for_label }}">{% trans "Mot de passe" %}</label>
-            {{ form.password }}
-          </div>
-          <input type="hidden" name="next" value="{{ next }}">
-          <button class="btn" style="width:100%;min-height:40px;margin-top:4px">
-            {% trans "Se connecter" %}
-          </button>
-        </form>
-
-        <div class="auth-divider"><span>{% trans "Inscription" %}</span></div>
-        <a class="btn2" href="{% url 'register' %}" style="width:100%;min-height:40px">
-          {% trans "Demander une inscription (Vétérinaire / Agriculteur)" %}
-        </a>
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">{% trans "Nom d'utilisateur" %}</label>
+        <input id="id_username" type="text" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
       </div>
-
-      <div class="auth-showcase">
-        <div class="auth-showcase-card">
-          <div>
-            <div class="auth-kicker">{% trans "Comptes de test" %}</div>
-            <h2 style="color:var(--side-tx);font-size:18px;font-weight:500;margin:6px 0 8px">{% trans "Sélection rapide" %}</h2>
-            <p style="color:var(--side-tx2);font-size:13.5px;margin:0 0 16px">
-              {% trans "Cliquez sur un compte pour remplir le formulaire :" %}
-            </p>
-
-            <div class="demo-roles">
-              <button type="button" class="demo-role-btn" onclick="fillDemo('farmer1', 'farmer12345')">
-                <span class="demo-role-body">
-                  <strong>{% trans "Agriculteur" %} — Karim Haddad</strong>
-                  <small><code>farmer1</code> / <code>farmer12345</code></small>
-                </span>
-              </button>
-
-              <button type="button" class="demo-role-btn" onclick="fillDemo('vet1', 'vet12345')">
-                <span class="demo-role-body">
-                  <strong>{% trans "Vétérinaire" %} — Dr. Amine Benali</strong>
-                  <small><code>vet1</code> / <code>vet12345</code></small>
-                </span>
-              </button>
-
-              <button type="button" class="demo-role-btn" onclick="fillDemo('admin', 'admin12345')">
-                <span class="demo-role-body">
-                  <strong>{% trans "Administrateur" %}</strong>
-                  <small><code>admin</code> / <code>admin12345</code></small>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="field">
+        <label for="id_password">{% trans "Mot de passe" %}</label>
+        <input id="id_password" type="password" name="password" autocomplete="current-password" required>
       </div>
+      <button type="submit" class="btn" style="width:100%;margin-top:6px;padding:13px 20px">{% trans "Se connecter" %}</button>
+    </form>
+
+    <div class="row" style="justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px">
+      <a href="{% url 'home' %}" class="muted">← {% if LANG == 'ar' %}الرئيسية{% else %}Home{% endif %}</a>
+      <a href="{% url 'register' %}" style="font-weight:600">{% trans "Créer un compte" %} →</a>
     </div>
   </div>
 </div>
 
 <script>
-function fillDemo(user, pass) {
-  var u = document.getElementById("id_username") || document.querySelector("input[name='username']");
-  var p = document.getElementById("id_password") || document.querySelector("input[name='password']");
-  if (u && p) {
-    u.value = user;
-    p.value = pass;
-    u.focus();
-  }
+function fillDemo(u, p, el) {
+  document.getElementById('id_username').value = u;
+  document.getElementById('id_password').value = p;
+  document.querySelectorAll('.demo-pill-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (el) el.classList.add('active');
 }
 </script>
 {% endblock %}

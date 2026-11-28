@@ -15,10 +15,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
+import amqp_client
 import consul_client
-from mock_vet_api.models import MockStockOp, MockVaccination
+from mock_vet_api.models import MockBatch, MockStockOp, MockVaccination
+
 from registry.accounts_auth import issue_local_accounts_token
-from registry.models import Campaign, Census, CensusLine, VetAppointment
+from registry.models import Animal, Campaign, Census, CensusLine, VetAppointment
 from registry.permissions import is_admin, is_farmer, is_vet_or_admin, vet_clinic
 from registry.scope import animals_for, campaigns_for, can_edit_campaign, farmers_for
 from vaccination.models import CampaignStock, VaccineBatch, VialReturn
@@ -49,6 +51,40 @@ def paginate(request, qs, per=15):
     params.pop("page", None)
     page = Paginator(qs, per).get_page(request.GET.get("page"))
     return page, params.urlencode()
+
+
+# =============================== vet home ===============================
+@vet_required
+def vet_home(request):
+    """Dedicated DrPaws-style Veterinarian Home Page before entering the daily workplace."""
+    farmers_qs = farmers_for(request.user)
+    animals_count = Animal.objects.filter(farmer__in=farmers_qs).count()
+    campaigns_qs = campaigns_for(request.user)
+    active_campaigns = campaigns_qs.filter(status__in=["active", "planned"]).count()
+    pending_appts = VetAppointment.objects.filter(
+        farmer__in=farmers_qs,
+        status=VetAppointment.Status.PENDING,
+    ).count()
+    clinic = None
+    if hasattr(request.user, "vet_profile") and request.user.vet_profile:
+        clinic = request.user.vet_profile.clinic
+    batches_count = MockBatch.objects.count()
+    vacc_count = MockVaccination.objects.filter(farmer_id__in=farmers_qs.values_list("pk", flat=True)).count()
+    return render(
+        request,
+        "vetpages/home.html",
+        {
+            "clinic": clinic,
+            "stats": {
+                "farmers": farmers_qs.count(),
+                "animals": animals_count,
+                "active_campaigns": active_campaigns,
+                "pending_appts": pending_appts,
+                "batches": batches_count,
+                "vaccinations": vacc_count,
+            },
+        },
+    )
 
 
 # =============================== farmers ===============================
@@ -152,7 +188,22 @@ def farmer_batch_vaccinate(request, pk):
             errors.append(f"#{animal.tag_number}: {exc}")
 
     if succeeded:
+        amqp_client.publish_event(
+            "requests.vaccination.recorded",
+            {
+                "farmer_id": farmer.pk,
+                "farmer_name": farmer.full_name,
+                "clinic_id": farmer.clinic_id or 1,
+                "request_type": "vaccination",
+                "subject": f"Batch vaccination ({succeeded} animals) — Lot {batch.batch_number}",
+                "description": f"{succeeded} animals vaccinated in campaign #{batch.campaign.campaign_id} using lot {batch.batch_number}.",
+                "status": "resolved",
+                "summary": f"Batch vaccination: {succeeded} animals for {farmer.full_name}",
+            },
+            queue_hint=amqp_client.QUEUE_REQUESTS_SYNC,
+        )
         messages.success(
+
             request,
             _("%(n)s animal(aux) vacciné(s) avec succès (solde restant du lot : %(rem)s doses).")
             % {"n": succeeded, "rem": batch.doses_remaining},
@@ -392,7 +443,26 @@ def campaign_stock_action(request, pk):
             messages.success(request, _("Campagne clôturée avec rapprochement des flacons retournés."))
         except (ValueError, VaccinationValidationError) as exc:
             messages.error(request, str(exc))
+    elif action == "async_report":
+        lang = request.POST.get("lang") or "ar"
+        pub = amqp_client.publish_event(
+            "reports.generate_pdf",
+            {
+                "campaign_id": campaign.pk,
+                "basis": "presented",
+                "lang": lang,
+                "requested_by": request.user.username,
+                "summary": f"Async FP6 + Annex 1 PDF for {campaign.name} ({lang.upper()})",
+            },
+            queue_hint=amqp_client.QUEUE_REPORTS_PDF,
+        )
+        messages.success(
+            request,
+            _("Génération asynchrone du rapport PDF lancée via RabbitMQ (file: reports.pdf_jobs · ID: %(eid)s).")
+            % {"eid": pub["event"]["event_id"]},
+        )
     return redirect("campaign_detail", pk=campaign.pk)
+
 
 
 @vet_required
@@ -643,14 +713,45 @@ def vet_appointments(request):
             appt.vet_notes = vet_notes or _("Rendez-vous confirmé par le vétérinaire.")
             appt.farmer_notified = True
             appt.save()
-            messages.success(request, _("Rendez-vous confirmé et notification envoyée à l'agriculteur."))
+            amqp_client.publish_event(
+                "requests.appointment.updated",
+                {
+                    "farmer_id": appt.farmer_id,
+                    "farmer_name": appt.farmer.full_name,
+                    "clinic_id": appt.clinic_id,
+                    "new_status": "in_review",
+                    "author_user_id": request.user.pk,
+                    "author_role": "veterinarian",
+                    "author_name": request.user.username,
+                    "message": f"Appointment scheduled for {scheduled_date}: {appt.vet_notes}",
+                    "summary": f"Appointment #{appt.pk} scheduled for {appt.farmer.full_name}",
+                },
+                queue_hint=amqp_client.QUEUE_REQUESTS_SYNC,
+            )
+            messages.success(request, _("Rendez-vous confirmé et notification envoyée à l'agriculteur (RabbitMQ)."))
         elif action == "complete":
             appt.status = VetAppointment.Status.COMPLETED
             if vet_notes:
                 appt.vet_notes = vet_notes
             appt.farmer_notified = True
             appt.save()
+            amqp_client.publish_event(
+                "requests.appointment.updated",
+                {
+                    "farmer_id": appt.farmer_id,
+                    "farmer_name": appt.farmer.full_name,
+                    "clinic_id": appt.clinic_id,
+                    "new_status": "resolved",
+                    "author_user_id": request.user.pk,
+                    "author_role": "veterinarian",
+                    "author_name": request.user.username,
+                    "message": appt.vet_notes or "Veterinary visit completed",
+                    "summary": f"Appointment #{appt.pk} completed for {appt.farmer.full_name}",
+                },
+                queue_hint=amqp_client.QUEUE_REQUESTS_SYNC,
+            )
             messages.success(request, _("Visite marquée comme terminée."))
+
         elif action == "cancel":
             appt.status = VetAppointment.Status.CANCELLED
             if vet_notes:
